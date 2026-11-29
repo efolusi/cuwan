@@ -19,6 +19,8 @@ export const PREVENTIVE_STOP_OUT_PCT = 5
 /** Sign-in and app entry; web app lives on cuwan-cloud. */
 export const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://app.cuwan.efolusi.com'
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://cuwan.efolusi.com'
+// The one contact address for every product (owner, 2026-11-29).
+export const CONTACT_EMAIL = 'hi@efolusi.com'
 export const SSO_URL = process.env.NEXT_PUBLIC_SSO_URL || 'https://my.efolusi.com'
 
 export type Dictionary = {
@@ -143,7 +145,7 @@ export const copy: Record<Locale, Dictionary> = {
         },
         {
           title: 'Contact',
-          body: 'Privacy questions: privacy@efolusi.com.',
+          body: `Privacy questions: ${CONTACT_EMAIL}.`,
         },
       ],
     },
@@ -165,7 +167,7 @@ export const copy: Record<Locale, Dictionary> = {
         },
         {
           title: 'Contact',
-          body: 'Legal questions: legal@efolusi.com.',
+          body: `Legal questions: ${CONTACT_EMAIL}.`,
         },
       ],
     },
@@ -274,7 +276,7 @@ export const copy: Record<Locale, Dictionary> = {
         },
         {
           title: 'Kontak',
-          body: 'Pertanyaan privasi: privacy@efolusi.com.',
+          body: `Pertanyaan privasi: ${CONTACT_EMAIL}.`,
         },
       ],
     },
@@ -296,7 +298,7 @@ export const copy: Record<Locale, Dictionary> = {
         },
         {
           title: 'Kontak',
-          body: 'Pertanyaan legal: legal@efolusi.com.',
+          body: `Pertanyaan legal: ${CONTACT_EMAIL}.`,
         },
       ],
     },
