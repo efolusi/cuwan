@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 // Hosts the product no longer answers on. A refused-host test may name them; user-facing source may not.
 const OLD_HOSTS = /cuwan\.xyz|sso\.efolusi\.com/
+// Contact addresses of their own: hi@efolusi.com is the one for every product (owner, 2026-11-29).
+const OWN_CONTACTS = /(privacy|legal)@efolusi\.com/
 
 const ROOT = path.resolve(__dirname, '..', '..')
 const SCANNED = ['src', 'README.md', 'wrangler.jsonc', 'next.config.mjs']
@@ -37,6 +39,23 @@ describe('addresses', () => {
       }
     }
     expect(hits).toEqual([])
+  })
+
+  it('shows hi@efolusi.com as the one contact address', async () => {
+    const hits: string[] = []
+    for (const entry of SCANNED) {
+      for (const file of files(entry)) {
+        if (file === THIS_FILE) continue
+        readFileSync(path.join(ROOT, file), 'utf8')
+          .split('\n')
+          .forEach((line, i) => {
+            if (OWN_CONTACTS.test(line)) hits.push(`${file}:${i + 1}: ${line.trim()}`)
+          })
+      }
+    }
+    expect(hits).toEqual([])
+    const { CONTACT_EMAIL } = await import('./copy')
+    expect(CONTACT_EMAIL).toBe('hi@efolusi.com')
   })
 
   it('signs in on my.efolusi.com when no override is set', async () => {
