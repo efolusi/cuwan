@@ -19,7 +19,7 @@ export const PREVENTIVE_STOP_OUT_PCT = 5
 /** Sign-in and app entry; web app lives on cuwan-cloud. */
 export const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://app.cuwan.efolusi.com'
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://cuwan.efolusi.com'
-export const SSO_URL = process.env.NEXT_PUBLIC_SSO_URL || 'https://sso.efolusi.com'
+export const SSO_URL = process.env.NEXT_PUBLIC_SSO_URL || 'https://my.efolusi.com'
 
 export type Dictionary = {
   metaTitle: string
