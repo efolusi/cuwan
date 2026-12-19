@@ -1,12 +1,18 @@
 # Cuwan site
 
 The public product site for Cuwan: a landing page, a risk page, privacy and terms, in English (`/en`) and Indonesian (`/id`).
-It presents the open-source command line [`cuwan`](https://github.com/sgnd/cuwan) and says only what that command line does today.
 It is a Next.js site built with OpenNext and served by the Cloudflare Worker `cuwan` (`wrangler.jsonc`).
 
-The text lives in one typed file, `src/lib/copy.ts`, with the commit of the command line it was checked against.
-A test keeps every command and flag on the page in line with the command line's own command list.
-The site holds no keys, runs no bots and has no sign-in.
+Until the open-source command line [`cuwan`](https://github.com/sgnd/cuwan) has its first release, the landing page is one
+screen: what Cuwan will be, a line that says it is not available yet, a way to hear when it ships (watching the releases
+of the repository) and what trading can cost. Its goal sentences say so in their verbs; a test checks that the rest names
+nothing that is not built. The risk page describes the command line at the commit it was written from.
+
+The text lives in one typed file, `src/lib/copy.ts`. A test keeps every command and flag in the text in line with the
+command line's own command list. The site holds no keys, runs no bots and has no sign-in.
+
+The theme is light or dark. `public/theme.js` sets it before the page paints: the device's theme on a first visit, the
+choice made with the switch in the header after that.
 
 Each language is its own root layout (`src/app/en`, `src/app/id`), so every page is prerendered with the right `<html lang>`.
 `/` has no page: the middleware sends it to `/en` or `/id` from a stored language or the visitor's country.
@@ -23,7 +29,7 @@ pnpm preview    # OpenNext + wrangler, the way Cloudflare runs it
 ```
 
 `pnpm test` also reads the Go source of the command line when `CUWAN_CLI_DIR` names a checkout of it.
-CI checks out `sgnd/cuwan` at the commit the page names (`CHECKED_COMMIT` in `src/lib/copy.ts`) and sets that variable.
+CI checks out `sgnd/cuwan` at the commit the risk page names (`CHECKED_COMMIT` in `src/lib/copy.ts`) and sets that variable.
 To check the page against a newer command line, change `CHECKED_COMMIT` and the `ref` of that step in `.github/workflows/ci.yml` together: a test fails when they differ.
 
 ## Security headers and health

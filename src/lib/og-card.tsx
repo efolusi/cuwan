@@ -21,9 +21,8 @@ export function OgCard({ lang }: { lang: Locale }) {
         color: '#FAF9F6',
       }}
     >
-      <svg viewBox="0 0 24 24" width={220} height={220}>
-        <rect x="2" y="2" width="20" height="20" rx="5" fill="#FAF9F6" />
-        <path d={MARK_PATH} fill="#191512" />
+      <svg viewBox="0 0 64 64" width={220} height={220}>
+        <path d={MARK_PATH} fill="#DFB585" />
       </svg>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div style={{ fontSize: 132, fontWeight: 700, letterSpacing: -4, lineHeight: 1 }}>Cuwan</div>

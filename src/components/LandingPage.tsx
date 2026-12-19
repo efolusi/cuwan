@@ -1,153 +1,73 @@
-import { BUILD_COMMANDS, PATHS, REPO_URL, type Dictionary } from '@/lib/copy'
-import { Inline, Words } from './Inline'
+import Link from 'next/link'
+import { PATHS, REPO_URL, type Dictionary } from '@/lib/copy'
 import { SiteFooter, SiteHeader } from './SiteChrome'
 
-/**
- * One or more command lines, each exactly as typed, breaking only at spaces. Each line is its own
- * block with a `$` prompt (the hero board's form) and a hanging indent, so a wrapped line reads as
- * the rest of the command above it and not as a new command. The key is the index: two equal lines
- * may sit in one box.
+/*
+ * A grid as Cuwan will run it: nine price levels, sell orders on the levels above the price and buy
+ * orders on the levels below, and the price that has moved through them. Sells are hollow and buys are
+ * filled, and each group carries its word, so colour is never the only cue. The numbers are positions in
+ * the drawing, not prices.
  */
-export function Commands({ lines, label }: { lines: readonly string[]; label: string }) {
+const LEFT = 44
+const RIGHT = 300
+const LEVELS = [36, 76, 116, 156, 204, 244, 284, 324, 364]
+const PRICE_Y = 180
+const PRICE_PATH = 'M44 132 L72 98 L100 150 L128 120 L156 208 L184 166 L212 236 L240 188 L270 222 L300 180'
+
+function GridLadder({ t }: { t: Dictionary['home']['ladder'] }) {
   return (
-    <div className="cw-cmd" role="group" aria-label={label}>
-      <pre className="cw-code">
-        <code>
-          {lines.map((line, i) => (
-            <span key={i} className="cw-line">
-              <span className="cw-prompt" aria-hidden="true">
-                ${' '}
-              </span>
-              <Words line={line} />
-            </span>
-          ))}
-        </code>
-      </pre>
-    </div>
+    <svg className="cw-ladder" viewBox="0 0 360 400" role="img" aria-label={t.label}>
+      {LEVELS.map((y) => (
+        <g key={y} className={y < PRICE_Y ? 'cw-lv cw-lv--sell' : 'cw-lv cw-lv--buy'}>
+          <line x1={LEFT} x2={RIGHT} y1={y} y2={y} />
+          <rect x={RIGHT - 6} y={y - 6} width="12" height="12" rx="2" />
+        </g>
+      ))}
+      <line className="cw-price-line" x1={LEFT} x2={RIGHT} y1={PRICE_Y} y2={PRICE_Y} />
+      <path className="cw-price-path" d={PRICE_PATH} pathLength={1} />
+      <circle className="cw-price-dot" cx={RIGHT} cy={PRICE_Y} r="5" />
+      <text className="cw-ladder-word" x={RIGHT + 16} y={100}>
+        {t.sell}
+      </text>
+      <text className="cw-ladder-word cw-ladder-word--price" x={RIGHT + 16} y={PRICE_Y + 5}>
+        {t.price}
+      </text>
+      <text className="cw-ladder-word" x={RIGHT + 16} y={292}>
+        {t.buy}
+      </text>
+    </svg>
   )
 }
 
+/**
+ * The one screen of a product with no release: what Cuwan will be, under a line that says it is not
+ * available yet, one way to hear when it ships, and what trading can cost.
+ */
 export function LandingPage({ t }: { t: Dictionary }) {
-  const riskHref = `${PATHS[t.lang]}/risk`
+  const h = t.home
   return (
     <>
       <SiteHeader t={t} />
-      <main id="main" tabIndex={-1}>
-        <section className="cw-wrap cw-hero" aria-labelledby="cw-hero-title">
-          <div>
-            <p className="cw-eyebrow">{t.hero.eyebrow}</p>
-            <h1 id="cw-hero-title" className="cw-hero-title">
-              {t.hero.titleBefore}
-              <em className="cw-accent">{t.hero.titleAccent}</em>
-              {t.hero.titleAfter}
-            </h1>
-            <p className="cw-lede">{t.hero.lede}</p>
-            <div className="cw-actions">
-              <a className="cw-btn cw-btn--primary" href="#install">
-                {t.hero.cta}
-              </a>
-              <a className="cw-btn cw-btn--ghost" href={REPO_URL}>
-                {t.hero.secondary}
-              </a>
-            </div>
-            <p className="cw-proof">{t.hero.proof}</p>
+      <main id="main" tabIndex={-1} className="cw-wrap cw-home">
+        <div className="cw-pitch">
+          <p className="cw-status">{h.status}</p>
+          <h1 className="cw-title">{h.title}</h1>
+          <p className="cw-lede">{h.lede}</p>
+          <div className="cw-actions">
+            <a className="cw-btn cw-btn--primary" href={REPO_URL}>
+              {h.watch.cta}
+            </a>
           </div>
-          <aside className="cw-board" aria-label={t.hero.board.label}>
-            <div className="cw-board-label">{t.hero.board.label}</div>
-            <pre className="cw-code cw-code--board">
-              <code>
-                <span className="cw-prompt" aria-hidden="true">
-                  ${' '}
-                </span>
-                <Words line={t.hero.board.command} />
-                {'\n'}
-                <Words line={t.hero.board.output} />
-              </code>
-            </pre>
-            <p className="cw-board-note">{t.hero.board.note}</p>
-          </aside>
-        </section>
-
-        <section className="cw-facts" aria-label={t.factsLabel}>
-          <div className="cw-wrap cw-facts-grid">
-            {t.facts.map((fact) => (
-              <div key={fact.k} className="cw-fact">
-                <div className="cw-fact-k">{fact.k}</div>
-                <div className="cw-fact-v">{fact.v}</div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section id="features" className="cw-section">
-          <div className="cw-wrap">
-            <div className="cw-section-head">
-              <p className="cw-eyebrow">{t.what.eyebrow}</p>
-              <h2 className="cw-h2">{t.what.title}</h2>
-            </div>
-            <ol className="cw-do-list">
-              {t.what.items.map((item) => (
-                <li key={item.title} className="cw-do">
-                  <div>
-                    <h3 className="cw-h3">{item.title}</h3>
-                    <p className="cw-card-body">
-                      <Inline text={item.body} />
-                    </p>
-                  </div>
-                  <Commands lines={item.commands} label={item.title} />
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        <section id="install" className="cw-section">
-          <div className="cw-wrap cw-install">
-            <div className="cw-section-head">
-              <p className="cw-eyebrow">{t.install.eyebrow}</p>
-              <h2 className="cw-h2">{t.install.title}</h2>
-              <p className="cw-card-body">
-                <Inline text={t.install.lede} />
-              </p>
-            </div>
-            <div>
-              <Commands lines={BUILD_COMMANDS} label={t.install.title} />
-              <p className="cw-card-body cw-install-after">
-                <Inline text={t.install.after} />
-              </p>
-              <p className="cw-card-body">
-                <Inline text={t.install.agents} />
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section id="risk" className="cw-section cw-risk">
-          <div className="cw-wrap">
-            <div className="cw-section-head">
-              <p className="cw-eyebrow">{t.risk.eyebrow}</p>
-              <h2 className="cw-h2">{t.risk.title}</h2>
-              <p className="cw-lede">{t.risk.body}</p>
-            </div>
-            <div className="cw-actions">
-              <a className="cw-btn cw-btn--primary" href={riskHref}>
-                {t.risk.cta}
-              </a>
-            </div>
-          </div>
-        </section>
-
-        <section className="cw-closing">
-          <div className="cw-wrap">
-            <h2 className="cw-h2">{t.closing.title}</h2>
-            <p className="cw-lede">{t.closing.lede}</p>
-            <div className="cw-actions">
-              <a className="cw-btn cw-btn--ghost" href={REPO_URL}>
-                {t.closing.cta}
-              </a>
-            </div>
-          </div>
-        </section>
+          <p className="cw-risk">{h.risk.body}</p>
+          <Link className="cw-risk-link" href={`${PATHS[t.lang]}/risk`} prefetch={false}>
+            {h.risk.cta}
+          </Link>
+          <p className="cw-small">{h.watch.how}</p>
+          <p className="cw-small cw-plan">
+            {h.later} {h.open}
+          </p>
+        </div>
+        <GridLadder t={h.ladder} />
       </main>
       <SiteFooter t={t} />
     </>

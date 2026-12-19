@@ -20,7 +20,7 @@ export default function GlobalNotFound() {
     <RootDocument lang="en">
       <SiteHeader t={t} />
       <main id="main" tabIndex={-1} className="cw-wrap cw-legal">
-        <p className="cw-eyebrow">404</p>
+        <p className="cw-crumb">404</p>
         <h1>{t.notFound.title}</h1>
         <p className="cw-lede">{t.notFound.body}</p>
         <div className="cw-actions">

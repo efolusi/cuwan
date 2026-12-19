@@ -6,6 +6,7 @@ import { metadata as englishTerms } from '@/app/en/terms/page'
 import { metadata as indonesianPrivacy } from '@/app/id/privacy/page'
 import { metadata as indonesianRisk } from '@/app/id/risk/page'
 import { metadata as indonesianTerms } from '@/app/id/terms/page'
+import robots from '@/app/robots'
 import { LOCALES, PATHS, copy, type Locale } from './copy'
 import { OG_PATHS, PAGE_KINDS, landingMetadata, pageMetadata, pagePath, siteMetadata, siteViewport } from './metadata'
 
@@ -67,7 +68,17 @@ describe('pagePath', () => {
 })
 
 describe('the viewport', () => {
-  it('has one browser bar colour, because the page has one theme', () => {
-    expect(typeof siteViewport.themeColor).toBe('string')
+  it('has a browser bar colour for each theme, chosen by the device', () => {
+    expect(siteViewport.themeColor).toEqual([
+      { media: '(prefers-color-scheme: light)', color: '#FAF9F6' },
+      { media: '(prefers-color-scheme: dark)', color: '#191512' },
+    ])
+  })
+})
+
+describe('robots', () => {
+  it('keeps the framework error page out of the index', () => {
+    const rules = robots().rules
+    expect(Array.isArray(rules) ? rules : [rules]).toEqual([{ userAgent: '*', allow: '/', disallow: '/_global-error' }])
   })
 })
