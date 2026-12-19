@@ -74,6 +74,19 @@ describe('commands', () => {
     expect(word).toMatch(/white-space:\s*nowrap/)
   })
 
+  it('give each command line a block with a hanging indent, so a wrapped line does not look like a new command', () => {
+    // Measured at 320 px: without it the second line of a long command started at the left edge, like the next one.
+    // The prompt is "$ ", two characters wide in the mono face, so the wrapped line starts under the command.
+    const line = /\.cw-line\s*\{([^}]*)\}/.exec(css)?.[1] ?? ''
+    expect(line).toMatch(/display:\s*block/)
+    expect(line).toMatch(/padding-left:\s*2ch/)
+    expect(line).toMatch(/text-indent:\s*-2ch/)
+  })
+
+  it('keep the prompt out of a copied command', () => {
+    expect(/\.cw-prompt\s*\{([^}]*)\}/.exec(css)?.[1] ?? '').toMatch(/user-select:\s*none/)
+  })
+
   it('sit in grid tracks that may shrink, so a wide word scrolls in its box and not the page', () => {
     // A bare `1fr` track has an automatic minimum of its content: the page would widen.
     expect(/\.cw-cmd\s*\{([^}]*)\}/.exec(css)?.[1] ?? '').toMatch(/min-width:\s*0/)

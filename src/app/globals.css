@@ -447,8 +447,17 @@ a:hover {
   margin-top: var(--space-4);
 }
 
+/* One command per block. The prompt is "$ " (2ch in the mono face): a wrapped line starts under the command, not under the prompt. */
+.cw-line {
+  display: block;
+  padding-left: 2ch;
+  text-indent: -2ch;
+}
+
+/* The prompt is not part of the command: selecting and copying a command leaves it out. */
 .cw-prompt {
   color: var(--cw-muted);
+  user-select: none;
 }
 
 .cw-code-inline {

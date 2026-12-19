@@ -10,6 +10,7 @@ import IndonesianHome from '@/app/id/page'
 import IndonesianPrivacy from '@/app/id/privacy/page'
 import IndonesianRisk from '@/app/id/risk/page'
 import IndonesianTerms from '@/app/id/terms/page'
+import { Commands } from '@/components/LandingPage'
 import { BUILD_COMMANDS, CONTACT_EMAIL, LOCALES, PATHS, REPO_URL, copy, type Locale } from '@/lib/copy'
 import { landingMetadata } from '@/lib/metadata'
 import { leaves, textOf } from '@/lib/test-support'
@@ -59,9 +60,22 @@ describe.each(LOCALES)('the landing page (%s)', (lang: Locale) => {
     const boxes = [...html.matchAll(/<pre class="cw-code[^"]*"><code>([\s\S]*?)<\/code><\/pre>/g)].map((m) => m[1])
     expect(boxes.length).toBeGreaterThanOrEqual(t.what.items.length + 2)
     for (const box of boxes) {
-      const outside = box.replace(/<span class="cw-word">[^<]*<\/span>/g, '').replace(/<span class="cw-prompt"[^>]*>[^<]*<\/span>/g, '')
+      const outside = box
+        .replace(/<span class="cw-word">[^<]*<\/span>/g, '')
+        .replace(/<span class="cw-prompt"[^>]*>[^<]*<\/span>/g, '')
+        .replace(/<span class="cw-line">( *)<\/span>/g, '$1')
       expect(outside).toMatch(/^[ \n]*$/)
     }
+  })
+
+  it('puts each command line in its own block, behind a hidden prompt, so a wrapped line is not read as a new command', () => {
+    // At 320 px a long command wraps. Each line is a block with a "$ " prompt and a hanging indent
+    // (see globals-css.test.ts), the prompt is hidden from a screen reader like the hero board's.
+    const lines = t.what.items.flatMap((item) => item.commands).length + BUILD_COMMANDS.length
+    expect(html.match(/<span class="cw-line">/g)).toHaveLength(lines)
+    expect(html.match(/<span class="cw-line"><span class="cw-prompt" aria-hidden="true">\$ ?<\/span>/g)).toHaveLength(lines)
+    // No newline character stands between two lines: the blocks end each line.
+    for (const box of html.matchAll(/<pre class="cw-code"><code>([\s\S]*?)<\/code><\/pre>/g)) expect(box[1]).not.toContain('\n')
   })
 
   it('breaks inline code in the text only at a space too', () => {
@@ -143,6 +157,17 @@ describe.each(LOCALES)('the landing page (%s)', (lang: Locale) => {
   })
 })
 
+describe('the command box', () => {
+  it('keys each line by its place, so two equal lines in one box do not share a key', () => {
+    const lines = ['cuwan version', 'cuwan version']
+    const box = Commands({ lines, label: 'Version' })
+    const keys = (box.props.children.props.children.props.children as ReactElement[]).map((line) => line.key)
+    expect(keys).toHaveLength(2)
+    expect(new Set(keys).size).toBe(2)
+    expect(renderToStaticMarkup(box).match(/<span class="cw-line">/g)).toHaveLength(2)
+  })
+})
+
 describe.each(LOCALES)('the legal and risk pages (%s)', (lang: Locale) => {
   it.each(['privacy', 'terms'] as const)('%s opens with the note that the hosted service is not available', (kind) => {
     const html = render(PAGES[lang][kind])
@@ -174,7 +199,7 @@ describe('the risk page text', () => {
 
   it('covers what it does and does not do, keys, failures and responsibility', () => {
     for (const lang of LOCALES) {
-      expect(copy[lang].riskPage.sections).toHaveLength(10)
+      expect(copy[lang].riskPage.sections).toHaveLength(11)
     }
     const en = text('en')
     for (const needle of [/20x/, /every 5 seconds/, /cannot withdraw/, /~\/\.cuwan/, /six failed steps/, /responsible/, /terminal/]) {

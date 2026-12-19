@@ -117,7 +117,7 @@ export const copy: Record<Locale, Dictionary> = {
       board: {
         label: 'Example · a dry run',
         command: 'cuwan run start btc-grid --dry-run',
-        output: 'dry run btc-grid: 10 orders around 100000, nothing sent',
+        output: 'dry run btc-grid: 10 orders around 95000, nothing sent',
         note: 'Sample values. The price is the one the exchange reports when you run it.',
       },
     },
@@ -154,7 +154,7 @@ export const copy: Record<Locale, Dictionary> = {
         },
         {
           title: 'Tries the grid without sending an order',
-          body: 'A dry run sends nothing. At a terminal it prints one line: how many orders the grid would place, and the price it is built around. For each order with its side, price and size, set `CUWAN_AGENT=1` or pipe the output, and Cuwan prints JSON. Those prices are before Cuwan rounds them to the exchange\'s price and size steps.',
+          body: 'A dry run sends nothing. At a terminal it prints one line: how many orders the grid would place, and the exchange\'s current price, which decides which levels are buys and which are sells. For each order with its side, price and size, set `CUWAN_AGENT=1` or pipe the output, and Cuwan prints JSON. Those prices and sizes are before Cuwan rounds them to the exchange\'s price and size steps.',
           commands: ['cuwan run start btc-grid --dry-run', 'CUWAN_AGENT=1 cuwan run start btc-grid --dry-run'],
         },
         {
@@ -170,12 +170,12 @@ export const copy: Record<Locale, Dictionary> = {
       lede: 'There is no packaged release yet, so the install script has nothing to download. You need Go; the version is in `go.mod`. Cuwan runs on macOS and Linux. Windows waits for a key store backend.',
       after: 'Then run `cuwan doctor`: it prints the folder, and once the store exists it checks that the store opens with its key.',
       agents:
-        'For AI agents: set `CUWAN_AGENT=1` for JSON output. Cuwan then asks no question and refuses a live start, `run stop` and removals, with the command for a person to run. Run `cuwan guide install --project` to add the Cuwan skill for Claude Code, Codex, Cursor and Gemini CLI.',
+        'For AI agents: set `CUWAN_AGENT=1` for JSON output. Cuwan then asks no question and refuses a live start, `run stop` and the removal of a bot or a key, with the command for a person to run. Run `cuwan guide install --project` to add the Cuwan skill for Claude Code, Codex, Cursor and Gemini CLI.',
     },
     risk: {
       eyebrow: 'Before you trade',
       title: 'Software, not advice.',
-      body: `Trading can lose all the money you put in. Cuwan caps leverage at ${LEVERAGE_CAP}x and closes a futures position before the price reaches the liquidation price, but it looks only every ${STEP_SECONDS} seconds, so a fast move can pass it, and only while it runs on your machine. The risk page says what it does and what it cannot do.`,
+      body: `Trading can lose all the money you put in. Cuwan caps leverage at ${LEVERAGE_CAP}x and closes the bot's own futures position before the price reaches the liquidation price, but it looks only every ${STEP_SECONDS} seconds, so a fast move can pass it, and only while it runs on your machine. The risk page says what it does and what it cannot do.`,
       cta: 'Read the risk page',
     },
     closing: {
@@ -244,11 +244,15 @@ export const copy: Record<Locale, Dictionary> = {
         },
         {
           title: 'You can lose all the money you put in',
-          body: `A grid buys as the price falls through its levels and sells as it rises. If the price falls and does not come back, you hold what you bought, at a loss, until a spot bot sells it ${SPOT_DROP_PERCENT}% below its range (see below). On futures, leverage turns a small move into a large loss, and the exchange can liquidate the position and take the whole margin. Cuwan makes no promise of profit and no promise to limit a loss.`,
+          body: `A grid buys as the price falls through its levels and sells as it rises. If the price falls and does not come back, you hold what you bought, at a loss, until the bot sells it. By default a spot bot sells once the price is more than ${SPOT_DROP_PERCENT}% below its range; the exit modes below change that. On futures, leverage turns a small move into a large loss, and the exchange can liquidate the position and take the whole margin. Cuwan makes no promise of profit and no promise to limit a loss.`,
         },
         {
           title: 'What the guard does',
-          body: `On futures, Cuwan caps leverage at ${LEVERAGE_CAP}x. Its preventive close reads the exchange's mark price and flattens the bot's own position before the price reaches the liquidation price, which is the exchange's own or an estimate when it gives none. No setting, flag or environment variable turns it off. A spot bot stops and sells back what it bought when the price falls ${SPOT_DROP_PERCENT}% below its range. For example, a long position entered at 100 with 20x leverage and a liquidation price of 96 closes when the mark price reaches 96.2.`,
+          body: `On futures, Cuwan caps leverage at ${LEVERAGE_CAP}x. Its preventive close reads the exchange's mark price and flattens the bot's own position before the price reaches the liquidation price, which is the exchange's own or an estimate when it gives none. No setting, flag or environment variable turns it off, and no exit mode skips it. On spot, the guard stops the bot and sells what it bought once the price is more than ${SPOT_DROP_PERCENT}% below its range. For example, a long position entered at 100 with 20x leverage and a liquidation price of 96 closes when the mark price reaches 96.2.`,
+        },
+        {
+          title: 'What a bot does when the price leaves its range',
+          body: `The exit mode, set with \`--on-exit\`, decides what a bot does when the price leaves its range. With \`pause\`, the default, it cancels its grid, keeps what it holds and places the grid again when the price is back. With \`stop\`, it sells or closes what it holds and stops as soon as the price leaves its range. With \`trail\`, the range moves with the price in whole grid steps and the bot places a new grid there, so it keeps buying as the price falls. The guard's ${SPOT_DROP_PERCENT}% is then counted from the range as it has moved, so a price that falls a little at a time does not trip it. A spot bot on \`trail\` sells and stops when the price falls more than one range width below the range you set (below 70000 for a range of 90000 to 110000), unless the ${SPOT_DROP_PERCENT}% guard trips first.`,
         },
         {
           title: 'What the guard cannot do',
@@ -276,7 +280,7 @@ export const copy: Record<Locale, Dictionary> = {
         },
         {
           title: 'Before the first live order',
-          body: 'Run a dry run first: it prints how many orders the grid would place and sends nothing. To read each order, run `CUWAN_AGENT=1 cuwan run start btc-grid --dry-run`; those prices are before the exchange\'s rounding. Use the exchange\'s testnet first where it has one. Do not trade with money you cannot afford to lose completely. Then start the bot yourself: a live start asks a question at your terminal, and `y` or `yes` starts it. Cuwan tells an AI agent from a person only by `CUWAN_AGENT=1` or by output that is not a terminal, so a tool that gives a program a real terminal, and does not set the variable, looks like a person to it.',
+          body: 'Run a dry run first: it prints how many orders the grid would place and sends nothing. To read each order, run `CUWAN_AGENT=1 cuwan run start btc-grid --dry-run`; those prices and sizes are before Cuwan rounds them to the exchange\'s price and size steps. Use the exchange\'s testnet first where it has one. Do not trade with money you cannot afford to lose completely. Then start the bot yourself: a live start asks a question at your terminal, and `y` or `yes` starts it. Cuwan tells an AI agent from a person only by `CUWAN_AGENT=1` or by output that is not a terminal, so a tool that gives a program a real terminal, and does not set the variable, looks like a person to it.',
         },
       ],
     },
@@ -315,7 +319,7 @@ export const copy: Record<Locale, Dictionary> = {
       board: {
         label: 'Contoh · simulasi (dry run)',
         command: 'cuwan run start btc-grid --dry-run',
-        output: 'dry run btc-grid: 10 orders around 100000, nothing sent',
+        output: 'dry run btc-grid: 10 orders around 95000, nothing sent',
         note: 'Nilai contoh. Harganya adalah harga yang dilaporkan bursa saat perintah dijalankan.',
       },
     },
@@ -352,7 +356,7 @@ export const copy: Record<Locale, Dictionary> = {
         },
         {
           title: 'Mencoba grid tanpa mengirim order',
-          body: 'Simulasi (dry run) tidak mengirim apa pun. Di terminal, hasilnya satu baris: jumlah order yang akan ditempatkan grid, dan harga yang menjadi pusat grid. Untuk melihat tiap order beserta sisi, harga, dan ukurannya, atur `CUWAN_AGENT=1` atau alirkan keluarannya ke perintah lain, dan Cuwan mencetak JSON. Harga di sana belum dibulatkan Cuwan ke langkah harga dan ukuran milik bursa.',
+          body: 'Simulasi (dry run) tidak mengirim apa pun. Di terminal, hasilnya satu baris: jumlah order yang akan ditempatkan grid, dan harga bursa saat itu, yang menentukan level mana yang menjadi order beli dan mana yang menjadi order jual. Untuk melihat tiap order beserta sisi, harga, dan ukurannya, atur `CUWAN_AGENT=1` atau alirkan keluarannya ke perintah lain, dan Cuwan mencetak JSON. Harga dan ukuran di sana belum dibulatkan Cuwan ke langkah harga dan ukuran milik bursa.',
           commands: ['cuwan run start btc-grid --dry-run', 'CUWAN_AGENT=1 cuwan run start btc-grid --dry-run'],
         },
         {
@@ -368,12 +372,12 @@ export const copy: Record<Locale, Dictionary> = {
       lede: 'Belum ada rilis berpaket, jadi skrip pemasang belum punya berkas untuk diunduh. Go diperlukan; versinya tercantum di `go.mod`. Cuwan berjalan di macOS dan Linux. Windows menunggu backend penyimpanan kunci.',
       after: 'Lalu jalankan `cuwan doctor`: perintah ini mencetak lokasi map data, dan setelah penyimpanan ada, memeriksa bahwa penyimpanan terbuka dengan kuncinya.',
       agents:
-        'Untuk agen AI: atur `CUWAN_AGENT=1` agar keluaran berupa JSON. Cuwan lalu tidak mengajukan pertanyaan dan menolak memulai bot live, `run stop`, dan penghapusan, dengan perintah yang bisa dijalankan orang. Jalankan `cuwan guide install --project` untuk menambahkan skill Cuwan bagi Claude Code, Codex, Cursor, dan Gemini CLI.',
+        'Untuk agen AI: atur `CUWAN_AGENT=1` agar keluaran berupa JSON. Cuwan lalu tidak mengajukan pertanyaan dan menolak memulai bot live, menjalankan `run stop`, dan menghapus bot atau kunci, dengan perintah yang bisa dijalankan orang. Jalankan `cuwan guide install --project` untuk menambahkan skill Cuwan bagi Claude Code, Codex, Cursor, dan Gemini CLI.',
     },
     risk: {
       eyebrow: 'Sebelum trading',
       title: 'Perangkat lunak, bukan nasihat.',
-      body: `Trading bisa menghabiskan seluruh uang yang dipakai. Cuwan membatasi leverage ${LEVERAGE_CAP}x dan menutup posisi futures sebelum harga mencapai harga likuidasi, tetapi Cuwan melihat harga hanya tiap ${STEP_SECONDS} detik, sehingga pergerakan cepat bisa melewatinya, dan hanya saat Cuwan berjalan di komputer sendiri. Halaman risiko menjelaskan apa yang bisa dan tidak bisa dilakukannya.`,
+      body: `Trading bisa menghabiskan seluruh uang yang dipakai. Cuwan membatasi leverage ${LEVERAGE_CAP}x dan menutup posisi futures milik bot sebelum harga mencapai harga likuidasi, tetapi Cuwan melihat harga hanya tiap ${STEP_SECONDS} detik, sehingga pergerakan cepat bisa melewatinya, dan hanya saat Cuwan berjalan di komputer sendiri. Halaman risiko menjelaskan apa yang bisa dan tidak bisa dilakukannya.`,
       cta: 'Baca halaman risiko',
     },
     closing: {
@@ -442,11 +446,15 @@ export const copy: Record<Locale, Dictionary> = {
         },
         {
           title: 'Seluruh uang yang dipakai bisa hilang',
-          body: `Grid membeli saat harga turun melewati levelnya dan menjual saat harga naik. Jika harga turun dan tidak kembali, aset yang dibeli tetap dipegang, dengan kerugian, sampai bot spot menjualnya saat harga ${SPOT_DROP_PERCENT}% di bawah rentangnya (lihat di bawah). Di futures, leverage mengubah pergerakan kecil menjadi kerugian besar, dan bursa dapat melikuidasi posisi serta mengambil seluruh margin. Cuwan tidak menjanjikan keuntungan dan tidak menjanjikan batas kerugian.`,
+          body: `Grid membeli saat harga turun melewati levelnya dan menjual saat harga naik. Jika harga turun dan tidak kembali, aset yang dibeli tetap dipegang, dengan kerugian, sampai bot menjualnya. Jika \`--on-exit\` tidak diatur, bot spot menjual setelah harga turun lebih dari ${SPOT_DROP_PERCENT}% di bawah rentangnya; mode keluar di bawah mengubah hal itu. Di futures, leverage mengubah pergerakan kecil menjadi kerugian besar, dan bursa dapat melikuidasi posisi serta mengambil seluruh margin. Cuwan tidak menjanjikan keuntungan dan tidak menjanjikan batas kerugian.`,
         },
         {
           title: 'Yang dikerjakan pengaman',
-          body: `Di futures, Cuwan membatasi leverage sampai ${LEVERAGE_CAP}x. Penutupan preventifnya membaca harga tanda (mark price) dari bursa dan menutup posisi milik bot sebelum harga mencapai harga likuidasi. Harga likuidasi itu berasal dari bursa, atau perkiraan jika bursa tidak memberikannya. Tidak ada pengaturan, flag, atau variabel lingkungan yang mematikannya. Bot spot berhenti dan menjual kembali yang dibelinya saat harga turun ${SPOT_DROP_PERCENT}% di bawah rentangnya. Contoh: posisi long dengan harga masuk 100, leverage 20x, dan harga likuidasi 96 ditutup saat harga tanda mencapai 96,2.`,
+          body: `Di futures, Cuwan membatasi leverage sampai ${LEVERAGE_CAP}x. Penutupan preventifnya membaca harga tanda (mark price) dari bursa dan menutup posisi milik bot sebelum harga mencapai harga likuidasi. Harga likuidasi itu berasal dari bursa, atau perkiraan jika bursa tidak memberikannya. Tidak ada pengaturan, flag, atau variabel lingkungan yang mematikannya, dan tidak ada mode keluar yang melewatinya. Di spot, pengaman menghentikan bot dan menjual yang dibelinya setelah harga turun lebih dari ${SPOT_DROP_PERCENT}% di bawah rentangnya. Contoh: posisi long dengan harga masuk 100, leverage 20x, dan harga likuidasi 96 ditutup saat harga tanda mencapai 96,2.`,
+        },
+        {
+          title: 'Yang dilakukan bot saat harga keluar dari rentang',
+          body: `Mode keluar, yang diatur dengan \`--on-exit\`, menentukan apa yang dilakukan bot saat harga keluar dari rentangnya. Dengan \`pause\`, yang berlaku jika \`--on-exit\` tidak diatur, bot membatalkan grid, tetap memegang yang dimilikinya, dan menempatkan grid lagi saat harga kembali. Dengan \`stop\`, bot menjual atau menutup yang dipegangnya dan berhenti segera setelah harga keluar dari rentangnya. Dengan \`trail\`, rentang bergerak mengikuti harga dalam langkah grid utuh dan bot menempatkan grid baru di sana, sehingga bot terus membeli saat harga turun. Angka ${SPOT_DROP_PERCENT}% pada pengaman lalu dihitung dari rentang yang sudah bergeser, jadi harga yang turun sedikit demi sedikit tidak memicunya. Bot spot dengan \`trail\` menjual dan berhenti saat harga turun lebih dari satu lebar rentang di bawah rentang yang ditentukan (di bawah 70000 untuk rentang 90000 sampai 110000), kecuali pengaman ${SPOT_DROP_PERCENT}% bertindak lebih dulu.`,
         },
         {
           title: 'Yang tidak bisa dilakukan pengaman',
@@ -454,7 +462,7 @@ export const copy: Record<Locale, Dictionary> = {
         },
         {
           title: 'Bot berjalan di terminal sendiri',
-          body: 'Bot live berjalan di terminal tempat bot dimulai. Jika terminal ditutup, proses dihentikan, atau komputer tidur, mati listrik, atau kehilangan jaringan, order tetap ada di bursa dan tidak ada yang mengawasinya. Cuwan memberi tahu di terminal bila bisa. Jika bot masih berjalan saat berhenti, memulainya lagi melanjutkan jalannya bot yang sama. Bot yang terhenti tidak melanjutkan: jalankan `cuwan run stop btc-grid` lebih dulu. Cuwan tidak mengirim peringatan ke ponsel dan tidak punya layanan yang menyala terus.',
+          body: 'Bot live berjalan di terminal tempat bot dimulai. Jika terminal ditutup, proses dihentikan, atau komputer tidur, mati listrik, atau kehilangan jaringan, order tetap ada di bursa dan tidak ada yang mengawasinya. Cuwan memberi tahu di terminal bila bisa. Jika proses berakhir saat bot masih berjalan, memulai bot itu lagi melanjutkan jalannya bot yang sama. Bot yang terhenti tidak melanjutkan: jalankan `cuwan run stop btc-grid` lebih dulu. Cuwan tidak mengirim peringatan ke ponsel dan tidak punya layanan yang menyala terus.',
         },
         {
           title: 'Kunci yang dibutuhkan',
@@ -462,7 +470,7 @@ export const copy: Record<Locale, Dictionary> = {
         },
         {
           title: 'Tempat kunci disimpan',
-          body: 'Kunci dibaca dari input standar, tampil sebagai `[hidden]` di keluaran, dan disimpan dalam satu berkas terenkripsi di `~/.cuwan`, disegel dengan kunci yang dipegang rantai kunci macOS atau Secret Service Linux. Peladen yang dihubungi Cuwan hanya host API milik bursa, dan situs ini tidak pernah melihat kunci. Siapa pun yang bisa bertindak sebagai pengguna di komputer itu juga bisa memakainya: di Linux, program apa pun yang berjalan sebagai pengguna bisa membaca kunci penyimpanan selama keyring terbuka.',
+          body: 'Kunci dibaca dari input standar, tampil sebagai `[hidden]` di keluaran, dan disimpan dalam satu berkas terenkripsi di `~/.cuwan`, disegel dengan kunci yang dipegang rantai kunci macOS atau Secret Service Linux. Peladen yang dihubungi Cuwan hanya host API milik bursa, dan situs ini tidak pernah melihat kunci. Siapa pun yang bisa bertindak sebagai pengguna di komputer itu juga bisa memakainya: di Linux, program apa pun yang berjalan sebagai pengguna bisa membaca kunci penyimpanan selama Secret Service tidak terkunci.',
         },
         {
           title: 'Saat bursa atau jaringan gagal',
@@ -474,7 +482,7 @@ export const copy: Record<Locale, Dictionary> = {
         },
         {
           title: 'Sebelum order live pertama',
-          body: 'Jalankan simulasi lebih dulu: simulasi mencetak jumlah order yang akan ditempatkan grid dan tidak mengirim apa pun. Untuk membaca tiap order, jalankan `CUWAN_AGENT=1 cuwan run start btc-grid --dry-run`; harga di sana belum dibulatkan ke langkah harga bursa. Pakai testnet bursa lebih dulu bila ada. Jangan trading dengan uang yang tidak sanggup Anda relakan hilang seluruhnya. Lalu mulai bot sendiri: memulai bot live diawali pertanyaan di terminal, dan `y` atau `yes` memulainya. Cuwan hanya membedakan agen AI dari orang lewat `CUWAN_AGENT=1` atau keluaran yang bukan terminal, sehingga alat yang memberi program sebuah terminal sungguhan tanpa mengatur variabel itu tampak seperti orang bagi Cuwan.',
+          body: 'Jalankan simulasi lebih dulu: simulasi mencetak jumlah order yang akan ditempatkan grid dan tidak mengirim apa pun. Untuk membaca tiap order, jalankan `CUWAN_AGENT=1 cuwan run start btc-grid --dry-run`; harga dan ukuran di sana belum dibulatkan Cuwan ke langkah harga dan ukuran milik bursa. Pakai testnet bursa lebih dulu bila ada. Jangan trading dengan uang yang tidak sanggup Anda relakan hilang seluruhnya. Lalu mulai bot sendiri: memulai bot live diawali pertanyaan di terminal, dan `y` atau `yes` memulainya. Cuwan hanya membedakan agen AI dari orang lewat `CUWAN_AGENT=1` atau keluaran yang bukan terminal, sehingga alat yang memberi program sebuah terminal sungguhan tanpa mengatur variabel itu tampak seperti orang bagi Cuwan.',
         },
       ],
     },

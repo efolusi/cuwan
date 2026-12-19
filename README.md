@@ -22,6 +22,10 @@ pnpm test
 pnpm preview    # OpenNext + wrangler, the way Cloudflare runs it
 ```
 
+`pnpm test` also reads the Go source of the command line when `CUWAN_CLI_DIR` names a checkout of it.
+CI checks out `sgnd/cuwan` at the commit the page names (`CHECKED_COMMIT` in `src/lib/copy.ts`) and sets that variable.
+To check the page against a newer command line, change `CHECKED_COMMIT` and the `ref` of that step in `.github/workflows/ci.yml` together: a test fails when they differ.
+
 ## Deploy
 
 `.github/workflows/deploy.yml` deploys from a `v*` tag on `main`, with the `CLOUDFLARE_API_TOKEN` secret and the

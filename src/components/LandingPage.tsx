@@ -1,19 +1,25 @@
-import { Fragment } from 'react'
 import { BUILD_COMMANDS, PATHS, REPO_URL, type Dictionary } from '@/lib/copy'
 import { Inline, Words } from './Inline'
 import { SiteFooter, SiteHeader } from './SiteChrome'
 
-/** One or more command lines, each exactly as typed, breaking only at spaces. */
-function Commands({ lines, label }: { lines: readonly string[]; label: string }) {
+/**
+ * One or more command lines, each exactly as typed, breaking only at spaces. Each line is its own
+ * block with a `$` prompt (the hero board's form) and a hanging indent, so a wrapped line reads as
+ * the rest of the command above it and not as a new command. The key is the index: two equal lines
+ * may sit in one box.
+ */
+export function Commands({ lines, label }: { lines: readonly string[]; label: string }) {
   return (
     <div className="cw-cmd" role="group" aria-label={label}>
       <pre className="cw-code">
         <code>
           {lines.map((line, i) => (
-            <Fragment key={line}>
-              {i > 0 ? '\n' : null}
+            <span key={i} className="cw-line">
+              <span className="cw-prompt" aria-hidden="true">
+                ${' '}
+              </span>
               <Words line={line} />
-            </Fragment>
+            </span>
           ))}
         </code>
       </pre>

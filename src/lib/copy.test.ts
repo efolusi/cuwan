@@ -15,6 +15,9 @@ import {
 } from './copy'
 import { leaves } from './test-support'
 
+/** The sections of the risk page by name, so a new section does not shift the index in every test. */
+const RISK = { what: 0, loss: 1, guard: 2, exits: 3, cannot: 4, terminal: 5, keys: 6, where: 7, failure: 8, you: 9, before: 10 } as const
+
 describe('copy', () => {
   it('has the same shape in English and Indonesian', () => {
     expect(leaves(copy.id).map(([path]) => path).sort()).toEqual(leaves(copy.en).map(([path]) => path).sort())
@@ -49,10 +52,13 @@ describe('copy', () => {
     // `cuwan schema` prints "max_leverage": 20. The page says 20x, from this one constant. The tile
     // leads with the name of the limit, so the number does not read as a feature.
     expect(LEVERAGE_CAP).toBe(20)
-    const name = { en: 'Leverage cap', id: 'Batas leverage' }
+    const tile = {
+      en: { k: 'Leverage cap', v: `${LEVERAGE_CAP}x, and no setting raises it` },
+      id: { k: 'Batas leverage', v: `${LEVERAGE_CAP}x, dan tidak ada pengaturan yang menaikkannya` },
+    }
     for (const lang of LOCALES) {
-      const tile = copy[lang].facts.find((fact) => fact.k === name[lang])
-      expect(tile?.v, lang).toContain(`${LEVERAGE_CAP}x`)
+      // The whole tile is pinned, so a wording such as "up to 20x leverage" (which reads as a feature) fails.
+      expect(copy[lang].facts.find((fact) => fact.k === tile[lang].k), lang).toEqual(tile[lang])
       expect(copy[lang].facts.map((fact) => fact.k)).not.toContain('20x')
       expect(copy[lang].risk.body).toContain('20x')
     }
@@ -205,46 +211,221 @@ describe('the landing copy', () => {
 })
 
 // A sentence may say that Cuwan makes no promise to limit a loss. It may not say that Cuwan limits,
-// cuts or prevents one. A sentence that names a way to reduce loss or risk needs a negation in it.
+// cuts or prevents one. The check works clause by clause: a clause that names a way to reduce a loss,
+// a risk or the money at stake is a promise unless a negation stands before that verb in the same clause.
+// The verbs are stems, so "limits", "limiting" and "limited" are all caught.
 describe('no sentence promises to limit a loss', () => {
+  /** The verbs as one pattern between word boundaries, so "cap" is not found inside "capital". */
+  const stems = (list: string[]) => new RegExp(`\\b(?:${list.join('|')})\\b`, 'i')
+
   const WORDS = {
     en: {
-      verb: /\b(limit|limits|limited|reduce|reduces|prevent|prevents|protect|protects|cap|caps|minimi[sz]e|minimi[sz]es|cut|cuts)\b/i,
-      loss: /\b(loss|losses|risk)\b/i,
-      not: /\b(no|not|cannot|never|nor|n't)\b/i,
+      verb: stems([
+        String.raw`limit\w*`,
+        String.raw`reduc\w*`,
+        String.raw`prevent\w*`,
+        String.raw`protect\w*`,
+        String.raw`safeguard\w*`,
+        String.raw`shield\w*`,
+        String.raw`mitigat\w*`,
+        String.raw`minimi[sz]\w*`,
+        String.raw`avoid\w*`,
+        String.raw`curb\w*`,
+        String.raw`cap`,
+        String.raw`caps`,
+        String.raw`capped`,
+        String.raw`capping`,
+        String.raw`cut`,
+        String.raw`cuts`,
+        String.raw`cutting`,
+        String.raw`stops?`,
+        String.raw`stopped`,
+        String.raw`stopping`,
+        String.raw`lowers`,
+        String.raw`lowering`,
+        // "keeps your losses small": a keeping verb only counts with a word that says small.
+        String.raw`keep\w*(?=.*\b(?:small|low|down|minimal|manageable|in check|under control)\b)`,
+      ]),
+      loss: /\b(?:loss|losses|risks?|downside|drawdowns?|lose|losing|liquidation|liquidated|money|funds|capital|investment|deposit|savings)\b/i,
+      not: /\b(?:no|not|never|cannot|nothing|none|neither|nor|without)\b|\b\w+n['’]t\b/i,
+      split: /[,;:()]|\b(?:and|but|so|yet|while|whereas|because|although|though)\b/i,
+      // A promise that no loss can happen, without a verb of limiting: "you never lose everything".
+      noLoss: /\b(?:never|cannot|can['’]t|can not|won['’]t|will not)\s+(?:(?!afford\b)\w+\s+){0,2}(?:lose|lost|losing)\b/i,
     },
     id: {
-      verb: /\b(membatasi|batas|mengurangi|mencegah|melindungi|menekan|meminimalkan|memotong)\b/i,
-      loss: /\b(kerugian|rugi|risiko)\b/i,
-      not: /\b(tidak|bukan|tanpa|belum|jangan)\b/i,
+      verb: stems([
+        String.raw`membatas\w*`,
+        String.raw`batas`,
+        String.raw`dibatasi`,
+        String.raw`mengurang\w*`,
+        String.raw`berkurang\w*`,
+        String.raw`mencegah`,
+        String.raw`dicegah`,
+        String.raw`melindungi`,
+        String.raw`dilindungi`,
+        String.raw`terlindungi`,
+        String.raw`perlindungan`,
+        String.raw`menekan`,
+        String.raw`ditekan`,
+        String.raw`meminimal\w*`,
+        String.raw`diminimal\w*`,
+        String.raw`memotong`,
+        String.raw`dipotong`,
+        String.raw`memperkecil`,
+        String.raw`diperkecil`,
+        String.raw`menurunkan`,
+        String.raw`diturunkan`,
+        String.raw`menahan`,
+        String.raw`ditahan`,
+        String.raw`meredam`,
+        String.raw`diredam`,
+        String.raw`mengendalikan`,
+        String.raw`dikendalikan`,
+        String.raw`menghindar\w*`,
+        String.raw`terhindar`,
+        String.raw`mengamankan`,
+        String.raw`diamankan`,
+        String.raw`menghentikan(?=\s+(?:kerugian|rugi|risiko))`,
+        String.raw`terbatas`,
+        String.raw`terkendali`,
+        String.raw`menjaga(?=.*\b(?:kecil|rendah|terkendali|aman)\b)`,
+        String.raw`dijaga(?=.*\b(?:kecil|rendah|terkendali|aman)\b)`,
+      ]),
+      loss: /\b(?:kerugian|rugi|merugi|risiko|kehilangan|likuidasi|dilikuidasi|uang|dana|modal|investasi|tabungan)\b/i,
+      not: /\b(?:tidak|tak|takkan|bukan|tanpa|belum|jangan|tiada|nihil)\b/i,
+      split: /[,;:()]|\b(?:dan|tetapi|tapi|namun|sehingga|jadi|sedangkan|karena|meskipun)\b/i,
+      noLoss:
+        /\b(?:tidak|tak|takkan)\s+(?:(?:akan|bisa|mungkin|pernah|dapat)\s+)+(?:(?:membiarkan|sampai)\s+(?:\w+\s+)?)?(?:rugi|merugi|kehilangan)\b/i,
     },
   }
+
+  /** True when the sentence says Cuwan limits, cuts or prevents a loss and does not deny it first. */
+  function promisesLimit(lang: Locale, sentence: string): boolean {
+    const w = WORDS[lang]
+    if (w.noLoss.test(sentence)) return true
+    return sentence
+      .replace(/\bnot only\b/gi, 'also')
+      .split(w.split)
+      .some((clause) => {
+        const verb = w.verb.exec(clause)
+        if (!verb || !w.loss.test(clause)) return false
+        return !w.not.test(clause.slice(0, verb.index))
+      })
+  }
+
   const sentences = (lang: Locale) =>
     leaves(copy[lang]).flatMap(([path, text]) => text.split(/(?<=[.!?])\s+/).map((sentence) => [path, sentence] as const))
 
   it.each(LOCALES)('names no way to limit a loss without saying it does not (%s)', (lang) => {
-    const w = WORDS[lang]
-    const hits = sentences(lang).filter(([, s]) => w.verb.test(s) && w.loss.test(s) && !w.not.test(s))
+    const hits = sentences(lang).filter(([, s]) => promisesLimit(lang, s))
     expect(hits).toEqual([])
   })
 
-  it('catches a sentence that does promise it, in both languages', () => {
-    // The scan is only worth something if it can fail: these are the shapes it must refuse.
-    for (const [lang, text] of [
-      ['en', 'Cuwan limits your loss.'],
-      ['en', 'Cuwan protects you from a large loss.'],
-      ['id', 'Cuwan membatasi kerugian Anda.'],
-      ['id', 'Cuwan mengurangi risiko Anda.'],
-    ] as const) {
-      const w = WORDS[lang]
-      expect(w.verb.test(text) && w.loss.test(text) && !w.not.test(text), text).toBe(true)
-    }
+  // The scan is only worth something if it can fail. These are promises it must refuse, and honest
+  // sentences it must let through: a promise may not slip past, and a plain "does not" may not be refused.
+  const PROMISES: Record<Locale, string[]> = {
+    en: [
+      'Cuwan limits your loss.',
+      'Cuwan protects you from a large loss.',
+      'Cuwan limits your loss, so you never lose everything.',
+      'The guard is limiting your loss.',
+      'The guard keeps your losses small.',
+      'Cuwan reduces your risk.',
+      'Your losses are capped by the guard.',
+      'With Cuwan you can never lose more than you put in.',
+      'Cuwan prevents big losses and does not promise profit.',
+      'The guard minimizes losses.',
+      'Cuwan protects your money.',
+      'No promise of profit, but Cuwan cuts your losses.',
+      'The guard mitigates the downside.',
+      'Cuwan avoids losses for you.',
+      'The guard stops your losses.',
+      'Cuwan is safe to use, and it will not let you lose everything.',
+      'Your capital is protected.',
+      'Cuwan shields your funds from big drops.',
+      "Cuwan won't let you lose more than you put in.",
+      // The negation stands after the verb, so it does not deny it.
+      'Cuwan limits losses without any setting.',
+    ],
+    id: [
+      'Cuwan membatasi kerugian Anda.',
+      'Cuwan mengurangi risiko Anda.',
+      'Pengaman memperkecil kerugian.',
+      'Pengaman menekan kerugian.',
+      'Cuwan melindungi uang Anda.',
+      'Kerugian Anda dibatasi oleh pengaman.',
+      'Pengaman menahan kerugian.',
+      'Dengan Cuwan Anda tidak akan rugi.',
+      'Cuwan tidak menjanjikan keuntungan, tetapi mencegah kerugian besar.',
+      'Pengaman meminimalkan kerugian.',
+      'Cuwan menjaga kerugian tetap kecil.',
+      'Cuwan menurunkan risiko Anda.',
+      'Cuwan menghindarkan Anda dari kerugian.',
+      'Cuwan memotong kerugian Anda.',
+      'Pengaman menghentikan kerugian.',
+      'Berkat pengaman, kerugian Anda terbatas.',
+      'Pengaman menjaga uang Anda tetap terkendali.',
+      'Cuwan tidak akan membiarkan Anda rugi besar.',
+      // The negation stands after the verb, so it does not deny it.
+      'Pengaman membatasi kerugian tanpa pengaturan apa pun.',
+    ],
+  }
+  const HONEST: Record<Locale, string[]> = {
+    en: [
+      "Cuwan doesn't limit your loss.",
+      'Cuwan makes no promise of profit and no promise to limit a loss.',
+      'The guard is not a limit on losses.',
+      'Cuwan cannot protect you from a loss.',
+      'Nothing here reduces your risk.',
+      'You can lose all the money you put in.',
+      'Do not trade with money you cannot afford to lose completely.',
+      'Cuwan caps leverage at 20x.',
+      'The guard looks at the price every 5 seconds, so a fast move can pass it.',
+      "Cuwan won't prevent a loss.",
+      'A bot can lose a large part of its money without nearing liquidation.',
+      'It is not a limit on losses: a bot can lose a large part of its money.',
+      'Cuwan does not keep your losses small.',
+      'The guard never limits what you can lose.',
+      'Cuwan has no way to cut a loss.',
+    ],
+    id: [
+      'Cuwan tidak membatasi kerugian Anda.',
+      'Cuwan tidak menjanjikan keuntungan dan tidak menjanjikan batas kerugian.',
+      'Pengaman bukan batas kerugian.',
+      'Cuwan tidak bisa melindungi Anda dari kerugian.',
+      'Anda bisa kehilangan seluruh uang yang dipakai.',
+      'Jangan trading dengan uang yang tidak sanggup Anda relakan hilang seluruhnya.',
+      'Di futures, Cuwan membatasi leverage sampai 20x.',
+      'Tidak ada yang mengurangi risiko Anda di sini.',
+      'Cuwan tidak akan mencegah kerugian.',
+      'Bot bisa kehilangan sebagian besar uangnya tanpa mendekati likuidasi.',
+      'Pengaman tidak menekan kerugian.',
+      'Bukan Cuwan yang menjaga kerugian tetap kecil.',
+    ],
+  }
+
+  it.each(LOCALES)('refuses each of the promises it must catch (%s)', (lang) => {
+    expect(PROMISES[lang].length).toBeGreaterThanOrEqual(10)
+    for (const text of PROMISES[lang]) expect(promisesLimit(lang, text), text).toBe(true)
+  })
+
+  it.each(LOCALES)('lets each of the honest sentences through (%s)', (lang) => {
+    expect(HONEST[lang].length).toBeGreaterThanOrEqual(10)
+    for (const text of HONEST[lang]) expect(promisesLimit(lang, text), text).toBe(false)
   })
 
   it('keeps the plain sentence that Cuwan makes no promise, in both languages', () => {
-    expect(copy.en.riskPage.sections[1].body).toContain('Cuwan makes no promise of profit and no promise to limit a loss.')
-    expect(copy.id.riskPage.sections[1].body).toContain(
+    expect(copy.en.riskPage.sections[RISK.loss].body).toContain('Cuwan makes no promise of profit and no promise to limit a loss.')
+    expect(copy.id.riskPage.sections[RISK.loss].body).toContain(
       'Cuwan tidak menjanjikan keuntungan dan tidak menjanjikan batas kerugian.',
+    )
+  })
+
+  it('keeps the advice not to trade with money you cannot afford to lose, in both languages', () => {
+    // The last section of the risk page. Reworded to "Trade with money you can afford to lose." it would pass every scan.
+    expect(copy.en.riskPage.sections[RISK.before].body).toContain('Do not trade with money you cannot afford to lose completely.')
+    expect(copy.id.riskPage.sections[RISK.before].body).toContain(
+      'Jangan trading dengan uang yang tidak sanggup Anda relakan hilang seluruhnya.',
     )
   })
 })
@@ -261,8 +442,8 @@ describe('the numbers on the page', () => {
   })
 
   const leverageRow = (lang: Locale) => copy[lang].what.items[2].body
-  const guard = (lang: Locale) => copy[lang].riskPage.sections[2].body
-  const cannot = (lang: Locale) => copy[lang].riskPage.sections[3].body
+  const guard = (lang: Locale) => copy[lang].riskPage.sections[RISK.guard].body
+  const cannot = (lang: Locale) => copy[lang].riskPage.sections[RISK.cannot].body
 
   it.each(LOCALES)('say the leverage range, the look interval and the spot drop the constants hold (%s)', (lang) => {
     const range = { en: `from ${LEVERAGE_MIN} to ${LEVERAGE_CAP}`, id: `dari ${LEVERAGE_MIN} sampai ${LEVERAGE_CAP}` }
@@ -272,9 +453,17 @@ describe('the numbers on the page', () => {
     expect(copy[lang].risk.body).toContain(every[lang])
     expect(cannot(lang)).toContain(every[lang])
     expect(guard(lang)).toContain(below[lang])
-    expect(copy[lang].riskPage.sections[1].body).toContain(`${SPOT_DROP_PERCENT}%`)
+    expect(copy[lang].riskPage.sections[RISK.loss].body).toContain(below[lang])
     // No other number of seconds, levels of leverage or percent drop is stated next to those words.
     const all = leaves(copy[lang]).map(([, text]) => text).join('\n')
+    // Every percent figure on the pages is the spot drop (a "15% below its range" would contain "5%"),
+    // and every "N% below its range" or "more than N% below" is that figure with its words.
+    const figures = [...all.matchAll(/(\d+(?:[.,]\d+)?)\s?%/g)].map((m) => Number(m[1].replace(',', '.')))
+    expect(figures.length).toBeGreaterThan(3)
+    for (const n of figures) expect(n).toBe(SPOT_DROP_PERCENT)
+    const withWords = { en: /(\d+(?:\.\d+)?)% below its range/g, id: /(\d+(?:,\d+)?)% di bawah rentangnya/g }
+    expect([...all.matchAll(withWords[lang])].length).toBeGreaterThanOrEqual(2)
+    for (const m of all.matchAll(withWords[lang])) expect(Number(m[1].replace(',', '.'))).toBe(SPOT_DROP_PERCENT)
     for (const [, n] of all.matchAll(/(?:every|tiap) (\d+) (?:seconds|detik)/g)) expect(Number(n)).toBe(STEP_SECONDS)
     for (const m of all.matchAll(/from (\d+) to (\d+)|dari (\d+) sampai (\d+)/g)) {
       expect(Number(m[1] ?? m[3])).toBe(LEVERAGE_MIN)
@@ -282,16 +471,80 @@ describe('the numbers on the page', () => {
     }
   })
 
-  // The same constants, read from the Go source when a checkout is named. CI does not have the
-  // checkout, so this one runs only where CUWAN_CLI_DIR is set (for example on the machine that
-  // wrote the page); the literals above are what CI checks.
+  // The same constants, read from the Go source when a checkout is named. CI checks the command line
+  // out at the commit the page names (see the CI test below) and sets CUWAN_CLI_DIR, so this test runs
+  // there too; on a machine with no checkout it is skipped, and the literals above are what runs.
   const dir = process.env.CUWAN_CLI_DIR
+  const have = Boolean(dir && existsSync(join(dir, 'internal/live/engine.go')))
   const source = (file: string) => readFileSync(join(dir ?? '', file), 'utf8')
-  it.skipIf(!dir || !existsSync(join(dir, 'internal/live/engine.go')))('match the Go source', () => {
+  it.skipIf(!have)('match the Go source', () => {
     expect(source('internal/live/engine.go')).toMatch(new RegExp(`MaxLeverage = ${LEVERAGE_CAP}\\.0`))
     expect(source('internal/cli/run.go')).toMatch(new RegExp(`runEvery = ${STEP_SECONDS} \\* time\\.Second`))
     expect(source('internal/live/guard.go')).toMatch(new RegExp(`spotDrop = ${SPOT_DROP_PERCENT / 100}\\b`))
     expect(source('internal/cli/bot.go')).toContain(`a whole number from ${LEVERAGE_MIN} to %g`)
+  })
+
+  it.skipIf(!have)('match what the Go source does with the exit modes, the guard and the dry run', () => {
+    // The sentences of the risk page about `--on-exit`, the 5% and the dry-run line rest on these lines.
+    const exits = source('internal/live/exits.go')
+    for (const mode of ['stop', 'pause', 'trail']) expect(exits, mode).toMatch(new RegExp(`OnExit\\w+\\s*=\\s*"${mode}"`))
+    // `trail` on spot: the range may move down by at most its own width, then the bot flattens and stops.
+    expect(exits).toMatch(/!bot\.Futures && lo\+n\*step-bot\.Lower < -\(bot\.Upper-bot\.Lower\)/)
+    expect(source('internal/cli/bot.go')).toContain('[--on-exit stop|pause|trail]')
+    expect(source('internal/cli/guide.go')).toContain('pause is the default')
+    // The spot guard counts from the range as it has moved (Bounds), and runs before any exit mode.
+    expect(source('internal/live/guard.go')).toContain('lo, _ := Bounds(bot, rt)')
+    expect(source('internal/live/guard.go')).toContain('last < lo*(1-spotDrop)')
+    const engine = source('internal/live/engine.go')
+    const guardAt = engine.indexOf('guard(ctx, bot, ex, rt, t.Price)')
+    expect(guardAt).toBeGreaterThan(-1)
+    expect(engine.indexOf('exits(ctx, bot, ex, rt, save, t.Price)')).toBeGreaterThan(guardAt)
+    // The dry run prints the exchange's price and uses it only to split buys from sells.
+    const run = source('internal/cli/run.go')
+    expect(run).toContain('if px < mid {')
+    expect(run).toContain('dry run %s: %d orders around %g, nothing sent')
+    // Cuwan rounds before it sends (roundReq), and the dry run does not call it.
+    expect(source('internal/live/round.go')).toContain('func roundReq(')
+    expect(run.slice(run.indexOf('func dryRun'), run.indexOf('func runLoop'))).not.toContain('roundReq')
+    // An agent is refused a live start, `run stop`, and the removal of a bot or a secret.
+    for (const file of ['internal/cli/run.go', 'internal/cli/bot.go', 'internal/cli/vault.go']) {
+      expect(source(file), file).toContain('confirm(f, ')
+    }
+  })
+
+  it.runIf(process.env.GITHUB_ACTIONS === 'true')('has the command line checked out in CI, so the tests above do not skip', () => {
+    expect(have, `CUWAN_CLI_DIR=${dir}`).toBe(true)
+  })
+})
+
+// CI checks the command line out at the commit the page names, so the test that reads its Go source
+// runs on every pull request and a change in the command line is seen. The step must name the full
+// commit, and that commit must be the one the page says it was checked against.
+describe('the CI step that checks out the command line', () => {
+  const ci = readFileSync('.github/workflows/ci.yml', 'utf8')
+  // Each step of the job starts with six spaces and a dash.
+  const steps = ci.split(/\n(?= {6}- )/)
+  const checkout = steps.find((step) => /repository:\s*sgnd\/cuwan\b/.test(step)) ?? ''
+  const testStep = steps.find((step) => /run:\s*pnpm test\b/.test(step)) ?? ''
+
+  it('checks out sgnd/cuwan at a full commit that starts with the one the page names', () => {
+    expect(checkout, 'no checkout step of sgnd/cuwan in ci.yml').not.toBe('')
+    const ref = /ref:\s*([0-9a-f]{40})\s*$/m.exec(checkout)?.[1]
+    expect(ref, 'ref must be a full 40-character commit').toBeDefined()
+    expect(ref!.startsWith(CHECKED_COMMIT), `${ref} does not start with ${CHECKED_COMMIT}`).toBe(true)
+  })
+
+  it('pins the action by its commit, like the other actions, and keeps no credentials', () => {
+    expect(checkout).toMatch(/uses:\s*actions\/checkout@[0-9a-f]{40}\s+# v\d/)
+    expect(checkout).toMatch(/persist-credentials:\s*false/)
+    for (const step of steps.filter((s) => /uses:/.test(s))) expect(step).toMatch(/uses:\s*[\w./-]+@[0-9a-f]{40}\b/)
+  })
+
+  it('points CUWAN_CLI_DIR of `pnpm test` at that checkout, before the tests run', () => {
+    const path = /path:\s*(\S+)/.exec(checkout)?.[1]
+    expect(path, 'the checkout needs a path').toBeDefined()
+    expect(testStep).toMatch(new RegExp(`CUWAN_CLI_DIR:\\s*\\$\\{\\{ github\\.workspace \\}\\}/${path}\\s*$`, 'm'))
+    expect(steps.indexOf(checkout)).toBeLessThan(steps.indexOf(testStep))
   })
 })
 
@@ -307,12 +560,53 @@ describe('what a dry run and a live start do', () => {
   it.each(LOCALES)('names the way to get the list of orders, and shows it (%s)', (lang) => {
     expect(dryRun(lang).body).toContain('`CUWAN_AGENT=1`')
     expect(dryRun(lang).commands).toContain('CUWAN_AGENT=1 cuwan run start btc-grid --dry-run')
-    expect(copy[lang].riskPage.sections[9].body).toContain('CUWAN_AGENT=1 cuwan run start btc-grid --dry-run')
+    expect(copy[lang].riskPage.sections[RISK.before].body).toContain('CUWAN_AGENT=1 cuwan run start btc-grid --dry-run')
   })
 
-  it.each(LOCALES)('says the prices of a dry run are before rounding (%s)', (lang) => {
-    const word = { en: 'before Cuwan rounds', id: 'belum dibulatkan' }
-    expect(dryRun(lang).body).toContain(word[lang])
+  it.each(LOCALES)('says Cuwan does the rounding, of prices and sizes, in the dry-run row and before the first live order (%s)', (lang) => {
+    // `roundReq` (internal/live/round.go) rounds before an order is sent; the exchange does not. Both
+    // places say the same thing in the same words.
+    const sentence = {
+      en: "prices and sizes are before Cuwan rounds them to the exchange's price and size steps",
+      id: 'harga dan ukuran di sana belum dibulatkan cuwan ke langkah harga dan ukuran milik bursa',
+    }
+    // Compared in lower case: the Indonesian sentence starts a sentence in one place and not in the other.
+    expect(dryRun(lang).body.toLowerCase()).toContain(sentence[lang].toLowerCase())
+    expect(copy[lang].riskPage.sections[RISK.before].body.toLowerCase()).toContain(sentence[lang].toLowerCase())
+  })
+
+  it('does not say the exchange rounds, in the English risk page', () => {
+    // The first draft said "before the exchange's rounding": the rounding is Cuwan's, before it sends.
+    expect(copy.en.riskPage.sections[RISK.before].body).not.toMatch(/exchange's rounding/)
+  })
+
+  it.each(LOCALES)('says the one line of a dry run holds the exchange price, which only splits buys from sells (%s)', (lang) => {
+    // `dryRun` (internal/cli/run.go) prints "around <the ticker price>" and uses that price for one thing:
+    // a level below it is a buy, any other is a sell. The grid itself is the range that was set.
+    const sentence = {
+      en: "the exchange's current price, which decides which levels are buys and which are sells",
+      id: 'harga bursa saat itu, yang menentukan level mana yang menjadi order beli dan mana yang menjadi order jual',
+    }
+    expect(dryRun(lang).body).toContain(sentence[lang])
+    for (const text of leaves(copy[lang]).map(([, value]) => value)) {
+      expect(text).not.toMatch(/built around|centre of the grid|center of the grid|pusat grid/i)
+    }
+  })
+
+  it('shows a sample dry-run price that is inside the range and is not its midpoint', () => {
+    // 10 orders around 100000 for a range of 90000 to 110000 made "around" read as "the centre of the grid".
+    const botAdd = copy.en.what.items[2].commands[0]
+    const lower = Number(/--lower (\d+)/.exec(botAdd)?.[1])
+    const upper = Number(/--upper (\d+)/.exec(botAdd)?.[1])
+    const levels = Number(/--levels (\d+)/.exec(botAdd)?.[1])
+    for (const lang of LOCALES) {
+      const output = copy[lang].hero.board.output
+      expect(output).toContain(`${levels} orders around `)
+      const price = Number(/around (\d+),/.exec(output)?.[1])
+      expect(price).toBeGreaterThan(lower)
+      expect(price).toBeLessThan(upper)
+      expect(price).not.toBe((lower + upper) / 2)
+    }
   })
 
   it.each(LOCALES)('says what the live question is, that --yes skips it, and how an agent is told (%s)', (lang) => {
@@ -332,10 +626,10 @@ describe('what a dry run and a live start do', () => {
   })
 
   it.each(LOCALES)('says a halted bot needs run stop, and that a stop without --flatten leaves a position (%s)', (lang) => {
-    const terminal = copy[lang].riskPage.sections[4].body
+    const terminal = copy[lang].riskPage.sections[RISK.terminal].body
     expect(terminal).toContain('`cuwan run stop btc-grid`')
     expect(terminal).toMatch(/halted|terhenti/)
-    const cannot = copy[lang].riskPage.sections[3].body
+    const cannot = copy[lang].riskPage.sections[RISK.cannot].body
     expect(cannot).toContain('`--flatten`')
     expect(cannot).toMatch(/nothing is watching|tidak ada yang mengawasi/)
   })
@@ -345,9 +639,83 @@ describe('what a dry run and a live start do', () => {
     expect(copy[lang].install.after).toMatch(/once the store exists|setelah penyimpanan ada/)
   })
 
-  it.each(LOCALES)('says what a spot bot does at the drop, not only that you hold what you bought (%s)', (lang) => {
-    const body = copy[lang].riskPage.sections[1].body
-    expect(body).toMatch(/until a spot bot sells|sampai bot spot menjualnya/)
+  // The exit modes of `--on-exit` (internal/live/exits.go, internal/cli/bot.go). The 5% drop is the guard,
+  // and the guard is measured from the range as it stands. With `trail` the range moves down with the price,
+  // so a steady fall never reaches the 5%; the sale comes at one range width below the range that was set
+  // (exits.go, `trail`), for the bot on the page (90000 to 110000) below 70000.
+  const botAdd = copy.en.what.items[2].commands[0]
+  const lower = Number(/--lower (\d+)/.exec(botAdd)?.[1])
+  const upper = Number(/--upper (\d+)/.exec(botAdd)?.[1])
+  const trailLimit = lower - (upper - lower)
+
+  it('computes the trail limit of the page from the page\'s own bot', () => {
+    expect([lower, upper, trailLimit]).toEqual([90000, 110000, 70000])
+  })
+
+  it.each(LOCALES)('says the 5% sale is the default mode and that the exit modes change it (%s)', (lang) => {
+    const loss = copy[lang].riskPage.sections[RISK.loss].body
+    const sentence = {
+      en: 'By default a spot bot sells once the price is more than 5% below its range; the exit modes below change that.',
+      id: 'Jika `--on-exit` tidak diatur, bot spot menjual setelah harga turun lebih dari 5% di bawah rentangnya; mode keluar di bawah mengubah hal itu.',
+    }
+    expect(loss).toContain(sentence[lang])
+    // The first draft said every spot bot "sells it 5% below its range", which `--on-exit trail` makes untrue.
+    expect(loss).not.toMatch(/until a spot bot sells it|sampai bot spot menjualnya saat harga/)
+  })
+
+  it.each(LOCALES)('says in the guard section that no exit mode skips the guard (%s)', (lang) => {
+    // `Step` runs `guard` before `exits` (internal/live/engine.go), so no `--on-exit` value can skip it.
+    const sentence = { en: 'no exit mode skips it', id: 'tidak ada mode keluar yang melewatinya' }
+    expect(copy[lang].riskPage.sections[RISK.guard].body).toContain(sentence[lang])
+  })
+
+  it.each(LOCALES)('names the three exit modes, what each does, and the trail limit, in a section of their own (%s)', (lang) => {
+    const body = copy[lang].riskPage.sections[RISK.exits].body
+    expect(body).toContain('`--on-exit`')
+    for (const mode of ['pause', 'stop', 'trail']) expect(body, mode).toContain(`\`${mode}\``)
+    const parts = {
+      en: [
+        'With `pause`, the default, it cancels its grid, keeps what it holds and places the grid again when the price is back.',
+        'With `stop`, it sells or closes what it holds and stops as soon as the price leaves its range.',
+        'the range moves with the price in whole grid steps and the bot places a new grid there, so it keeps buying as the price falls.',
+        "The guard's 5% is then counted from the range as it has moved, so a price that falls a little at a time does not trip it.",
+        `A spot bot on \`trail\` sells and stops when the price falls more than one range width below the range you set (below ${trailLimit} for a range of ${lower} to ${upper}), unless the 5% guard trips first.`,
+      ],
+      id: [
+        'Dengan `pause`, yang berlaku jika `--on-exit` tidak diatur, bot membatalkan grid, tetap memegang yang dimilikinya, dan menempatkan grid lagi saat harga kembali.',
+        'Dengan `stop`, bot menjual atau menutup yang dipegangnya dan berhenti segera setelah harga keluar dari rentangnya.',
+        'rentang bergerak mengikuti harga dalam langkah grid utuh dan bot menempatkan grid baru di sana, sehingga bot terus membeli saat harga turun.',
+        'Angka 5% pada pengaman lalu dihitung dari rentang yang sudah bergeser, jadi harga yang turun sedikit demi sedikit tidak memicunya.',
+        `Bot spot dengan \`trail\` menjual dan berhenti saat harga turun lebih dari satu lebar rentang di bawah rentang yang ditentukan (di bawah ${trailLimit} untuk rentang ${lower} sampai ${upper}), kecuali pengaman 5% bertindak lebih dulu.`,
+      ],
+    }
+    for (const part of parts[lang]) expect(body).toContain(part)
+  })
+
+  it('keeps the sections of the risk page in the order the RISK names say, with the exit modes between the guard and its limits', () => {
+    expect(copy.en.riskPage.sections.map((s) => s.title)).toEqual([
+      'What Cuwan is, and what it is not',
+      'You can lose all the money you put in',
+      'What the guard does',
+      'What a bot does when the price leaves its range',
+      'What the guard cannot do',
+      'The bot runs in your terminal',
+      'The keys it needs',
+      'Where the keys stay',
+      'When the exchange or the network fails',
+      'You are responsible',
+      'Before the first live order',
+    ])
+    expect(Object.keys(RISK)).toHaveLength(copy.en.riskPage.sections.length)
+    expect(copy.id.riskPage.sections[RISK.exits].title).toBe('Yang dilakukan bot saat harga keluar dari rentang')
+  })
+
+  it('has no exit mode on the page that the command line does not have', () => {
+    // `--on-exit stop|pause|trail` (internal/cli/bot.go). Any other backticked mode word after "With" is a typo.
+    for (const lang of LOCALES) {
+      const body = copy[lang].riskPage.sections[RISK.exits].body
+      for (const m of body.matchAll(/(?:With|Dengan) `([a-z]+)`/g)) expect(['pause', 'stop', 'trail'], `${lang}: ${m[1]}`).toContain(m[1])
+    }
   })
 })
 
@@ -359,6 +727,7 @@ describe('the Indonesian words of the shared word list', () => {
     expect(all).not.toMatch(/\bfolder\b/i)
     expect(all).not.toMatch(/\bserver\b/i)
     expect(all).not.toMatch(/keychain/i)
+    expect(all).not.toMatch(/keyring/i)
     expect(all).not.toMatch(/baru testnet/i)
     expect(all).not.toMatch(/(?:memasang|dipasang|pasang) order|order (?:yang )?(?:akan )?dipasang/i)
     expect(all).toContain('rantai kunci macOS')
@@ -369,5 +738,28 @@ describe('the Indonesian words of the shared word list', () => {
   it('do not tell the reader to put money at risk', () => {
     expect(id().join('\n')).not.toMatch(/Pakai hanya uang/i)
     expect(leaves(copy.en).map(([, text]) => text).join('\n')).not.toMatch(/Use only money/i)
+  })
+})
+
+describe('what the landing and the install section say about the guard and the agent', () => {
+  it('says the guard closes the bot\'s own futures position, not "a futures position"', () => {
+    // internal/live/guard.go: the guard reads `NetSize(rt)`, the bot's own size, and the venue position for it.
+    expect(copy.en.risk.body).toContain("closes the bot's own futures position")
+    expect(copy.id.risk.body).toContain('menutup posisi futures milik bot')
+  })
+
+  it('says an agent is refused a live start, run stop, and the removal of a bot or a key, with a verb for each', () => {
+    // `confirm` guards run start, run stop, bot rm and secret rm (internal/cli/run.go, bot.go, vault.go).
+    expect(copy.en.install.agents).toContain('refuses a live start, `run stop` and the removal of a bot or a key')
+    expect(copy.id.install.agents).toContain('menolak memulai bot live, menjalankan `run stop`, dan menghapus bot atau kunci')
+  })
+
+  it('says it is the process that ends when a bot is still running, in Indonesian as in English', () => {
+    const sentence = {
+      en: 'If the bot was still running when it ended, starting it again picks up the same run.',
+      id: 'Jika proses berakhir saat bot masih berjalan, memulai bot itu lagi melanjutkan jalannya bot yang sama.',
+    }
+    for (const lang of LOCALES) expect(copy[lang].riskPage.sections[RISK.terminal].body).toContain(sentence[lang])
+    expect(copy.id.riskPage.sections[RISK.terminal].body).not.toContain('saat berhenti')
   })
 })
