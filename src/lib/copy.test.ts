@@ -512,7 +512,9 @@ describe('the numbers on the page', () => {
     }
   })
 
-  it.runIf(process.env.GITHUB_ACTIONS === 'true')('has the command line checked out in CI, so the tests above do not skip', () => {
+  // Only the CI workflow checks the command line out. The Deploy workflow runs the same tests
+  // on a commit that CI has already passed, and has no checkout, so it is not asked for one.
+  it.runIf(process.env.GITHUB_WORKFLOW === 'CI')('has the command line checked out in CI, so the tests above do not skip', () => {
     expect(have, `CUWAN_CLI_DIR=${dir}`).toBe(true)
   })
 })
