@@ -40,9 +40,12 @@ export function siteMetadata(lang: Locale): Metadata {
   }
 }
 
-/** The page has one theme, the light one, so the browser bar has one colour. */
+/** The browser bar takes the page colour of the device's theme (Meridian --surface-page, light and dark). */
 export const siteViewport: Viewport = {
-  themeColor: '#FAF9F6',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#FAF9F6' },
+    { media: '(prefers-color-scheme: dark)', color: '#191512' },
+  ],
 }
 
 /** The pages with their own text, below the landing page of each language. */

@@ -2,10 +2,8 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
-  BUILD_COMMANDS,
   CHECKED_COMMIT,
   LEVERAGE_CAP,
-  LEVERAGE_MIN,
   LOCALES,
   SPOT_DROP_PERCENT,
   STEP_SECONDS,
@@ -21,17 +19,9 @@ const RISK = { what: 0, loss: 1, guard: 2, exits: 3, cannot: 4, terminal: 5, key
 describe('copy', () => {
   it('has the same shape in English and Indonesian', () => {
     expect(leaves(copy.id).map(([path]) => path).sort()).toEqual(leaves(copy.en).map(([path]) => path).sort())
-    expect(copy.id.what.items).toHaveLength(copy.en.what.items.length)
-    expect(copy.id.facts).toHaveLength(copy.en.facts.length)
     expect(copy.id.riskPage.sections).toHaveLength(copy.en.riskPage.sections.length)
     expect(copy.id.privacy.sections).toHaveLength(copy.en.privacy.sections.length)
     expect(copy.id.terms.sections).toHaveLength(copy.en.terms.sections.length)
-  })
-
-  it('keeps the commands the same in both languages', () => {
-    expect(copy.id.what.items.map((item) => item.commands)).toEqual(copy.en.what.items.map((item) => item.commands))
-    expect(copy.id.hero.board.command).toBe(copy.en.hero.board.command)
-    expect(copy.id.hero.board.output).toBe(copy.en.hero.board.output)
   })
 
   it('has no em dash or en dash', () => {
@@ -48,27 +38,19 @@ describe('copy', () => {
     expect(isLocale('fr')).toBe(false)
   })
 
-  it('shows the leverage cap the command line has, behind its name', () => {
-    // `cuwan schema` prints "max_leverage": 20. The page says 20x, from this one constant. The tile
-    // leads with the name of the limit, so the number does not read as a feature.
+  it('names the leverage cap of the command line as a cap on the risk page, never as a feature', () => {
+    // `cuwan schema` prints "max_leverage": 20. "up to 20x leverage" would read as an offer.
     expect(LEVERAGE_CAP).toBe(20)
-    const tile = {
-      en: { k: 'Leverage cap', v: `${LEVERAGE_CAP}x, and no setting raises it` },
-      id: { k: 'Batas leverage', v: `${LEVERAGE_CAP}x, dan tidak ada pengaturan yang menaikkannya` },
-    }
-    for (const lang of LOCALES) {
-      // The whole tile is pinned, so a wording such as "up to 20x leverage" (which reads as a feature) fails.
-      expect(copy[lang].facts.find((fact) => fact.k === tile[lang].k), lang).toEqual(tile[lang])
-      expect(copy[lang].facts.map((fact) => fact.k)).not.toContain('20x')
-      expect(copy[lang].risk.body).toContain('20x')
-    }
+    expect(copy.en.riskPage.sections[RISK.guard].body).toContain(`caps leverage at ${LEVERAGE_CAP}x`)
+    expect(copy.id.riskPage.sections[RISK.guard].body).toContain(`membatasi leverage sampai ${LEVERAGE_CAP}x`)
+    for (const lang of LOCALES) expect(leaves(copy[lang]).map(([, v]) => v).join('\n')).not.toMatch(/up to \d+x|hingga \d+x/i)
   })
 
-  it('says which commit it was checked against, in the one constant', () => {
+  it('says which commit the risk page was written from, in the one constant, and only there', () => {
     expect(CHECKED_COMMIT).toMatch(/^[0-9a-f]{7}$/)
     for (const lang of LOCALES) {
-      expect(copy[lang].hero.proof).toContain(CHECKED_COMMIT)
       expect(copy[lang].riskPage.lede).toContain(CHECKED_COMMIT)
+      expect(leaves(copy[lang].home).map(([, v]) => v).join('\n')).not.toContain(CHECKED_COMMIT)
     }
   })
 })
@@ -126,18 +108,16 @@ const FLAGS = [
   '--project',
 ]
 
-/** Every `cuwan ...` command the copy of one language shows, as typed. */
+/** Every `cuwan ...` command the copy of one language shows in backticks, as typed. */
 function commandsIn(lang: Locale): string[] {
   const text = leaves(copy[lang]).map(([, value]) => value)
-  const rows = copy[lang].what.items.flatMap((item) => item.commands)
-  const inline = text.flatMap((value) => [...value.matchAll(/`((?:CUWAN_AGENT=1 )?cuwan [^`]+)`/g)].map((m) => m[1]))
-  return [...rows, copy[lang].hero.board.command, ...inline]
+  return text.flatMap((value) => [...value.matchAll(/`((?:CUWAN_AGENT=1 )?cuwan [^`]+)`/g)].map((m) => m[1]))
 }
 
 describe('the commands on the page', () => {
   it.each(LOCALES)('exist in the command line and use only its flags (%s)', (lang) => {
     const lines = commandsIn(lang)
-    expect(lines.length).toBeGreaterThan(8)
+    expect(lines.length).toBeGreaterThanOrEqual(3)
     for (const line of lines) {
       const after = line.slice(line.lastIndexOf('cuwan ') + 'cuwan '.length)
       expect(
@@ -150,63 +130,66 @@ describe('the commands on the page', () => {
     }
   })
 
-  it('gives each example the flags its usage line requires', () => {
-    // From `cuwan bot add` and `cuwan exchange add` usage: a bot needs an exchange, a symbol, a
-    // range, levels and a size; a futures bot needs leverage; an exchange needs --live or --testnet.
-    const all = copy.en.what.items.flatMap((item) => item.commands)
-    const botAdd = all.find((line) => line.startsWith('cuwan bot add '))
-    expect(botAdd).toBeDefined()
-    for (const flag of ['--exchange', '--symbol', '--lower', '--upper', '--levels', '--order-size']) {
-      expect(botAdd, flag).toContain(flag)
-    }
-    const exchangeAdd = all.find((line) => line.startsWith('cuwan exchange add '))
-    expect(exchangeAdd).toBeDefined()
-    for (const flag of ['--venue', '--market', '--secret']) expect(exchangeAdd, flag).toContain(flag)
-    expect(Number(/ --live( |$)/.test(exchangeAdd!)) + Number(/ --testnet( |$)/.test(exchangeAdd!))).toBe(1)
-    // The exchange is a futures market, so the bot sets leverage, a whole number from 1 to 20.
-    expect(exchangeAdd).toContain('--market usdm')
-    const leverage = /--leverage (\d+)/.exec(botAdd!)
-    expect(Number(leverage?.[1])).toBeGreaterThanOrEqual(1)
-    expect(Number(leverage?.[1])).toBeLessThanOrEqual(LEVERAGE_CAP)
-  })
-
-  it('build the command line the way its README does today', () => {
-    expect(BUILD_COMMANDS).toEqual([
-      'git clone https://github.com/sgnd/cuwan.git',
-      'cd cuwan && make build',
-      './bin/cuwan version',
-    ])
-  })
 })
 
-// The landing page may promise only what runs. These words are the promises the old page made,
-// or words about gain and safety of funds. The risk page and the legal pages say "no profit" and
-// "not advice" in so many words, so they are not scanned.
+// The landing page is the one screen of a product with no release. Its goals are sentences about where
+// the product is going, written as such ("will", "is being built", "planned"; "akan", "dibangun",
+// "direncanakan") and shown under the line that says it is not available yet. They are not tied to the
+// source. The rest of the page states what holds today, and that part names nothing that is not built.
+// No part names a gain, a return or safety of funds. The risk page and the legal pages say "no profit"
+// and "not advice" in so many words, so they are not scanned here.
 describe('the landing copy', () => {
   const MONEY = {
     en: /\b(profits?|earn\w*|income|returns?|gains?|yield|guarantee\w*|risk[- ]free|passive|safe\w*|protect\w*|secure your)\b/i,
     id: /\b(untung|keuntungan|penghasilan|pendapatan|imbal|jaminan|bebas risiko|pasif|aman|melindungi)\b/i,
   }
   const NOT_BUILT = {
-    en: /sign[ -]?in|log[ -]?in|account|\bAI[- ]draft|draft\w* (a |the )?(range|grid)|phone|mobile|web app|dashboard|cloud/i,
-    id: /\bmasuk\b|akun|draf AI|ponsel|aplikasi web|dasbor|cloud/i,
+    en: /sign[ -]?in|log[ -]?in|account|\bAI[- ]draft|phone|mobile|web app|dashboard|cloud|hosted/i,
+    id: /\bmasuk\b|akun|draf AI|ponsel|aplikasi web|dasbor|cloud|terhosting/i,
   }
+  const FUTURE = { en: /\b(will|is being built|planned)\b/i, id: /\b(akan|dibangun|direncanakan)\b/i }
 
-  const landing = (lang: Locale) => {
-    const { hero, facts, what, install, risk, closing, footer, meta } = copy[lang]
-    return leaves({ hero, facts, what, install, risk, closing, footer, meta })
+  /** The sentences about where the product is going. The headline is one; the status line above it labels it. */
+  const goals = (lang: Locale) => {
+    const { title, lede, later } = copy[lang].home
+    return { title, lede, later }
   }
+  /** Everything else on the landing page and in its metadata: what holds today. */
+  const today = (lang: Locale) => {
+    const { status, open, watch, risk, ladder } = copy[lang].home
+    const { footer, nav } = copy[lang]
+    return leaves({ status, open, watch, risk, ladder, footer, nav })
+  }
+  const landing = (lang: Locale) => leaves({ home: copy[lang].home, meta: copy[lang].meta, footer: copy[lang].footer })
 
   it.each(LOCALES)('names no gain, return or safety of funds (%s)', (lang) => {
-    const hits = landing(lang).filter(([, text]) => MONEY[lang].test(text))
-    expect(hits).toEqual([])
+    expect(landing(lang).filter(([, text]) => MONEY[lang].test(text))).toEqual([])
   })
 
-  it.each(LOCALES)('describes nothing that is not built (%s)', (lang) => {
-    // "an AI agent" is built (it drives the command line); an AI-drafted range, an account, a
-    // phone view and a web app are not.
-    const hits = landing(lang).filter(([, text]) => NOT_BUILT[lang].test(text))
-    expect(hits).toEqual([])
+  it.each(LOCALES)('says what is not built only as a goal (%s)', (lang) => {
+    expect(today(lang).filter(([, text]) => NOT_BUILT[lang].test(text))).toEqual([])
+  })
+
+  it.each(LOCALES)('writes every goal sentence as one (%s)', (lang) => {
+    const { lede, later } = goals(lang)
+    for (const text of [lede, later]) {
+      for (const sentence of text.split(/(?<=[.!?])\s+/)) {
+        // A sentence about the product names it as a plan; a sentence about other services may stay in the present.
+        if (/Cuwan|bot|order/i.test(sentence) && !/^Hosted|^Layanan/.test(sentence)) expect(sentence, sentence).toMatch(FUTURE[lang])
+      }
+    }
+  })
+
+  it.each(LOCALES)('says in the metadata, as on the page, that it is not available yet (%s)', (lang) => {
+    expect(copy[lang].meta.description).toMatch(lang === 'en' ? /not available yet/ : /belum tersedia/i)
+    expect(copy[lang].home.status).toMatch(lang === 'en' ? /not available yet/i : /belum tersedia/i)
+  })
+
+  it.each(LOCALES)('says plainly that trading can lose all the money, next to the action (%s)', (lang) => {
+    expect(copy[lang].home.risk.body).toMatch(lang === 'en' ? /lose all the money you put in/ : /menghabiskan seluruh uang/)
+    expect(copy[lang].home.risk.body).toMatch(lang === 'en' ? /not investment advice/ : /bukan nasihat investasi/)
+    // `confirm` (internal/cli/run.go): a live start waits for a person's yes; an agent is refused.
+    expect(copy[lang].home.risk.body).toMatch(lang === 'en' ? /only after a person approves/ : /hanya setelah orang menyetujui/)
   })
 })
 
@@ -436,21 +419,16 @@ describe('no sentence promises to limit a loss', () => {
 describe('the numbers on the page', () => {
   it('are the constants of the command line', () => {
     expect(LEVERAGE_CAP).toBe(20) // internal/live/engine.go: MaxLeverage = 20.0
-    expect(LEVERAGE_MIN).toBe(1) // internal/cli/bot.go: "a whole number from 1 to %g"
     expect(STEP_SECONDS).toBe(5) // internal/cli/run.go: runEvery = 5 * time.Second
     expect(SPOT_DROP_PERCENT).toBe(5) // internal/live/guard.go: spotDrop = 0.05
   })
 
-  const leverageRow = (lang: Locale) => copy[lang].what.items[2].body
   const guard = (lang: Locale) => copy[lang].riskPage.sections[RISK.guard].body
   const cannot = (lang: Locale) => copy[lang].riskPage.sections[RISK.cannot].body
 
-  it.each(LOCALES)('say the leverage range, the look interval and the spot drop the constants hold (%s)', (lang) => {
-    const range = { en: `from ${LEVERAGE_MIN} to ${LEVERAGE_CAP}`, id: `dari ${LEVERAGE_MIN} sampai ${LEVERAGE_CAP}` }
+  it.each(LOCALES)('say the look interval and the spot drop the constants hold (%s)', (lang) => {
     const every = { en: `every ${STEP_SECONDS} seconds`, id: `tiap ${STEP_SECONDS} detik` }
     const below = { en: `${SPOT_DROP_PERCENT}% below its range`, id: `${SPOT_DROP_PERCENT}% di bawah rentangnya` }
-    expect(leverageRow(lang)).toContain(range[lang])
-    expect(copy[lang].risk.body).toContain(every[lang])
     expect(cannot(lang)).toContain(every[lang])
     expect(guard(lang)).toContain(below[lang])
     expect(copy[lang].riskPage.sections[RISK.loss].body).toContain(below[lang])
@@ -465,10 +443,6 @@ describe('the numbers on the page', () => {
     expect([...all.matchAll(withWords[lang])].length).toBeGreaterThanOrEqual(2)
     for (const m of all.matchAll(withWords[lang])) expect(Number(m[1].replace(',', '.'))).toBe(SPOT_DROP_PERCENT)
     for (const [, n] of all.matchAll(/(?:every|tiap) (\d+) (?:seconds|detik)/g)) expect(Number(n)).toBe(STEP_SECONDS)
-    for (const m of all.matchAll(/from (\d+) to (\d+)|dari (\d+) sampai (\d+)/g)) {
-      expect(Number(m[1] ?? m[3])).toBe(LEVERAGE_MIN)
-      expect(Number(m[2] ?? m[4])).toBe(LEVERAGE_CAP)
-    }
   })
 
   // The same constants, read from the Go source when a checkout is named. CI checks the command line
@@ -481,7 +455,15 @@ describe('the numbers on the page', () => {
     expect(source('internal/live/engine.go')).toMatch(new RegExp(`MaxLeverage = ${LEVERAGE_CAP}\\.0`))
     expect(source('internal/cli/run.go')).toMatch(new RegExp(`runEvery = ${STEP_SECONDS} \\* time\\.Second`))
     expect(source('internal/live/guard.go')).toMatch(new RegExp(`spotDrop = ${SPOT_DROP_PERCENT / 100}\\b`))
-    expect(source('internal/cli/bot.go')).toContain(`a whole number from ${LEVERAGE_MIN} to %g`)
+  })
+
+  it.skipIf(!have)('match the licence the page names', () => {
+    // The landing page and the footer say the code is open under AGPL-3.0.
+    expect(source('LICENSE')).toMatch(/^\s*GNU AFFERO GENERAL PUBLIC LICENSE\s+Version 3,/)
+    for (const lang of LOCALES) {
+      expect(copy[lang].home.open).toContain('AGPL-3.0')
+      expect(copy[lang].footer.note).toContain('AGPL-3.0')
+    }
   })
 
   it.skipIf(!have)('match what the Go source does with the exit modes, the guard and the dry run', () => {
@@ -556,67 +538,22 @@ describe('the CI step that checks out the command line', () => {
 // the question, and an agent is told only by CUWAN_AGENT=1 or output that is not a terminal
 // (internal/cli/cli.go confirm, internal/out/out.go Agent).
 describe('what a dry run and a live start do', () => {
-  const dryRun = (lang: Locale) => copy[lang].what.items[3]
-  const liveStart = (lang: Locale) => copy[lang].what.items[4]
-
-  it.each(LOCALES)('names the way to get the list of orders, and shows it (%s)', (lang) => {
-    expect(dryRun(lang).body).toContain('`CUWAN_AGENT=1`')
-    expect(dryRun(lang).commands).toContain('CUWAN_AGENT=1 cuwan run start btc-grid --dry-run')
+  it.each(LOCALES)('names the way to get the list of orders (%s)', (lang) => {
     expect(copy[lang].riskPage.sections[RISK.before].body).toContain('CUWAN_AGENT=1 cuwan run start btc-grid --dry-run')
   })
 
-  it.each(LOCALES)('says Cuwan does the rounding, of prices and sizes, in the dry-run row and before the first live order (%s)', (lang) => {
-    // `roundReq` (internal/live/round.go) rounds before an order is sent; the exchange does not. Both
-    // places say the same thing in the same words.
+  it.each(LOCALES)('says Cuwan does the rounding, of prices and sizes, before the first live order (%s)', (lang) => {
+    // `roundReq` (internal/live/round.go) rounds before an order is sent; the exchange does not.
     const sentence = {
       en: "prices and sizes are before Cuwan rounds them to the exchange's price and size steps",
       id: 'harga dan ukuran di sana belum dibulatkan cuwan ke langkah harga dan ukuran milik bursa',
     }
-    // Compared in lower case: the Indonesian sentence starts a sentence in one place and not in the other.
-    expect(dryRun(lang).body.toLowerCase()).toContain(sentence[lang].toLowerCase())
     expect(copy[lang].riskPage.sections[RISK.before].body.toLowerCase()).toContain(sentence[lang].toLowerCase())
   })
 
   it('does not say the exchange rounds, in the English risk page', () => {
     // The first draft said "before the exchange's rounding": the rounding is Cuwan's, before it sends.
     expect(copy.en.riskPage.sections[RISK.before].body).not.toMatch(/exchange's rounding/)
-  })
-
-  it.each(LOCALES)('says the one line of a dry run holds the exchange price, which only splits buys from sells (%s)', (lang) => {
-    // `dryRun` (internal/cli/run.go) prints "around <the ticker price>" and uses that price for one thing:
-    // a level below it is a buy, any other is a sell. The grid itself is the range that was set.
-    const sentence = {
-      en: "the exchange's current price, which decides which levels are buys and which are sells",
-      id: 'harga bursa saat itu, yang menentukan level mana yang menjadi order beli dan mana yang menjadi order jual',
-    }
-    expect(dryRun(lang).body).toContain(sentence[lang])
-    for (const text of leaves(copy[lang]).map(([, value]) => value)) {
-      expect(text).not.toMatch(/built around|centre of the grid|center of the grid|pusat grid/i)
-    }
-  })
-
-  it('shows a sample dry-run price that is inside the range and is not its midpoint', () => {
-    // 10 orders around 100000 for a range of 90000 to 110000 made "around" read as "the centre of the grid".
-    const botAdd = copy.en.what.items[2].commands[0]
-    const lower = Number(/--lower (\d+)/.exec(botAdd)?.[1])
-    const upper = Number(/--upper (\d+)/.exec(botAdd)?.[1])
-    const levels = Number(/--levels (\d+)/.exec(botAdd)?.[1])
-    for (const lang of LOCALES) {
-      const output = copy[lang].hero.board.output
-      expect(output).toContain(`${levels} orders around `)
-      const price = Number(/around (\d+),/.exec(output)?.[1])
-      expect(price).toBeGreaterThan(lower)
-      expect(price).toBeLessThan(upper)
-      expect(price).not.toBe((lower + upper) / 2)
-    }
-  })
-
-  it.each(LOCALES)('says what the live question is, that --yes skips it, and how an agent is told (%s)', (lang) => {
-    const body = liveStart(lang).body
-    expect(body).toContain('`--yes`')
-    expect(body).toContain('`y` ')
-    expect(body).toContain('`CUWAN_AGENT=1`')
-    expect(body).toMatch(/not a terminal|bukan terminal/)
   })
 
   it('does not say what the code does not do', () => {
@@ -636,22 +573,16 @@ describe('what a dry run and a live start do', () => {
     expect(cannot).toMatch(/nothing is watching|tidak ada yang mengawasi/)
   })
 
-  it.each(LOCALES)('says doctor checks the key store only once the store exists (%s)', (lang) => {
-    // `cuwan doctor` prints "key store: not checked" until the store has been written (internal/cli/guide.go).
-    expect(copy[lang].install.after).toMatch(/once the store exists|setelah penyimpanan ada/)
-  })
-
   // The exit modes of `--on-exit` (internal/live/exits.go, internal/cli/bot.go). The 5% drop is the guard,
   // and the guard is measured from the range as it stands. With `trail` the range moves down with the price,
   // so a steady fall never reaches the 5%; the sale comes at one range width below the range that was set
   // (exits.go, `trail`), for the bot on the page (90000 to 110000) below 70000.
-  const botAdd = copy.en.what.items[2].commands[0]
-  const lower = Number(/--lower (\d+)/.exec(botAdd)?.[1])
-  const upper = Number(/--upper (\d+)/.exec(botAdd)?.[1])
-  const trailLimit = lower - (upper - lower)
+  const example = /below (\d+) for a range of (\d+) to (\d+)/.exec(copy.en.riskPage.sections[RISK.exits].body)
+  const [trailLimit, lower, upper] = [1, 2, 3].map((i) => Number(example?.[i]))
 
-  it('computes the trail limit of the page from the page\'s own bot', () => {
+  it('gives a trail limit one range width below the range of its own example', () => {
     expect([lower, upper, trailLimit]).toEqual([90000, 110000, 70000])
+    expect(trailLimit).toBe(lower - (upper - lower))
   })
 
   it.each(LOCALES)('says the 5% sale is the default mode and that the exit modes change it (%s)', (lang) => {
@@ -734,7 +665,7 @@ describe('the Indonesian words of the shared word list', () => {
     expect(all).not.toMatch(/(?:memasang|dipasang|pasang) order|order (?:yang )?(?:akan )?dipasang/i)
     expect(all).toContain('rantai kunci macOS')
     expect(all).toContain('Peladen')
-    expect(all).toContain('Hanya testnet untuk saat ini')
+    expect(all).toContain('hanya testnet untuk saat ini')
   })
 
   it('do not tell the reader to put money at risk', () => {
@@ -743,19 +674,7 @@ describe('the Indonesian words of the shared word list', () => {
   })
 })
 
-describe('what the landing and the install section say about the guard and the agent', () => {
-  it('says the guard closes the bot\'s own futures position, not "a futures position"', () => {
-    // internal/live/guard.go: the guard reads `NetSize(rt)`, the bot's own size, and the venue position for it.
-    expect(copy.en.risk.body).toContain("closes the bot's own futures position")
-    expect(copy.id.risk.body).toContain('menutup posisi futures milik bot')
-  })
-
-  it('says an agent is refused a live start, run stop, and the removal of a bot or a key, with a verb for each', () => {
-    // `confirm` guards run start, run stop, bot rm and secret rm (internal/cli/run.go, bot.go, vault.go).
-    expect(copy.en.install.agents).toContain('refuses a live start, `run stop` and the removal of a bot or a key')
-    expect(copy.id.install.agents).toContain('menolak memulai bot live, menjalankan `run stop`, dan menghapus bot atau kunci')
-  })
-
+describe('the risk page about a bot that was still running', () => {
   it('says it is the process that ends when a bot is still running, in Indonesian as in English', () => {
     const sentence = {
       en: 'If the bot was still running when it ended, starting it again picks up the same run.',

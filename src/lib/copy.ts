@@ -1,10 +1,12 @@
 /**
  * Product-site copy for Cuwan in English and Indonesian.
  *
- * Everything here describes the open-source command line `cuwan` as it is on
- * its main branch (CHECKED_COMMIT). Say only what that code does. The text
- * holds no gain, return or safety claim, and no number that is not in the code.
- * Words inside backticks are rendered as inline code.
+ * The landing page (`home`) is the one screen of a product that has no release yet. It says what Cuwan
+ * will be, under a line that says it is not available. Its goal sentences say so in their verbs
+ * ("will", "is being built", "planned"); the rest says only what holds today. The risk, privacy and
+ * terms pages are unchanged texts that a lawyer still has to read; the risk page describes the open-source
+ * command line `cuwan` at its main branch (CHECKED_COMMIT). Nothing here names a gain, a return or
+ * safety of funds. Words inside backticks are rendered as inline code.
  */
 
 export const LOCALES = ['en', 'id'] as const
@@ -19,33 +21,23 @@ export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://cuwan.efolu
 export const CONTACT_EMAIL = 'hi@efolusi.com'
 export const REPO_URL = 'https://github.com/sgnd/cuwan'
 
-/** The commit of the command line this page was checked against (`git log -1` on main, 2026-12-19). */
+/** The commit of the command line the risk page was written from (`git log -1` on main, 2026-12-19). */
 export const CHECKED_COMMIT = '7581201'
 
 /*
- * The numbers the page states, each from the command line at CHECKED_COMMIT. The test of this
+ * The numbers the risk page states, each from the command line at CHECKED_COMMIT. The test of this
  * file pins every one to its line in the Go source, so a number cannot drift in the text alone.
  */
 /** `live.MaxLeverage` (internal/live/engine.go): the futures leverage cap, with no switch. */
 export const LEVERAGE_CAP = 20
-/** The lowest leverage `cuwan bot add` accepts (internal/cli/bot.go: "a whole number from 1 to %g"). */
-export const LEVERAGE_MIN = 1
 /** `runEvery` (internal/cli/run.go): the seconds between two steps of a running bot, and between two looks of the guard. */
 export const STEP_SECONDS = 5
 /** `spotDrop` (internal/live/guard.go) as a percentage: a spot bot stops this far below its range. */
 export const SPOT_DROP_PERCENT = 5
 
-/** The three lines that build the command line today. There is no release to download yet. */
-export const BUILD_COMMANDS = [
-  'git clone https://github.com/sgnd/cuwan.git',
-  'cd cuwan && make build',
-  './bin/cuwan version',
-] as const
-
 /** Where each language's page lives. */
 export const PATHS: Record<Locale, string> = { en: '/en', id: '/id' }
 
-export type Row = { title: string; body: string; commands: string[] }
 export type Section = { title: string; body: string }
 export type LegalDocument = { title: string; lede: string; sections: Section[] }
 
@@ -55,25 +47,26 @@ export type Dictionary = {
   brand: string
   meta: { title: string; description: string; card: string }
   skip: string
-  nav: { label: string; home: string; what: string; install: string; risk: string; github: string; privacy: string; terms: string }
+  nav: { label: string; home: string; risk: string; github: string; privacy: string; terms: string; theme: string }
   switchLang: { label: string; lang: Locale }
-  hero: {
-    eyebrow: string
-    titleBefore: string
-    titleAccent: string
-    titleAfter: string
+  home: {
+    /** Today: the product is not available. It stands above the headline and labels everything under it as a goal. */
+    status: string
+    /** Goal: the headline. */
+    title: string
+    /** Goal: who it is for, what it will do, why it should exist. */
     lede: string
-    cta: string
-    secondary: string
-    proof: string
-    board: { label: string; command: string; output: string; note: string }
+    /** Goal: what the paid plan will add, with no price, date or sign-up. */
+    later: string
+    /** Today: the code is public, under its licence. */
+    open: string
+    /** Today: the one way to hear when it ships, which collects nothing. */
+    watch: { cta: string; how: string }
+    /** Today: what trading can cost, next to the action. */
+    risk: { body: string; cta: string }
+    /** The drawing of a grid: its name for a screen reader and its three labels. */
+    ladder: { label: string; sell: string; buy: string; price: string }
   }
-  facts: Array<{ k: string; v: string }>
-  factsLabel: string
-  what: { eyebrow: string; title: string; items: Row[] }
-  install: { eyebrow: string; title: string; lede: string; after: string; agents: string }
-  risk: { eyebrow: string; title: string; body: string; cta: string }
-  closing: { title: string; lede: string; cta: string }
   footer: { product: string; legal: string; note: string }
   legalNote: string
   notFound: { title: string; body: string; cta: string }
@@ -88,100 +81,42 @@ export const copy: Record<Locale, Dictionary> = {
     ogLocale: 'en_US',
     brand: 'Cuwan',
     meta: {
-      title: 'Cuwan · Grid trading bots on your own machine',
+      title: 'Cuwan, grid trading bots you run yourself',
       description:
-        'Cuwan is an open-source command line for grid trading bots on crypto exchanges. It runs on your computer, keeps your exchange keys in one encrypted file, and has a dry run that sends no orders.',
-      card: 'Grid trading bots on your own machine.',
+        'Cuwan will run grid trading bots on any crypto exchange from your own computer, for you and your AI agent, with the exchange keys kept there. It is in development and not available yet.',
+      card: 'Grid trading bots you run yourself, on any exchange.',
     },
     skip: 'Skip to content',
     nav: {
       label: 'Primary',
       home: 'Cuwan home',
-      what: 'What it does',
-      install: 'Install',
       risk: 'Risk',
       github: 'GitHub',
       privacy: 'Privacy',
       terms: 'Terms',
+      theme: 'Dark theme',
     },
     switchLang: { label: 'Bahasa Indonesia', lang: 'id' },
-    hero: {
-      eyebrow: 'Open-source command line · macOS and Linux',
-      titleBefore: 'Grid bots that run on your ',
-      titleAccent: 'own',
-      titleAfter: ' machine.',
-      lede: 'Cuwan places buy and sell orders at fixed price levels on a crypto exchange and refills each side as the price moves. It runs on your computer, and you or an AI agent can drive it from a terminal.',
-      cta: 'Build it from source',
-      secondary: 'Read the code on GitHub',
-      proof: `No packaged release yet. This page was checked against the main branch at commit ${CHECKED_COMMIT}.`,
-      board: {
-        label: 'Example · a dry run',
-        command: 'cuwan run start btc-grid --dry-run',
-        output: 'dry run btc-grid: 10 orders around 95000, nothing sent',
-        note: 'Sample values. The price is the one the exchange reports when you run it.',
+    home: {
+      status: 'In development. Not available yet.',
+      title: 'Grid trading bots you run yourself, on any exchange.',
+      lede: 'Hosted grid-bot services run your bots on their servers and hold your exchange keys. Cuwan is being built to run spot and futures grid bots from your own computer instead, with the keys kept there, driven by you or your AI agent.',
+      later: 'Planned after the first release: paid apps for the phone and the web, and a hosted service that keeps a bot running while your computer is off.',
+      open: 'The code is already public on GitHub under AGPL-3.0, so you can read every line that will place an order with your keys.',
+      watch: {
+        cta: 'Watch releases on GitHub',
+        how: 'On GitHub, choose Watch, then Custom, then Releases, and GitHub tells you when the first version is out. This site asks for no email.',
       },
-    },
-    facts: [
-      { k: 'AGPL-3.0', v: 'Open source, code on GitHub' },
-      { k: 'Binance', v: 'Spot and USD-M futures, live' },
-      { k: 'Hyperliquid', v: 'Testnet only for now' },
-      { k: 'Leverage cap', v: `${LEVERAGE_CAP}x, and no setting raises it` },
-    ],
-    factsLabel: 'At a glance',
-    what: {
-      eyebrow: 'Commands',
-      title: 'What it does today.',
-      items: [
-        {
-          title: 'Keeps your keys in one encrypted file',
-          body: 'The key is read from standard input, so it never sits on a command line or in the output. The file lives under `~/.cuwan`, sealed with a key from the macOS keychain or the Linux Secret Service.',
-          commands: [`printf '%s' "$API_KEY:$API_SECRET" | cuwan secret set binance-main`],
-        },
-        {
-          title: 'Checks that the key cannot withdraw',
-          body: 'Add the exchange with its key, then test it. Cuwan refuses to run a live bot with a key that can withdraw or transfer funds, and refuses when it cannot tell.',
-          commands: [
-            'cuwan exchange add binance --venue binance --market usdm --secret binance-main --live',
-            'cuwan exchange test binance',
-          ],
-        },
-        {
-          title: 'Describes a grid',
-          body: `A bot is a price range, a number of levels and an order size. On futures you also set leverage, a whole number from ${LEVERAGE_MIN} to ${LEVERAGE_CAP}.`,
-          commands: [
-            'cuwan bot add btc-grid --exchange binance --symbol BTCUSDT --lower 90000 --upper 110000 --levels 10 --order-size 0.001 --leverage 3',
-          ],
-        },
-        {
-          title: 'Tries the grid without sending an order',
-          body: 'A dry run sends nothing. At a terminal it prints one line: how many orders the grid would place, and the exchange\'s current price, which decides which levels are buys and which are sells. For each order with its side, price and size, set `CUWAN_AGENT=1` or pipe the output, and Cuwan prints JSON. Those prices and sizes are before Cuwan rounds them to the exchange\'s price and size steps.',
-          commands: ['cuwan run start btc-grid --dry-run', 'CUWAN_AGENT=1 cuwan run start btc-grid --dry-run'],
-        },
-        {
-          title: 'Runs the grid, and stops it when you say',
-          body: 'A live start asks a question first, at your terminal: it names the bot, the exchange, the size, the range and the current price, and `y` or `yes` starts it. `--yes` skips the question. When Cuwan sees an AI agent it refuses instead and prints the command for a person to run; it tells an agent from a person only by `CUWAN_AGENT=1` or by output that is not a terminal. Each filled order gets one counter order. The bot runs in the foreground, so it works only while the terminal and the computer stay on. `run stop` asks too, then cancels the grid, and `--flatten` also closes the bot\'s own position.',
-          commands: ['cuwan run start btc-grid', 'cuwan run stop btc-grid --flatten'],
-        },
-      ],
-    },
-    install: {
-      eyebrow: 'Install',
-      title: 'Build it from source.',
-      lede: 'There is no packaged release yet, so the install script has nothing to download. You need Go; the version is in `go.mod`. Cuwan runs on macOS and Linux. Windows waits for a key store backend.',
-      after: 'Then run `cuwan doctor`: it prints the folder, and once the store exists it checks that the store opens with its key.',
-      agents:
-        'For AI agents: set `CUWAN_AGENT=1` for JSON output. Cuwan then asks no question and refuses a live start, `run stop` and the removal of a bot or a key, with the command for a person to run. Run `cuwan guide install --project` to add the Cuwan skill for Claude Code, Codex, Cursor and Gemini CLI.',
-    },
-    risk: {
-      eyebrow: 'Before you trade',
-      title: 'Software, not advice.',
-      body: `Trading can lose all the money you put in. Cuwan caps leverage at ${LEVERAGE_CAP}x and closes the bot's own futures position before the price reaches the liquidation price, but it looks only every ${STEP_SECONDS} seconds, so a fast move can pass it, and only while it runs on your machine. The risk page says what it does and what it cannot do.`,
-      cta: 'Read the risk page',
-    },
-    closing: {
-      title: 'Start with a dry run.',
-      lede: 'A dry run sends nothing. Read the risk page before the first live order, and read the code if you want to know what runs with your keys.',
-      cta: 'Read the code on GitHub',
+      risk: {
+        body: 'Trading can lose all the money you put in. Cuwan will place real orders with your keys, only after a person approves the start, and it is software, not investment advice.',
+        cta: 'Read the risk page',
+      },
+      ladder: {
+        label: 'A grid: sell orders on the price levels above the price, buy orders on the levels below it.',
+        sell: 'sell',
+        buy: 'buy',
+        price: 'price',
+      },
     },
     footer: {
       product: 'Product of Efolusi',
@@ -290,100 +225,42 @@ export const copy: Record<Locale, Dictionary> = {
     ogLocale: 'id_ID',
     brand: 'Cuwan',
     meta: {
-      title: 'Cuwan · Bot grid trading di komputer sendiri',
+      title: 'Cuwan, bot grid trading yang dijalankan sendiri',
       description:
-        'Cuwan adalah baris perintah sumber terbuka untuk bot grid trading di bursa kripto. Cuwan berjalan di komputer sendiri, menyimpan kunci bursa dalam satu berkas terenkripsi, dan punya simulasi (dry run) yang tidak mengirim order.',
-      card: 'Bot grid trading di komputer sendiri.',
+        'Cuwan akan menjalankan bot grid trading di bursa kripto mana pun dari komputer sendiri, untuk Anda dan agen AI Anda, dengan kunci bursa tetap di komputer itu. Cuwan masih dikembangkan dan belum tersedia.',
+      card: 'Bot grid trading yang dijalankan sendiri, di bursa mana pun.',
     },
     skip: 'Lompat ke konten',
     nav: {
       label: 'Utama',
       home: 'Beranda Cuwan',
-      what: 'Fungsinya',
-      install: 'Pasang',
       risk: 'Risiko',
       github: 'GitHub',
       privacy: 'Privasi',
       terms: 'Ketentuan',
+      theme: 'Tema gelap',
     },
     switchLang: { label: 'English', lang: 'en' },
-    hero: {
-      eyebrow: 'Baris perintah sumber terbuka · macOS dan Linux',
-      titleBefore: 'Bot grid yang berjalan di komputer ',
-      titleAccent: 'sendiri',
-      titleAfter: '.',
-      lede: 'Cuwan menempatkan order beli dan jual pada level harga tetap di bursa kripto, lalu mengisi ulang tiap sisi saat harga bergerak. Cuwan berjalan di komputer sendiri dan bisa dijalankan dari terminal, oleh orang maupun agen AI.',
-      cta: 'Bangun dari kode sumber',
-      secondary: 'Baca kodenya di GitHub',
-      proof: `Belum ada rilis berpaket. Halaman ini dicek terhadap cabang utama pada commit ${CHECKED_COMMIT}.`,
-      board: {
-        label: 'Contoh · simulasi (dry run)',
-        command: 'cuwan run start btc-grid --dry-run',
-        output: 'dry run btc-grid: 10 orders around 95000, nothing sent',
-        note: 'Nilai contoh. Harganya adalah harga yang dilaporkan bursa saat perintah dijalankan.',
+    home: {
+      status: 'Masih dikembangkan. Belum tersedia.',
+      title: 'Bot grid trading yang dijalankan sendiri, di bursa mana pun.',
+      lede: 'Layanan bot grid yang dihosting menjalankan bot di peladen mereka dan memegang kunci bursa Anda. Cuwan dibangun untuk menjalankan bot grid spot dan futures dari komputer sendiri, dengan kunci tetap di sana, dikendalikan oleh Anda atau agen AI Anda.',
+      later: 'Direncanakan setelah rilis pertama: aplikasi ponsel dan web berbayar, serta layanan terhosting yang tetap menjalankan bot saat komputer mati.',
+      open: 'Kodenya sudah terbuka di GitHub dengan lisensi AGPL-3.0, jadi setiap baris yang nanti menempatkan order dengan kunci Anda bisa dibaca.',
+      watch: {
+        cta: 'Pantau rilis di GitHub',
+        how: 'Di GitHub, pilih Watch, lalu Custom, lalu Releases, dan GitHub memberi tahu saat versi pertama keluar. Situs ini tidak meminta email.',
       },
-    },
-    facts: [
-      { k: 'AGPL-3.0', v: 'Sumber terbuka, kode di GitHub' },
-      { k: 'Binance', v: 'Spot dan futures USD-M, mode live' },
-      { k: 'Hyperliquid', v: 'Hanya testnet untuk saat ini' },
-      { k: 'Batas leverage', v: `${LEVERAGE_CAP}x, dan tidak ada pengaturan yang menaikkannya` },
-    ],
-    factsLabel: 'Sekilas',
-    what: {
-      eyebrow: 'Perintah',
-      title: 'Yang bisa dilakukan hari ini.',
-      items: [
-        {
-          title: 'Menyimpan kunci dalam satu berkas terenkripsi',
-          body: 'Kunci dibaca dari input standar, sehingga tidak pernah muncul di baris perintah atau keluaran. Berkasnya ada di `~/.cuwan`, disegel dengan kunci dari rantai kunci macOS atau Secret Service Linux.',
-          commands: [`printf '%s' "$API_KEY:$API_SECRET" | cuwan secret set binance-main`],
-        },
-        {
-          title: 'Memeriksa bahwa kunci tidak bisa menarik dana',
-          body: 'Tambahkan bursa beserta kuncinya, lalu uji. Cuwan menolak menjalankan bot live dengan kunci yang bisa menarik atau memindahkan dana, dan menolak juga saat tidak bisa memastikannya.',
-          commands: [
-            'cuwan exchange add binance --venue binance --market usdm --secret binance-main --live',
-            'cuwan exchange test binance',
-          ],
-        },
-        {
-          title: 'Menggambarkan sebuah grid',
-          body: `Bot terdiri dari rentang harga, jumlah level, dan ukuran order. Di futures, leverage juga wajib ditentukan: bilangan bulat dari ${LEVERAGE_MIN} sampai ${LEVERAGE_CAP}.`,
-          commands: [
-            'cuwan bot add btc-grid --exchange binance --symbol BTCUSDT --lower 90000 --upper 110000 --levels 10 --order-size 0.001 --leverage 3',
-          ],
-        },
-        {
-          title: 'Mencoba grid tanpa mengirim order',
-          body: 'Simulasi (dry run) tidak mengirim apa pun. Di terminal, hasilnya satu baris: jumlah order yang akan ditempatkan grid, dan harga bursa saat itu, yang menentukan level mana yang menjadi order beli dan mana yang menjadi order jual. Untuk melihat tiap order beserta sisi, harga, dan ukurannya, atur `CUWAN_AGENT=1` atau alirkan keluarannya ke perintah lain, dan Cuwan mencetak JSON. Harga dan ukuran di sana belum dibulatkan Cuwan ke langkah harga dan ukuran milik bursa.',
-          commands: ['cuwan run start btc-grid --dry-run', 'CUWAN_AGENT=1 cuwan run start btc-grid --dry-run'],
-        },
-        {
-          title: 'Menjalankan grid, dan menghentikannya atas perintah',
-          body: 'Memulai bot live diawali pertanyaan di terminal sendiri: pertanyaan itu menyebut bot, bursa, ukuran, rentang, dan harga saat itu, dan `y` atau `yes` memulainya. `--yes` melewati pertanyaan itu. Saat melihat agen AI, Cuwan menolak dan mencetak perintah untuk dijalankan orang; Cuwan hanya membedakan agen dari orang lewat `CUWAN_AGENT=1` atau keluaran yang bukan terminal. Setiap order yang terisi mendapat satu order pasangan. Bot berjalan di terminal tempat bot dimulai, jadi hanya bekerja selama terminal dan komputer menyala. `run stop` juga bertanya, lalu membatalkan grid, dan `--flatten` juga menutup posisi milik bot itu.',
-          commands: ['cuwan run start btc-grid', 'cuwan run stop btc-grid --flatten'],
-        },
-      ],
-    },
-    install: {
-      eyebrow: 'Pasang',
-      title: 'Bangun dari kode sumber.',
-      lede: 'Belum ada rilis berpaket, jadi skrip pemasang belum punya berkas untuk diunduh. Go diperlukan; versinya tercantum di `go.mod`. Cuwan berjalan di macOS dan Linux. Windows menunggu backend penyimpanan kunci.',
-      after: 'Lalu jalankan `cuwan doctor`: perintah ini mencetak lokasi map data, dan setelah penyimpanan ada, memeriksa bahwa penyimpanan terbuka dengan kuncinya.',
-      agents:
-        'Untuk agen AI: atur `CUWAN_AGENT=1` agar keluaran berupa JSON. Cuwan lalu tidak mengajukan pertanyaan dan menolak memulai bot live, menjalankan `run stop`, dan menghapus bot atau kunci, dengan perintah yang bisa dijalankan orang. Jalankan `cuwan guide install --project` untuk menambahkan skill Cuwan bagi Claude Code, Codex, Cursor, dan Gemini CLI.',
-    },
-    risk: {
-      eyebrow: 'Sebelum trading',
-      title: 'Perangkat lunak, bukan nasihat.',
-      body: `Trading bisa menghabiskan seluruh uang yang dipakai. Cuwan membatasi leverage ${LEVERAGE_CAP}x dan menutup posisi futures milik bot sebelum harga mencapai harga likuidasi, tetapi Cuwan melihat harga hanya tiap ${STEP_SECONDS} detik, sehingga pergerakan cepat bisa melewatinya, dan hanya saat Cuwan berjalan di komputer sendiri. Halaman risiko menjelaskan apa yang bisa dan tidak bisa dilakukannya.`,
-      cta: 'Baca halaman risiko',
-    },
-    closing: {
-      title: 'Mulai dengan simulasi.',
-      lede: 'Simulasi tidak mengirim apa pun. Baca halaman risiko sebelum order live pertama, dan baca kodenya untuk tahu apa yang berjalan dengan kunci Anda.',
-      cta: 'Baca kodenya di GitHub',
+      risk: {
+        body: 'Trading bisa menghabiskan seluruh uang yang dipakai. Cuwan akan menempatkan order sungguhan dengan kunci Anda, hanya setelah orang menyetujui saat bot dimulai, dan Cuwan adalah perangkat lunak, bukan nasihat investasi.',
+        cta: 'Baca halaman risiko',
+      },
+      ladder: {
+        label: 'Sebuah grid: order jual di level harga di atas harga saat ini, order beli di level di bawahnya.',
+        sell: 'jual',
+        buy: 'beli',
+        price: 'harga',
+      },
     },
     footer: {
       product: 'Produk Efolusi',

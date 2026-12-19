@@ -6,10 +6,17 @@ import { copy, type Locale } from '@/lib/copy'
  * The <html> of every page. A root layout is a file, not a request: src/app/en and
  * src/app/id each pass their own language, so the language is part of the
  * prerendered page and nothing has to look at the request to write it.
+ *
+ * public/theme.js sets `data-theme` on <html> before the body paints, so the server HTML (no
+ * data-theme) and the document differ on that one attribute: hence suppressHydrationWarning. It is a
+ * file of the site, not an inline script, because the policy allows inline scripts for Next's page data only.
  */
 export function RootDocument({ lang, children }: { lang: Locale; children: ReactNode }) {
   return (
     <html lang={lang} suppressHydrationWarning>
+      <head>
+        <script src="/theme.js"></script>
+      </head>
       <body suppressHydrationWarning>
         <a className="cw-skip" href="#main">
           {copy[lang].skip}

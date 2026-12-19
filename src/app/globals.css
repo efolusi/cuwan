@@ -1,31 +1,36 @@
 /*
- * Layout only. Meridian owns colour, radius, font and control tokens.
- * Atmosphere: warm paper wash (not flat white) so the first viewport has depth.
+ * Layout only. Meridian owns colour, radius, font and control tokens, and the dark theme under
+ * [data-theme='dark'] on <html>, which public/theme.js sets before the page paints.
+ * The landing page is one screen; the risk, privacy and terms pages are long text (.cw-legal).
  */
 
 @import '@efolusi/meridian/styles.css';
 
 :root {
-  --cw-paper: color-mix(in srgb, var(--surface-page) 92%, var(--brand-100) 8%);
+  --cw-paper: var(--surface-page);
   --cw-ink: var(--text-primary);
   --cw-muted: var(--text-secondary);
   --cw-accent: var(--brand-700);
   --cw-edge: var(--border-default);
-  --cw-rise: translateY(0);
-  --logo-mark: var(--brand-800);
+  /* An edge that has to be seen (a button, the grid): --text-muted reaches 3:1 on the page in both themes. */
+  --cw-edge-strong: var(--text-muted);
+  --cw-fill: var(--brand-800);
+  --cw-on-fill: var(--brand-50);
+  --cw-fill-hover: var(--brand-900);
 }
 
 [data-theme='dark'] {
-  --cw-paper: color-mix(in srgb, var(--surface-page) 88%, var(--brand-900) 12%);
+  color-scheme: dark;
   --cw-accent: var(--brand-300);
-  --logo-mark: var(--brand-300);
+  --cw-fill: var(--brand-300);
+  --cw-on-fill: var(--brand-950);
+  --cw-fill-hover: var(--brand-200);
 }
 
 * {
   box-sizing: border-box;
 }
 
-/* The page has one theme, the light one, and no switch: the browser's own controls match it. */
 html {
   color-scheme: light;
 }
@@ -35,20 +40,20 @@ body {
   min-height: 100vh;
   font-family: var(--font-sans);
   color: var(--cw-ink);
-  background:
-    radial-gradient(1200px 600px at 10% -10%, color-mix(in srgb, var(--brand-200) 35%, transparent), transparent 60%),
-    radial-gradient(900px 500px at 100% 0%, color-mix(in srgb, var(--brand-100) 40%, transparent), transparent 55%),
-    var(--cw-paper);
+  background: var(--cw-paper);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 a {
   color: inherit;
-  text-decoration-thickness: 1px;
+  text-decoration-thickness: from-font;
   text-underline-offset: 0.18em;
 }
 
-a:hover {
-  text-decoration: none;
+a,
+button {
+  cursor: pointer;
 }
 
 :focus-visible {
@@ -61,9 +66,12 @@ a:hover {
   left: var(--space-4);
   top: var(--space-4);
   z-index: 100;
-  padding: var(--space-2) var(--space-3);
-  background: var(--surface-page);
-  border: 1px solid var(--border-default);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  background: var(--cw-paper);
+  border: 1px solid var(--cw-edge-strong);
   border-radius: var(--radius-md);
   transform: translateY(-200%);
 }
@@ -77,322 +85,338 @@ a:hover {
   margin-inline: auto;
 }
 
+/* Header: one row at every width. The brand on one side, the other language and the theme on the other. */
 .cw-site-header {
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-4) 0;
-  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
 }
 
 .cw-brand {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+  min-height: 44px;
+  flex-shrink: 0;
   font-family: var(--font-display);
   font-weight: 650;
   font-size: var(--text-lg);
   text-decoration: none;
-}
-
-.cw-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  align-items: center;
-}
-
-.cw-nav a {
-  font-size: var(--text-sm);
-  color: var(--cw-muted);
-  text-decoration: none;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-}
-
-.cw-nav a:hover {
   color: var(--cw-ink);
 }
 
-/* The header button sits inside .cw-nav: without this its label takes the muted link colour (1.4:1 on the brand fill). */
-.cw-nav a.cw-btn--primary,
-.cw-nav a.cw-btn--primary:hover {
-  color: var(--brand-50);
+.cw-brand svg {
+  flex-shrink: 0;
+  color: var(--cw-accent);
 }
 
-.cw-hero {
-  padding: var(--space-12) 0 var(--space-10);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-8);
+.cw-head-end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
 }
 
-@media (min-width: 900px) {
-  .cw-hero {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-    align-items: end;
+.cw-head-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--cw-muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.cw-theme {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--cw-ink);
+}
+
+.cw-theme[hidden] {
+  display: none;
+}
+
+/* The switch shows the theme it turns on. */
+.cw-theme-sun,
+[data-theme='dark'] .cw-theme-moon {
+  display: none;
+}
+
+[data-theme='dark'] .cw-theme-sun {
+  display: block;
+}
+
+@media (hover: hover) {
+  .cw-head-link:hover,
+  .cw-foot a:hover {
+    color: var(--cw-ink);
+    text-decoration: underline;
+  }
+  .cw-theme:hover {
+    background: var(--surface-sunken);
   }
 }
 
-.cw-eyebrow {
+/* The one screen: the words, and beside them (under them on a phone) the drawing of a grid. */
+.cw-home {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: center;
+  padding: var(--space-6) 0 var(--space-10);
+}
+
+@media (min-width: 900px) {
+  .cw-home {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    gap: var(--space-12);
+    min-height: calc(100svh - 60px);
+    padding-block: var(--space-8);
+  }
+}
+
+.cw-pitch {
+  max-width: 40rem;
+}
+
+.cw-status {
   margin: 0 0 var(--space-3);
   font-size: var(--text-sm);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--cw-muted);
+  font-weight: 600;
+  color: var(--cw-accent);
 }
 
-.cw-hero-title {
+.cw-title {
   margin: 0 0 var(--space-4);
   font-family: var(--font-display);
-  font-size: clamp(2.4rem, 5vw, 3.6rem);
-  line-height: 1.05;
+  font-size: clamp(2rem, 4.4vw, 3.25rem);
+  line-height: 1.08;
   letter-spacing: -0.02em;
   font-weight: 650;
-}
-
-.cw-accent {
-  font-style: italic;
-  color: var(--cw-accent);
+  text-wrap: balance;
 }
 
 .cw-lede {
   margin: 0;
-  font-size: var(--text-lg);
+  font-size: 1.0625rem;
   line-height: 1.55;
   color: var(--cw-muted);
-  max-width: 36rem;
+  text-wrap: pretty;
+}
+
+/* What trading can cost sits right under the action, in the ink of the headline, with the way to read more. */
+.cw-risk {
+  margin: var(--space-5) 0 0;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--cw-ink);
+  text-wrap: pretty;
+}
+
+.cw-risk-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--cw-accent);
 }
 
 .cw-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
-  margin-top: var(--space-6);
+  margin-top: var(--space-5);
 }
 
 .cw-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 52px;
-  padding: 0 var(--space-5);
+  min-height: 48px;
+  padding: var(--space-2) var(--space-5);
   border-radius: var(--radius-lg);
   font-weight: 600;
+  text-align: center;
   text-decoration: none;
   border: 1px solid transparent;
-  transition: transform 120ms ease, background-color 120ms ease;
-}
-
-.cw-btn:hover {
-  transform: translateY(-2px);
+  transition: scale 150ms ease-out;
 }
 
 .cw-btn:active {
-  transform: translateY(0);
+  scale: 0.96;
 }
 
 .cw-btn--primary {
-  background: var(--brand-800);
-  color: var(--brand-50);
+  background: var(--cw-fill);
+  color: var(--cw-on-fill);
 }
 
-.cw-btn--primary:hover {
-  background: var(--brand-900);
+@media (hover: hover) {
+  .cw-btn--primary:hover {
+    background: var(--cw-fill-hover);
+  }
 }
 
-.cw-btn--ghost {
-  background: transparent;
-  border-color: var(--border-default);
-  color: var(--cw-ink);
-}
-
-.cw-btn--header {
-  min-height: 40px;
-  padding-inline: 1rem;
+.cw-small {
+  margin: var(--space-3) 0 0;
   font-size: var(--text-sm);
-}
-
-.cw-proof {
-  margin: var(--space-4) 0 0;
-  font-size: var(--text-sm);
+  line-height: 1.5;
   color: var(--cw-muted);
+  max-width: 34rem;
 }
 
-.cw-board {
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-xl);
-  background: color-mix(in srgb, var(--surface-page) 80%, transparent);
-  padding: var(--space-5);
-  box-shadow: 0 24px 60px color-mix(in srgb, var(--brand-900) 12%, transparent);
+.cw-plan {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--cw-edge);
 }
 
-.cw-board-label {
+/* The drawing of a grid. */
+.cw-ladder {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  margin-inline: auto;
+}
+
+.cw-lv line {
+  stroke: var(--cw-edge-strong);
+  stroke-width: 1;
+}
+
+.cw-lv--sell rect {
+  fill: var(--cw-paper);
+  stroke: var(--cw-ink);
+  stroke-width: 1.5;
+}
+
+.cw-lv--buy rect {
+  fill: var(--cw-accent);
+}
+
+.cw-price-line {
+  stroke: var(--cw-accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 5;
+}
+
+.cw-price-path {
+  fill: none;
+  stroke: var(--cw-ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.cw-price-dot {
+  fill: var(--cw-accent);
+}
+
+.cw-ladder-word {
   font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  color: var(--cw-muted);
+  font-size: 15px;
+  fill: var(--cw-muted);
 }
 
-.cw-board-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-3);
-  margin-top: var(--space-4);
+.cw-ladder-word--price {
+  fill: var(--cw-accent);
+  font-weight: 600;
 }
 
-.cw-stat-value {
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
-  font-weight: 650;
-}
-
-.cw-stat-sub {
-  font-size: var(--text-xs);
-  color: var(--cw-muted);
-}
-
-.cw-facts {
-  border-block: 1px solid var(--border-default);
-  padding: var(--space-6) 0;
-}
-
-.cw-facts-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--space-4);
-}
-
-@media (min-width: 800px) {
-  .cw-facts-grid {
-    grid-template-columns: repeat(4, 1fr);
+/* The one moment of the page: the price draws its path once, on load. */
+@media (prefers-reduced-motion: no-preference) {
+  .cw-price-path {
+    stroke-dasharray: 1;
+    animation: cw-draw 1400ms cubic-bezier(0.2, 0, 0, 1) 200ms both;
+  }
+  @keyframes cw-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
   }
 }
 
-.cw-fact-k {
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
-  font-weight: 650;
-}
-
-.cw-fact-v {
-  font-size: var(--text-sm);
-  color: var(--cw-muted);
-}
-
-.cw-section {
-  padding: var(--space-12) 0;
-}
-
-.cw-section-head {
-  margin-bottom: var(--space-6);
-  max-width: 40rem;
-}
-
-.cw-h2 {
-  margin: 0 0 var(--space-3);
-  font-family: var(--font-display);
-  font-size: clamp(1.8rem, 3vw, 2.4rem);
-  letter-spacing: -0.02em;
-}
-
-.cw-grid {
-  display: grid;
-  gap: var(--space-4);
-}
-
-@media (min-width: 800px) {
-  .cw-grid--2 {
-    grid-template-columns: 1fr 1fr;
+/*
+ * Phones: the button takes the width of the column, and the drawing is left out, so the words and the
+ * action fit one screen (with it: 1.35 screens at 390 x 844). Its meaning is in the text.
+ */
+@media (max-width: 640px) {
+  .cw-home {
+    padding-top: var(--space-4);
   }
-  .cw-grid--3 {
-    grid-template-columns: repeat(3, 1fr);
+  .cw-title {
+    font-size: 1.875rem;
+    margin-bottom: var(--space-3);
   }
-}
-
-.cw-card {
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
-  padding: var(--space-5);
-  background: color-mix(in srgb, var(--surface-page) 70%, transparent);
-  transition: transform 160ms ease;
-}
-
-.cw-card:hover {
-  transform: translateY(-2px);
-}
-
-.cw-h3 {
-  margin: 0 0 var(--space-2);
-  font-size: var(--text-lg);
-  font-weight: 650;
-}
-
-.cw-card-body {
-  margin: 0;
-  color: var(--cw-muted);
-  line-height: 1.55;
-}
-
-.cw-steps {
-  display: grid;
-  gap: var(--space-4);
-  counter-reset: step;
-}
-
-.cw-step {
-  display: grid;
-  gap: var(--space-2);
-  padding-left: var(--space-8);
-  position: relative;
-}
-
-.cw-step::before {
-  counter-increment: step;
-  content: counter(step);
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 999px;
-  display: grid;
-  place-items: center;
-  font-size: var(--text-sm);
-  font-weight: 650;
-  background: var(--brand-100);
-  color: var(--brand-900);
-}
-
-[data-theme='dark'] .cw-step::before {
-  background: var(--brand-900);
-  color: var(--brand-100);
-}
-
-.cw-closing {
-  padding: var(--space-12) 0 var(--space-16);
-  text-align: left;
+  .cw-lede {
+    font-size: 1rem;
+  }
+  .cw-actions .cw-btn {
+    width: 100%;
+  }
+  .cw-ladder {
+    display: none;
+  }
 }
 
 .cw-site-footer {
-  border-top: 1px solid var(--border-default);
-  padding: var(--space-6) 0 var(--space-10);
+  border-top: 1px solid var(--cw-edge);
+  padding: var(--space-4) 0 var(--space-8);
   color: var(--cw-muted);
   font-size: var(--text-sm);
 }
 
-.cw-footer-row {
+.cw-foot-row p {
+  margin: var(--space-2) 0 0;
+  line-height: 1.5;
+}
+
+.cw-foot {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-4);
-  justify-content: space-between;
-  margin-bottom: var(--space-3);
+  column-gap: var(--space-3);
+}
+
+.cw-foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  color: var(--cw-muted);
+  text-decoration: none;
+}
+
+/* The risk, privacy and terms pages, and the 404. */
+.cw-crumb {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--cw-muted);
+}
+
+.cw-crumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 .cw-legal {
   max-width: 44rem;
-  padding: var(--space-10) 0 var(--space-16);
+  padding: var(--space-6) 0 var(--space-16);
 }
 
 .cw-legal h1 {
@@ -415,93 +439,18 @@ a:hover {
   color: var(--cw-muted);
 }
 
-/*
- * Commands: real lines a person types. A line breaks only at a space (each word is a .cw-word that
- * cannot break, so a flag is never cut at its hyphen). A word wider than the box scrolls inside
- * the box and never widens the page.
- */
-.cw-cmd {
-  min-width: 0;
+.cw-legal .cw-lede {
+  font-size: var(--text-lg);
 }
 
-.cw-word {
-  white-space: nowrap;
-}
-
-.cw-code {
-  margin: 0;
-  padding: var(--space-4);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--surface-page) 70%, transparent);
-  color: var(--cw-ink);
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  line-height: 1.6;
-  white-space: pre-wrap;
-  overflow-wrap: normal;
-  overflow-x: auto;
-}
-
-.cw-code--board {
-  margin-top: var(--space-4);
-}
-
-/* One command per block. The prompt is "$ " (2ch in the mono face): a wrapped line starts under the command, not under the prompt. */
-.cw-line {
-  display: block;
-  padding-left: 2ch;
-  text-indent: -2ch;
-}
-
-/* The prompt is not part of the command: selecting and copying a command leaves it out. */
-.cw-prompt {
-  color: var(--cw-muted);
-  user-select: none;
-}
-
-.cw-code-inline {
-  font-family: var(--font-mono);
-  font-size: 0.92em;
-  overflow-wrap: anywhere;
-}
-
-.cw-board-note {
-  margin: var(--space-3) 0 0;
-  font-size: var(--text-xs);
-  color: var(--cw-muted);
-}
-
-.cw-do-list {
-  display: grid;
-  gap: var(--space-6);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.cw-do {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-4);
-  padding-top: var(--space-5);
-  border-top: 1px solid var(--border-default);
-}
-
-.cw-install {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-6);
-}
-
-.cw-install-after {
-  margin: var(--space-4) 0;
+.cw-legal .cw-actions {
+  margin-top: var(--space-6);
 }
 
 .cw-note {
   margin: 0 0 var(--space-4);
   padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--cw-edge-strong);
   border-radius: var(--radius-lg);
   font-size: var(--text-sm);
   line-height: 1.55;
@@ -512,39 +461,22 @@ a:hover {
   overflow-wrap: anywhere;
 }
 
-@media (min-width: 900px) {
-  .cw-do {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    gap: var(--space-8);
-    align-items: start;
-  }
-  .cw-install {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    gap: var(--space-8);
-    align-items: start;
-  }
+/* Inline code in the risk page: a line breaks only at a space, so a flag is never cut at its hyphen. */
+.cw-word {
+  white-space: nowrap;
 }
 
-/* Phones: a button is as wide as its column and its label wraps inside it. */
-@media (max-width: 640px) {
-  .cw-actions .cw-btn {
-    width: 100%;
-    padding-block: var(--space-3);
-    text-align: center;
-  }
-  .cw-fact-k {
-    font-size: var(--text-lg);
-    overflow-wrap: anywhere;
-  }
+.cw-code-inline {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cw-btn,
-  .cw-card {
+  .cw-btn {
     transition: none;
   }
-  .cw-btn:hover,
-  .cw-card:hover {
-    transform: none;
+  .cw-btn:active {
+    scale: 1;
   }
 }

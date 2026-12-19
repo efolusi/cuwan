@@ -2,16 +2,18 @@ import { readFileSync } from 'node:fs'
 import { createElement, type ReactElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import EnglishLayout from '@/app/en/layout'
 import EnglishHome from '@/app/en/page'
 import EnglishPrivacy from '@/app/en/privacy/page'
 import EnglishRisk from '@/app/en/risk/page'
 import EnglishTerms from '@/app/en/terms/page'
+import GlobalNotFound from '@/app/global-not-found'
+import IndonesianLayout from '@/app/id/layout'
 import IndonesianHome from '@/app/id/page'
 import IndonesianPrivacy from '@/app/id/privacy/page'
 import IndonesianRisk from '@/app/id/risk/page'
 import IndonesianTerms from '@/app/id/terms/page'
-import { Commands } from '@/components/LandingPage'
-import { BUILD_COMMANDS, CONTACT_EMAIL, LOCALES, PATHS, REPO_URL, copy, type Locale } from '@/lib/copy'
+import { CONTACT_EMAIL, LOCALES, PATHS, REPO_URL, copy, type Locale } from '@/lib/copy'
 import { landingMetadata } from '@/lib/metadata'
 import { leaves, textOf } from '@/lib/test-support'
 
@@ -24,81 +26,67 @@ const PAGES = {
 } as const
 
 function anchorsOf(html: string) {
-  return [...html.matchAll(/<a\s[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => ({
-    href: m[1],
+  return [...html.matchAll(/<a\s([^>]*)>([\s\S]*?)<\/a>/g)].map((m) => ({
+    href: /href="([^"]*)"/.exec(m[1])?.[1] ?? '',
+    attrs: m[1],
     text: m[2].replace(/<[^>]*>/g, '').trim(),
   }))
 }
 const idsOf = (html: string) => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]))
+const headerOf = (html: string) => /<header[^>]*>([\s\S]*?)<\/header>/.exec(html)?.[1] ?? ''
 
 describe.each(LOCALES)('the landing page (%s)', (lang: Locale) => {
   const html = render(HOME[lang])
   const anchors = anchorsOf(html)
   const ids = idsOf(html)
   const t = copy[lang]
+  const main = /<main[^>]*>([\s\S]*?)<\/main>/.exec(html)?.[1] ?? ''
 
-  it('leads with the open-source command line and how to get it today', () => {
-    expect(anchors.map((a) => a.href)).toContain(REPO_URL)
-    for (const line of BUILD_COMMANDS) expect(textOf(html)).toContain(line)
-    expect(html).toContain('AGPL-3.0')
-    expect(html).not.toMatch(/releases\/latest|install\.sh/)
+  it('says it is not available yet before it says what it will be', () => {
+    // A product with no release is one screen (design-interface check 13): the goal is labelled, never stated as a fact.
+    const status = main.indexOf(t.home.status)
+    expect(status).toBeGreaterThanOrEqual(0)
+    expect(status).toBeLessThan(main.indexOf('<h1'))
+    expect(html.match(/<h1[\s>]/g)).toHaveLength(1)
   })
 
-  it('shows every command of every row, as typed', () => {
-    // Each word sits in its own span, so the commands are read from the text of the page.
-    const text = textOf(html)
-    for (const item of t.what.items) {
-      for (const line of item.commands) expect(text).toContain(line)
-    }
+  it('is one screen: one heading, no list of features, no command box, no commit or version', () => {
+    expect(main).not.toMatch(/<h2[\s>]/)
+    expect(main).not.toMatch(/<(ul|ol)[\s>]/)
+    expect(main).not.toMatch(/<pre[\s>]/)
+    expect(textOf(main)).not.toMatch(/\b[0-9a-f]{7,40}\b|\bv\d+\.\d+/)
   })
 
-  it('breaks a command only at a space: every word of a command box is one unbreakable span', () => {
-    // A hyphen is a break point for a browser: without the spans `--dry-run` splits at its hyphen.
-    expect(html).toContain('<span class="cw-word">--dry-run</span>')
-    expect(html).toContain('<span class="cw-word">--leverage</span>')
-    // No command box holds text outside a word span other than a space or a line break.
-    const boxes = [...html.matchAll(/<pre class="cw-code[^"]*"><code>([\s\S]*?)<\/code><\/pre>/g)].map((m) => m[1])
-    expect(boxes.length).toBeGreaterThanOrEqual(t.what.items.length + 2)
-    for (const box of boxes) {
-      const outside = box
-        .replace(/<span class="cw-word">[^<]*<\/span>/g, '')
-        .replace(/<span class="cw-prompt"[^>]*>[^<]*<\/span>/g, '')
-        .replace(/<span class="cw-line">( *)<\/span>/g, '$1')
-      expect(outside).toMatch(/^[ \n]*$/)
-    }
+  it('offers one way to hear when it ships, which collects nothing: the releases of the public repository', () => {
+    const primary = anchors.filter((a) => /cw-btn--primary/.test(a.attrs))
+    expect(primary.map((a) => a.href)).toEqual([REPO_URL])
+    expect(primary[0].text).toBe(t.home.watch.cta)
+    expect(textOf(main)).toContain(t.home.watch.how)
+    expect(main).not.toMatch(/<form[\s>]|<input[\s>]/)
   })
 
-  it('puts each command line in its own block, behind a hidden prompt, so a wrapped line is not read as a new command', () => {
-    // At 320 px a long command wraps. Each line is a block with a "$ " prompt and a hanging indent
-    // (see globals-css.test.ts), the prompt is hidden from a screen reader like the hero board's.
-    const lines = t.what.items.flatMap((item) => item.commands).length + BUILD_COMMANDS.length
-    expect(html.match(/<span class="cw-line">/g)).toHaveLength(lines)
-    expect(html.match(/<span class="cw-line"><span class="cw-prompt" aria-hidden="true">\$ ?<\/span>/g)).toHaveLength(lines)
-    // No newline character stands between two lines: the blocks end each line.
-    for (const box of html.matchAll(/<pre class="cw-code"><code>([\s\S]*?)<\/code><\/pre>/g)) expect(box[1]).not.toContain('\n')
+  it('says trading can lose money next to the action, and links the risk page from there and from the footer', () => {
+    expect(textOf(main)).toContain(t.home.risk.body)
+    expect(anchors.filter((a) => a.href === `${PATHS[lang]}/risk`).length).toBeGreaterThanOrEqual(2)
   })
 
-  it('breaks inline code in the text only at a space too', () => {
-    // `--flatten` in a sentence is a flag a person may retype: it is one word span, never cut at its hyphen.
-    const inline = [...html.matchAll(/<code class="cw-code-inline">([\s\S]*?)<\/code>/g)].map((m) => m[1])
-    expect(inline.length).toBeGreaterThan(5)
-    for (const code of inline) {
-      expect(code.replace(/<span class="cw-word">[^<]*<\/span>/g, '')).toMatch(/^ *$/)
-    }
-    expect(html).toContain('<code class="cw-code-inline"><span class="cw-word">--flatten</span></code>')
+  it('draws the grid with a name a screen reader can read, in its own language', () => {
+    expect(main).toMatch(new RegExp(`<svg[^>]*role="img"[^>]*aria-label="${t.home.ladder.label}"`))
   })
 
-  it('names each command box as a group, not a label on the <pre>', () => {
-    expect(html).not.toMatch(/<pre[^>]*aria-label/)
-    expect(html.match(/role="group"/g)?.length).toBe(t.what.items.length + 1)
+  it('keeps the header to the brand, the other language and the theme switch', () => {
+    const header = headerOf(html)
+    expect(anchorsOf(header).map((a) => a.href)).toEqual([PATHS[lang], PATHS[t.switchLang.lang]])
+    // The switch needs the script that runs it: it is hidden until that script shows it, so it is never a dead control.
+    expect(header).toMatch(/<button[^>]*type="button"[^>]*data-theme-toggle[^>]*hidden/)
+    expect(header).toContain(`aria-label="${t.nav.theme}"`)
   })
 
   it('has every aria-label in its own language, from its own dictionary', () => {
     const own = new Set(leaves(t).map(([, text]) => text))
     const labels = [...html.matchAll(/aria-label="([^"]*)"/g)].map((m) => m[1])
-    expect(labels.length).toBeGreaterThan(5)
+    expect(labels.length).toBeGreaterThanOrEqual(4)
     for (const label of labels) expect(own.has(label), label).toBe(true)
-    expect(labels).toContain(t.nav.label)
     expect(labels).toContain(t.nav.home)
   })
 
@@ -107,20 +95,6 @@ describe.each(LOCALES)('the landing page (%s)', (lang: Locale) => {
       expect(anchor.text, anchor.href).not.toMatch(/sign[ -]?in|log[ -]?in|continue with|lanjut dengan|^masuk$/i)
       expect(anchor.href).not.toMatch(/my\.efolusi\.com|app\.cuwan|\/login|\/signup|\/sign-in/)
     }
-  })
-
-  it('jumps to the risk section from the header, and links the risk page from that section and the footer', () => {
-    // Every item of the header is a section of the landing page, as on the sibling sites.
-    const header = /<nav class="cw-nav"[^>]*>([\s\S]*?)<\/nav>/.exec(html)?.[1] ?? ''
-    const headerHrefs = anchorsOf(header).map((a) => a.href)
-    expect(headerHrefs).toContain(`${PATHS[lang]}#risk`)
-    expect(headerHrefs).not.toContain(`${PATHS[lang]}/risk`)
-    for (const href of headerHrefs.filter((h) => h.startsWith(PATHS[lang]))) {
-      expect(href.startsWith(`${PATHS[lang]}#`), href).toBe(true)
-    }
-    expect(ids.has('risk')).toBe(true)
-    const risk = anchors.filter((a) => a.href === `${PATHS[lang]}/risk`)
-    expect(risk.length).toBeGreaterThanOrEqual(2) // the button of the section, the footer
   })
 
   it('links only to places that exist', () => {
@@ -136,13 +110,11 @@ describe.each(LOCALES)('the landing page (%s)', (lang: Locale) => {
     }
   })
 
-  it('has one h1, a link to the other language, and no backtick left in the text', () => {
-    expect(html.match(/<h1[\s>]/g)).toHaveLength(1)
+  it('links the other language with its hreflang, and no backtick is left in the text', () => {
     const other = t.switchLang.lang
     expect(html).toContain(`href="${PATHS[other]}"`)
     // React prints the attribute as `hrefLang`; HTML names are not case sensitive.
     expect(html).toMatch(new RegExp(`hreflang="${other}"`, 'i'))
-    expect(html).toContain('<code class="cw-code-inline">')
     expect(html).not.toContain('`')
   })
 
@@ -157,14 +129,29 @@ describe.each(LOCALES)('the landing page (%s)', (lang: Locale) => {
   })
 })
 
-describe('the command box', () => {
-  it('keys each line by its place, so two equal lines in one box do not share a key', () => {
-    const lines = ['cuwan version', 'cuwan version']
-    const box = Commands({ lines, label: 'Version' })
-    const keys = (box.props.children.props.children.props.children as ReactElement[]).map((line) => line.key)
-    expect(keys).toHaveLength(2)
-    expect(new Set(keys).size).toBe(2)
-    expect(renderToStaticMarkup(box).match(/<span class="cw-line">/g)).toHaveLength(2)
+describe('the theme', () => {
+  const script = readFileSync('public/theme.js', 'utf8')
+
+  it('is set by a script file of the site, loaded in the head of every document before the body paints', () => {
+    // A file, not an inline script: the policy allows inline scripts for Next's page data only (build-output.test.ts).
+    const documents = [
+      renderToStaticMarkup(createElement(EnglishLayout, null, 'x')),
+      renderToStaticMarkup(createElement(IndonesianLayout, null, 'x')),
+      render(GlobalNotFound),
+    ]
+    for (const html of documents) {
+      const head = /<head>([\s\S]*?)<\/head>/.exec(html)?.[1] ?? ''
+      expect(head).toContain('<script src="/theme.js"></script>')
+    }
+  })
+
+  it('offers light and dark only, starts from the device and keeps the choice', () => {
+    expect(script).toContain("matchMedia('(prefers-color-scheme: dark)')")
+    expect(script).toMatch(/localStorage\.getItem/)
+    expect(script).toMatch(/localStorage\.setItem/)
+    expect(script).not.toMatch(/system|auto/)
+    // Storage can throw (private window, blocked site data): every use is inside a try.
+    expect(script.match(/localStorage/g)?.length).toBe(script.match(/try\s*\{\s*(?:return\s+)?localStorage/g)?.length)
   })
 })
 

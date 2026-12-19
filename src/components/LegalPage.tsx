@@ -14,7 +14,7 @@ export function LegalPage({ t, kind }: { t: Dictionary; kind: 'privacy' | 'terms
     <>
       <SiteHeader t={t} />
       <main id="main" tabIndex={-1} className="cw-wrap cw-legal">
-        <p className="cw-eyebrow">
+        <p className="cw-crumb">
           <Link href={PATHS[t.lang]} prefetch={false}>
             {t.brand}
           </Link>
