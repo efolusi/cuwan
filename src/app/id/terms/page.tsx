@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 }
 
 export default function IndonesianTerms() {
-  return <LegalPage t={copy.id} locale="id" kind="terms" />
+  return <LegalPage t={copy.id} kind="terms" />
 }

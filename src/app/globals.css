@@ -115,6 +115,12 @@ a:hover {
   color: var(--cw-ink);
 }
 
+/* The header button sits inside .cw-nav: without this its label takes the muted link colour (1.4:1 on the brand fill). */
+.cw-nav a.cw-btn--primary,
+.cw-nav a.cw-btn--primary:hover {
+  color: var(--brand-50);
+}
+
 .cw-hero {
   padding: var(--space-12) 0 var(--space-10);
   display: grid;
@@ -405,6 +411,105 @@ a:hover {
 .cw-legal p {
   line-height: 1.6;
   color: var(--cw-muted);
+}
+
+/* Commands: real lines a person types, so they wrap inside their box instead of scrolling the page. */
+.cw-code {
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--surface-page) 70%, transparent);
+  color: var(--cw-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cw-code--board {
+  margin-top: var(--space-4);
+}
+
+.cw-prompt {
+  color: var(--cw-muted);
+}
+
+.cw-code-inline {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+}
+
+.cw-board-note {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-xs);
+  color: var(--cw-muted);
+}
+
+.cw-do-list {
+  display: grid;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cw-do {
+  display: grid;
+  gap: var(--space-4);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border-default);
+}
+
+.cw-install {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.cw-install-after {
+  margin: var(--space-4) 0;
+}
+
+.cw-note {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--cw-ink);
+}
+
+.cw-note a {
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 900px) {
+  .cw-do {
+    grid-template-columns: 1fr 1.1fr;
+    gap: var(--space-8);
+    align-items: start;
+  }
+  .cw-install {
+    grid-template-columns: 1fr 1.1fr;
+    gap: var(--space-8);
+    align-items: start;
+  }
+}
+
+/* Phones: a button is as wide as its column and its label wraps inside it. */
+@media (max-width: 640px) {
+  .cw-actions .cw-btn {
+    width: 100%;
+    padding-block: var(--space-3);
+    text-align: center;
+  }
+  .cw-fact-k {
+    font-size: var(--text-lg);
+    overflow-wrap: anywhere;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

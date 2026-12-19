@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 }
 
 export default function EnglishTerms() {
-  return <LegalPage t={copy.en} locale="en" kind="terms" />
+  return <LegalPage t={copy.en} kind="terms" />
 }

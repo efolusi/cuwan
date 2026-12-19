@@ -1,0 +1,35 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { RootDocument } from '@/components/RootDocument'
+import { SiteFooter, SiteHeader } from '@/components/SiteChrome'
+import { PATHS, copy } from '@/lib/copy'
+import { siteMetadata, siteViewport } from '@/lib/metadata'
+
+const t = copy.en
+
+export const metadata: Metadata = {
+  ...siteMetadata('en'),
+  title: { absolute: `${t.notFound.title} | Cuwan` },
+  robots: { index: false },
+}
+export const viewport = siteViewport
+
+/** A path that matches no route sits under no root layout, so this is a whole English document. */
+export default function GlobalNotFound() {
+  return (
+    <RootDocument lang="en">
+      <SiteHeader t={t} />
+      <main id="main" tabIndex={-1} className="cw-wrap cw-legal">
+        <p className="cw-eyebrow">404</p>
+        <h1>{t.notFound.title}</h1>
+        <p className="cw-lede">{t.notFound.body}</p>
+        <div className="cw-actions">
+          <Link className="cw-btn cw-btn--primary" href={PATHS.en} prefetch={false}>
+            {t.notFound.cta}
+          </Link>
+        </div>
+      </main>
+      <SiteFooter t={t} />
+    </RootDocument>
+  )
+}

@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 }
 
 export default function IndonesianPrivacy() {
-  return <LegalPage t={copy.id} locale="id" kind="privacy" />
+  return <LegalPage t={copy.id} kind="privacy" />
 }
