@@ -25,8 +25,9 @@
   box-sizing: border-box;
 }
 
+/* The page has one theme, the light one, and no switch: the browser's own controls match it. */
 html {
-  color-scheme: light dark;
+  color-scheme: light;
 }
 
 body {
@@ -115,15 +116,22 @@ a:hover {
   color: var(--cw-ink);
 }
 
+/* The header button sits inside .cw-nav: without this its label takes the muted link colour (1.4:1 on the brand fill). */
+.cw-nav a.cw-btn--primary,
+.cw-nav a.cw-btn--primary:hover {
+  color: var(--brand-50);
+}
+
 .cw-hero {
   padding: var(--space-12) 0 var(--space-10);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-8);
 }
 
 @media (min-width: 900px) {
   .cw-hero {
-    grid-template-columns: 1.1fr 0.9fr;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
     align-items: end;
   }
 }
@@ -405,6 +413,129 @@ a:hover {
 .cw-legal p {
   line-height: 1.6;
   color: var(--cw-muted);
+}
+
+/*
+ * Commands: real lines a person types. A line breaks only at a space (each word is a .cw-word that
+ * cannot break, so a flag is never cut at its hyphen). A word wider than the box scrolls inside
+ * the box and never widens the page.
+ */
+.cw-cmd {
+  min-width: 0;
+}
+
+.cw-word {
+  white-space: nowrap;
+}
+
+.cw-code {
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--surface-page) 70%, transparent);
+  color: var(--cw-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: normal;
+  overflow-x: auto;
+}
+
+.cw-code--board {
+  margin-top: var(--space-4);
+}
+
+/* One command per block. The prompt is "$ " (2ch in the mono face): a wrapped line starts under the command, not under the prompt. */
+.cw-line {
+  display: block;
+  padding-left: 2ch;
+  text-indent: -2ch;
+}
+
+/* The prompt is not part of the command: selecting and copying a command leaves it out. */
+.cw-prompt {
+  color: var(--cw-muted);
+  user-select: none;
+}
+
+.cw-code-inline {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+}
+
+.cw-board-note {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-xs);
+  color: var(--cw-muted);
+}
+
+.cw-do-list {
+  display: grid;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cw-do {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border-default);
+}
+
+.cw-install {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+.cw-install-after {
+  margin: var(--space-4) 0;
+}
+
+.cw-note {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--cw-ink);
+}
+
+.cw-note a {
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 900px) {
+  .cw-do {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: var(--space-8);
+    align-items: start;
+  }
+  .cw-install {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: var(--space-8);
+    align-items: start;
+  }
+}
+
+/* Phones: a button is as wide as its column and its label wraps inside it. */
+@media (max-width: 640px) {
+  .cw-actions .cw-btn {
+    width: 100%;
+    padding-block: var(--space-3);
+    text-align: center;
+  }
+  .cw-fact-k {
+    font-size: var(--text-lg);
+    overflow-wrap: anywhere;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

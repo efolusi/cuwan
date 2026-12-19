@@ -1,9 +1,15 @@
 # Cuwan site
 
-The public product site for Cuwan: landing, privacy and terms in Indonesian and English.
+The public product site for Cuwan: a landing page, a risk page, privacy and terms, in English (`/en`) and Indonesian (`/id`).
+It presents the open-source command line [`cuwan`](https://github.com/sgnd/cuwan) and says only what that command line does today.
 It is a Next.js site built with OpenNext and served by the Cloudflare Worker `cuwan` (`wrangler.jsonc`).
 
-The web app (dashboard, bots, exchange keys) lives in `efolusi/cuwan-cloud` on its own host.
+The text lives in one typed file, `src/lib/copy.ts`, with the commit of the command line it was checked against.
+A test keeps every command and flag on the page in line with the command line's own command list.
+The site holds no keys, runs no bots and has no sign-in.
+
+Each language is its own root layout (`src/app/en`, `src/app/id`), so every page is prerendered with the right `<html lang>`.
+`/` has no page: the middleware sends it to `/en` or `/id` from a stored language or the visitor's country.
 
 ## Develop
 
@@ -15,6 +21,10 @@ pnpm dev        # http://localhost:3200
 pnpm test
 pnpm preview    # OpenNext + wrangler, the way Cloudflare runs it
 ```
+
+`pnpm test` also reads the Go source of the command line when `CUWAN_CLI_DIR` names a checkout of it.
+CI checks out `sgnd/cuwan` at the commit the page names (`CHECKED_COMMIT` in `src/lib/copy.ts`) and sets that variable.
+To check the page against a newer command line, change `CHECKED_COMMIT` and the `ref` of that step in `.github/workflows/ci.yml` together: a test fails when they differ.
 
 ## Deploy
 

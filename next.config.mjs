@@ -4,7 +4,16 @@ import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare'
 const config = {
   reactStrictMode: true,
   poweredByHeader: false,
-  experimental: { optimizePackageImports: ['@efolusi/meridian'] },
+  // `globalNotFound`: the site has two root layouts (src/app/en, src/app/id), so a path that
+  // matches no route has no layout above it. src/app/global-not-found.tsx is that 404, a whole document.
+  experimental: { optimizePackageImports: ['@efolusi/meridian'], globalNotFound: true },
+  async redirects() {
+    // Old unprefixed legal addresses. `/` itself is answered by the middleware, which picks the language.
+    return [
+      { source: '/terms', destination: '/en/terms', permanent: false },
+      { source: '/privacy', destination: '/en/privacy', permanent: false },
+    ]
+  },
   async headers() {
     return [
       {
