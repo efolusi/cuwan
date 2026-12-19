@@ -32,7 +32,7 @@ describe('the header', () => {
   })
 
   it('gives every link and the theme switch a target of 44 px', () => {
-    for (const selector of ['.cw-brand', '.cw-head-link', '.cw-theme', '.cw-foot a', '.cw-crumb a']) {
+    for (const selector of ['.cw-brand', '.cw-head-link', '.cw-theme', '.cw-foot a', '.cw-crumb a', '.cw-toc a']) {
       expect(rule(selector), selector).toMatch(/min-height:\s*44px/)
     }
     expect(rule('.cw-theme')).toMatch(/min-width:\s*44px/)

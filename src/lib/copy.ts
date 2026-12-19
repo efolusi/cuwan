@@ -3,9 +3,10 @@
  *
  * The landing page (`home`) is the one screen of a product that has no release yet. It says what Cuwan
  * will be, under a line that says it is not available. Its goal sentences say so in their verbs
- * ("will", "is being built", "planned"); the rest says only what holds today. The risk, privacy and
- * terms pages are unchanged texts that a lawyer still has to read; the risk page describes the open-source
- * command line `cuwan` at its main branch (CHECKED_COMMIT). Nothing here names a gain, a return or
+ * ("will", "is being built", "planned"); the rest says only what holds today. The risk page is a text
+ * that a lawyer still has to read; it describes the open-source command line `cuwan` at its main branch
+ * (CHECKED_COMMIT). The terms and the privacy notice are not here: they are the base text of Efolusi
+ * with Cuwan's part in it (src/lib/legal.ts). Nothing here names a gain, a return or
  * safety of funds. Words inside backticks are rendered as inline code.
  */
 
@@ -39,7 +40,7 @@ export const SPOT_DROP_PERCENT = 5
 export const PATHS: Record<Locale, string> = { en: '/en', id: '/id' }
 
 export type Section = { title: string; body: string }
-export type LegalDocument = { title: string; lede: string; sections: Section[] }
+export type RiskPage = { title: string; lede: string; sections: Section[] }
 
 export type Dictionary = {
   lang: Locale
@@ -68,11 +69,8 @@ export type Dictionary = {
     ladder: { label: string; sell: string; buy: string; price: string }
   }
   footer: { product: string; legal: string; note: string }
-  legalNote: string
   notFound: { title: string; body: string; cta: string }
-  privacy: LegalDocument
-  terms: LegalDocument
-  riskPage: LegalDocument
+  riskPage: RiskPage
 }
 
 export const copy: Record<Locale, Dictionary> = {
@@ -123,51 +121,10 @@ export const copy: Record<Locale, Dictionary> = {
       legal: 'Legal',
       note: 'Cuwan is released under AGPL-3.0. This site holds no keys and runs no bots.',
     },
-    legalNote: `The hosted Cuwan service these pages mention, with sign-in and a web app, is not available. Cuwan is an open-source command line that runs on your computer and has no account. Questions: ${CONTACT_EMAIL}.`,
     notFound: {
       title: 'This page is not here.',
       body: 'The link may be old, or the page may have moved.',
       cta: 'Go to Cuwan',
-    },
-    privacy: {
-      title: 'Privacy',
-      lede: 'How Cuwan handles personal data on this product site and in the linked app.',
-      sections: [
-        {
-          title: 'What this site collects',
-          body: 'This product site is static marketing. It does not run bots or hold exchange keys. Cloudflare may process request metadata to serve the Worker. Optional Cloudflare Web Analytics is cookieless and does not collect personal data.',
-        },
-        {
-          title: 'Accounts and the app',
-          body: 'Sign-in uses Efolusi SSO. Account data, exchange API keys, and trading activity live in the Cuwan app and API (cuwan-cloud), under their own privacy terms once you sign in.',
-        },
-        {
-          title: 'Contact',
-          body: `Privacy questions: ${CONTACT_EMAIL}.`,
-        },
-      ],
-    },
-    terms: {
-      title: 'Terms',
-      lede: 'Terms for using the Cuwan product site and the linked Cuwan service.',
-      sections: [
-        {
-          title: 'The product',
-          body: 'Cuwan provides grid-trading tools with enforced leverage and stop-out guardrails. Crypto trading is risky; you can lose money. Cuwan does not give investment advice.',
-        },
-        {
-          title: 'This site vs the app',
-          body: 'Pages on this host are informational. Bot control, keys, and orders happen only in the Cuwan app after you sign in with Efolusi.',
-        },
-        {
-          title: 'Acceptable use',
-          body: 'Do not abuse the service, attempt to bypass guardrails, or use Cuwan for unlawful activity.',
-        },
-        {
-          title: 'Contact',
-          body: `Legal questions: ${CONTACT_EMAIL}.`,
-        },
-      ],
     },
     riskPage: {
       title: 'Risk',
@@ -267,51 +224,10 @@ export const copy: Record<Locale, Dictionary> = {
       legal: 'Legal',
       note: 'Cuwan dirilis dengan lisensi AGPL-3.0. Situs ini tidak menyimpan kunci dan tidak menjalankan bot.',
     },
-    legalNote: `Layanan Cuwan yang dihosting dan disebut di halaman ini, dengan masuk akun dan aplikasi web, tidak tersedia. Cuwan adalah baris perintah sumber terbuka yang berjalan di komputer sendiri dan tidak punya akun. Pertanyaan: ${CONTACT_EMAIL}.`,
     notFound: {
       title: 'Halaman ini tidak ada.',
       body: 'Tautannya mungkin sudah lama, atau halamannya sudah pindah.',
       cta: 'Ke Cuwan',
-    },
-    privacy: {
-      title: 'Privasi',
-      lede: 'Bagaimana Cuwan menangani data pribadi di situs produk ini dan di aplikasi terkait.',
-      sections: [
-        {
-          title: 'Apa yang dikumpulkan situs ini',
-          body: 'Situs produk ini bersifat pemasaran statis. Tidak menjalankan bot atau menyimpan kunci bursa. Cloudflare dapat memproses metadata permintaan untuk menyajikan Worker. Cloudflare Web Analytics opsional tanpa cookie dan tanpa data pribadi.',
-        },
-        {
-          title: 'Akun dan aplikasi',
-          body: 'Masuk memakai Efolusi SSO. Data akun, kunci API bursa, dan aktivitas trading ada di aplikasi dan API Cuwan (cuwan-cloud), dengan ketentuan privasi mereka sendiri setelah Anda masuk.',
-        },
-        {
-          title: 'Kontak',
-          body: `Pertanyaan privasi: ${CONTACT_EMAIL}.`,
-        },
-      ],
-    },
-    terms: {
-      title: 'Ketentuan',
-      lede: 'Ketentuan memakai situs produk Cuwan dan layanan Cuwan terkait.',
-      sections: [
-        {
-          title: 'Produk',
-          body: 'Cuwan menyediakan alat trading grid dengan batas leverage dan penutupan preventif. Trading kripto berisiko; Anda bisa kehilangan uang. Cuwan tidak memberi nasihat investasi.',
-        },
-        {
-          title: 'Situs vs aplikasi',
-          body: 'Halaman di host ini bersifat informasi. Kontrol bot, kunci, dan order hanya terjadi di aplikasi Cuwan setelah masuk dengan Efolusi.',
-        },
-        {
-          title: 'Penggunaan yang diterima',
-          body: 'Jangan menyalahgunakan layanan, mencoba melewati pengaman, atau memakai Cuwan untuk kegiatan melanggar hukum.',
-        },
-        {
-          title: 'Kontak',
-          body: `Pertanyaan legal: ${CONTACT_EMAIL}.`,
-        },
-      ],
     },
     riskPage: {
       title: 'Risiko',

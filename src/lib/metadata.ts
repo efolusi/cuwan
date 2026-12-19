@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { PATHS, SITE_URL, copy, type Locale } from './copy'
+import { LEGAL } from './legal'
 
 /** Size of the social card, the one every network accepts as a large image. */
 export const OG_SIZE = { width: 1200, height: 630 } as const
@@ -63,11 +64,12 @@ export function pagePath(lang: Locale, kind: PageKind): string {
  */
 export function pageMetadata(lang: Locale, kind: PageKind): Metadata {
   const t = copy[lang]
-  const doc = kind === 'risk' ? t.riskPage : t[kind]
+  // The risk page's title and lede are in the copy; the terms and the privacy notice name their own (src/lib/legal.ts).
+  const doc = kind === 'risk' ? { title: t.riskPage.title, description: t.riskPage.lede } : LEGAL[lang][kind].meta
   const url = pagePath(lang, kind)
   return {
     title: doc.title,
-    description: doc.lede,
+    description: doc.description,
     alternates: {
       canonical: url,
       languages: { en: pagePath('en', kind), id: pagePath('id', kind), 'x-default': pagePath('en', kind) },
@@ -78,13 +80,13 @@ export function pageMetadata(lang: Locale, kind: PageKind): Metadata {
       url,
       siteName: 'Cuwan',
       title: `${doc.title} | Cuwan`,
-      description: doc.lede,
+      description: doc.description,
       images: [card(lang)],
     },
     twitter: {
       card: 'summary_large_image',
       title: `${doc.title} | Cuwan`,
-      description: doc.lede,
+      description: doc.description,
       images: [OG_PATHS[lang]],
     },
   }

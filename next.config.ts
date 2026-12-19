@@ -20,7 +20,7 @@ import type { NextConfig } from 'next'
  * - requests: none from the page itself; Next fetches page data from the same origin (`connect-src 'self'`).
  *
  * static.cloudflareinsights.com and cloudflareinsights.com belong to Cloudflare Web Analytics, which
- * the privacy page names as optional and cookieless. If it is switched on, Cloudflare adds its beacon
+ * the privacy notice names as allowed and used only when switched on. If it is switched on, Cloudflare adds its beacon
  * to the HTML and the beacon posts to its own host; both must be allowed or it fills the console with
  * violations. It is not on today.
  *
