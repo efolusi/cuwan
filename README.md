@@ -26,6 +26,22 @@ pnpm preview    # OpenNext + wrangler, the way Cloudflare runs it
 CI checks out `sgnd/cuwan` at the commit the page names (`CHECKED_COMMIT` in `src/lib/copy.ts`) and sets that variable.
 To check the page against a newer command line, change `CHECKED_COMMIT` and the `ref` of that step in `.github/workflows/ci.yml` together: a test fails when they differ.
 
+## Security headers and health
+
+Every response of the Worker carries the headers in `next.config.ts`: a Content-Security-Policy, HSTS, `nosniff`,
+a referrer policy, a permissions policy, frame protection and a cross-origin opener policy.
+The policy allows only what the pages load: their own scripts, styles, fonts and favicon, and, because every page is
+prerendered and cannot carry a nonce, the inline data scripts Next writes into it. A page that needs more fails
+`src/csp.test.ts`; change the policy and its test together.
+
+`pnpm run check:build` reads a build, not the source: after `pnpm run build` it checks the `.next` output, and after
+`opennextjs-cloudflare build` it checks the Worker bundle with `CUWAN_BUILD_DIR=.open-next pnpm run check:build`.
+It fails when the headers did not reach the routes manifest, when a page needs something the policy forbids, or when a
+route other than `/healthz` is rendered on demand.
+
+`GET /healthz` answers `{"ok":true,"release":"<commit>"}` and is never cached. The commit is `GITHUB_SHA`, inlined at
+build time (`dev` for a build outside CI). After a deploy, compare it with the commit of the tag.
+
 ## Deploy
 
 `.github/workflows/deploy.yml` deploys from a `v*` tag on `main`, with the `CLOUDFLARE_API_TOKEN` secret and the

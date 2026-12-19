@@ -10,7 +10,8 @@
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:build": "CUWAN_BUILD_DIR=${CUWAN_BUILD_DIR:-.next} vitest run src/build-output.test.ts"
   },
   "dependencies": {
     "@efolusi/meridian": "1.21.10",

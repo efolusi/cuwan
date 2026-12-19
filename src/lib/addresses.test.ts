@@ -13,7 +13,7 @@ const RETIRED_PROMISES =
 const OWN_CONTACTS = /(privacy|legal)@efolusi\.com/
 
 const ROOT = path.resolve(__dirname, '..', '..')
-const SCANNED = ['src', 'README.md', 'wrangler.jsonc', 'next.config.mjs']
+const SCANNED = ['src', 'README.md', 'wrangler.jsonc', 'next.config.ts']
 const THIS_FILE = path.join('src', 'lib', 'addresses.test.ts')
 
 function* files(entry: string): Generator<string> {
