@@ -4,7 +4,7 @@
  *
  * Each fact is from the command line at its main branch (docs/plan.md of sgnd/cuwan, sections "Goal" and
  * "Works today") or from this site's own code: src/middleware.ts (the `lang` cookie), public/theme.js
- * (the `cuwan-theme` storage key), next.config.ts (the Web Analytics hosts the policy allows) and
+ * (the `cuwan-theme` storage key), next.config.ts (Web Analytics is off, so it is not named) and
  * wrangler.jsonc (served by Cloudflare, with its logs on). A part names nothing that is not built.
  */
 
@@ -44,7 +44,7 @@ export const termsPart: LegalPart = {
       id: 'trading',
       head: 'Trading with Cuwan',
       blocks: [
-        'Cuwan is a tool. It places the orders of the grid you set, in the price range you choose. It gives no trading signal or advice, and it makes no promise of profit.',
+        'Cuwan is a tool. It places and refills the orders of the grid you set, in the price range you choose, and the closing orders of the exits you set and of the guards that always apply (see [the risk page](/{lang}/risk)). It gives no trading signal or advice, and it makes no promise of profit.',
         "You can lose all the money you put in. On futures, leverage turns a small price move into a large loss, and the exchange can liquidate the position and take the whole margin. Cuwan's guards do not prevent losses: each one acts only in the cases that [the risk page](/{lang}/risk) describes, and a bot can lose money while no guard acts. Read the risk page before you trade with real money.",
         'Use an exchange key that can trade and cannot withdraw or transfer funds. On Binance, Cuwan checks the key and refuses one that can withdraw or transfer funds.',
         'You are responsible for every order placed with your keys, also when an AI agent you run starts or drives a bot. You are also responsible for:',
@@ -86,9 +86,9 @@ export const privacyPart: LegalPart = {
       id: 'cuwan',
       head: 'Cuwan',
       blocks: [
-        'Cuwan runs on your own computer, so [Software on your device](#device) applies to it. Its bots, your exchange keys and its history, including the log of what it did and who asked, are kept in `~/.cuwan` on that computer. The exchange keys are encrypted there, with a key that the macOS keychain or the Linux Secret Service holds.',
+        'Cuwan runs on your own computer, so [Software on your device](#device) applies to it. Its bots, your exchange keys and its history, including the log of what it did and who asked, are kept in `~/.cuwan`, or in the folder that `CUWAN_HOME` names, on that computer. The exchange keys are encrypted there, with a key that the macOS keychain or the Linux Secret Service holds.',
         'Cuwan connects only to the exchanges you add, to place and read your orders and to read your balances and positions. Each exchange handles that data under its own privacy policy. Cuwan sends nothing to us, so we hold no personal data from it.',
-        'To delete what Cuwan stored, delete `~/.cuwan`. The key that encrypts your exchange keys stays in the keychain or the Secret Service until you remove it there. What you answer for when you trade is in the [terms]({terms}#trading).',
+        'To delete what Cuwan stored, delete `~/.cuwan`, or the folder that `CUWAN_HOME` names. The key that encrypts your exchange keys stays in the keychain or the Secret Service until you remove it there. What you answer for when you trade is in the [terms]({terms}#trading).',
       ],
     },
     {
@@ -100,13 +100,12 @@ export const privacyPart: LegalPart = {
             '**Requests and security:** Cloudflare serves the site. It processes request data such as your IP address and browser to deliver and protect the site, and keeps a log of the requests the site answers. Legal basis: legitimate interests, to run and protect the site.',
             '**Language:** when you open cuwan.efolusi.com with no language in the address, the site picks English or Indonesian from the country that Cloudflare finds for your IP address, and does not keep that country. When you open a page in one language, a cookie named `lang` remembers that language for one year. Legal basis: legitimate interests, to show the site in your language.',
             '**Theme:** when you choose light or dark with the switch at the top of the page, your browser keeps the choice in its own storage, under `cuwan-theme`. The choice stays in your browser and is not sent to us.',
-            "**Visit statistics:** the pages allow Cloudflare's Web Analytics script. When it is switched on for the site, it reports page views and page load times to Cloudflare. Legal basis: legitimate interests, to see how the site is used and how fast it loads.",
           ],
         },
         'The site has no form, so it collects nothing you type. A link to GitHub takes you to GitHub, which handles your visit under its own privacy policy.',
         'How long:',
         { ul: ['The `lang` cookie: one year.', 'The theme choice: until you clear the storage of your browser.'] },
-        'Service provider for cuwan.efolusi.com: Cloudflare (delivery, protection, request logs and visit statistics).',
+        'Service provider for cuwan.efolusi.com: Cloudflare (delivery, protection and request logs).',
       ],
     },
   ],
