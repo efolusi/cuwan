@@ -1,13 +1,23 @@
+import { Fragment } from 'react'
 import { BUILD_COMMANDS, PATHS, REPO_URL, type Dictionary } from '@/lib/copy'
-import { Inline } from './Inline'
+import { Inline, Words } from './Inline'
 import { SiteFooter, SiteHeader } from './SiteChrome'
 
-/** One or more command lines, each exactly as typed. */
+/** One or more command lines, each exactly as typed, breaking only at spaces. */
 function Commands({ lines, label }: { lines: readonly string[]; label: string }) {
   return (
-    <pre className="cw-code" aria-label={label}>
-      <code>{lines.join('\n')}</code>
-    </pre>
+    <div className="cw-cmd" role="group" aria-label={label}>
+      <pre className="cw-code">
+        <code>
+          {lines.map((line, i) => (
+            <Fragment key={line}>
+              {i > 0 ? '\n' : null}
+              <Words line={line} />
+            </Fragment>
+          ))}
+        </code>
+      </pre>
+    </div>
   )
 }
 
@@ -43,9 +53,9 @@ export function LandingPage({ t }: { t: Dictionary }) {
                 <span className="cw-prompt" aria-hidden="true">
                   ${' '}
                 </span>
-                {t.hero.board.command}
+                <Words line={t.hero.board.command} />
                 {'\n'}
-                {t.hero.board.output}
+                <Words line={t.hero.board.output} />
               </code>
             </pre>
             <p className="cw-board-note">{t.hero.board.note}</p>

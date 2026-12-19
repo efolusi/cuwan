@@ -18,6 +18,23 @@ function phoneBlock(px: number): string {
   throw new Error('unbalanced braces')
 }
 
+/** The text of every `@media <query> { ... }` block, joined. */
+function mediaBlocks(query: string): string {
+  const found: string[] = []
+  for (let at = css.indexOf(`@media ${query} {`); at >= 0; at = css.indexOf(`@media ${query} {`, at + 1)) {
+    let depth = 0
+    for (let i = css.indexOf('{', at); i < css.length; i++) {
+      if (css[i] === '{') depth++
+      if (css[i] === '}' && --depth === 0) {
+        found.push(css.slice(css.indexOf('{', at) + 1, i))
+        break
+      }
+    }
+  }
+  expect(found.length, `no @media ${query} block`).toBeGreaterThan(0)
+  return found.join('\n')
+}
+
 describe('the call-to-action buttons on a phone', () => {
   const rule = /\.cw-actions \.cw-btn\s*\{([^}]*)\}/.exec(phoneBlock(640))?.[1] ?? ''
 
@@ -42,9 +59,37 @@ describe('the header button', () => {
 })
 
 describe('commands', () => {
-  it('wrap inside their box instead of widening the page', () => {
-    const rule = /\.cw-code\s*\{([^}]*)\}/.exec(css)?.[1] ?? ''
+  const rule = /\.cw-code\s*\{([^}]*)\}/.exec(css)?.[1] ?? ''
+
+  it('wrap between words, and scroll inside their box when one word is too wide', () => {
     expect(rule).toMatch(/white-space:\s*pre-wrap/)
-    expect(rule).toMatch(/overflow-wrap:\s*anywhere/)
+    expect(rule).toMatch(/overflow-x:\s*auto/)
+  })
+
+  it('never break inside a word, so a flag is not cut at its hyphen', () => {
+    // `overflow-wrap: anywhere` was measured to cut `--dry-run` and `--venue` at 320 to 390 px.
+    expect(rule).not.toMatch(/overflow-wrap:\s*anywhere/)
+    expect(rule).not.toMatch(/word-break:\s*break-all/)
+    const word = /\.cw-word\s*\{([^}]*)\}/.exec(css)?.[1] ?? ''
+    expect(word).toMatch(/white-space:\s*nowrap/)
+  })
+
+  it('sit in grid tracks that may shrink, so a wide word scrolls in its box and not the page', () => {
+    // A bare `1fr` track has an automatic minimum of its content: the page would widen.
+    expect(/\.cw-cmd\s*\{([^}]*)\}/.exec(css)?.[1] ?? '').toMatch(/min-width:\s*0/)
+    for (const name of ['cw-hero', 'cw-do', 'cw-install']) {
+      const base = new RegExp(`\\.${name}\\s*\\{([^}]*)\\}`).exec(css)?.[1] ?? ''
+      expect(base, name).toMatch(/grid-template-columns:\s*minmax\(0,\s*1fr\)/)
+    }
+    // The two-column rules of a wide screen keep the same minimum.
+    expect(mediaBlocks('(min-width: 900px)')).toMatch(/\.cw-do\s*\{[^}]*minmax\(0,\s*1fr\)\s+minmax\(0,\s*1\.1fr\)/)
+    expect(mediaBlocks('(min-width: 900px)')).toMatch(/\.cw-install\s*\{[^}]*minmax\(0,\s*1fr\)\s+minmax\(0,\s*1\.1fr\)/)
+    expect(mediaBlocks('(min-width: 900px)')).toMatch(/\.cw-hero\s*\{[^}]*minmax\(0,\s*1\.1fr\)\s+minmax\(0,\s*0\.9fr\)/)
+  })
+})
+
+describe('the colour scheme', () => {
+  it('is light only, as the page is: no dark scrollbars or form controls above a light page', () => {
+    expect(/html\s*\{([^}]*)\}/.exec(css)?.[1] ?? '').toMatch(/color-scheme:\s*light\s*;/)
   })
 })

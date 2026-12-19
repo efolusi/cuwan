@@ -12,6 +12,7 @@ import IndonesianRisk from '@/app/id/risk/page'
 import IndonesianTerms from '@/app/id/terms/page'
 import { BUILD_COMMANDS, CONTACT_EMAIL, LOCALES, PATHS, REPO_URL, copy, type Locale } from '@/lib/copy'
 import { landingMetadata } from '@/lib/metadata'
+import { leaves, textOf } from '@/lib/test-support'
 
 const render = (Page: () => ReactElement) => renderToStaticMarkup(createElement(Page))
 
@@ -37,15 +38,54 @@ describe.each(LOCALES)('the landing page (%s)', (lang: Locale) => {
 
   it('leads with the open-source command line and how to get it today', () => {
     expect(anchors.map((a) => a.href)).toContain(REPO_URL)
-    for (const line of BUILD_COMMANDS) expect(html).toContain(line.replace(/&/g, '&amp;'))
+    for (const line of BUILD_COMMANDS) expect(textOf(html)).toContain(line)
     expect(html).toContain('AGPL-3.0')
     expect(html).not.toMatch(/releases\/latest|install\.sh/)
   })
 
-  it('shows every command of every row', () => {
+  it('shows every command of every row, as typed', () => {
+    // Each word sits in its own span, so the commands are read from the text of the page.
+    const text = textOf(html)
     for (const item of t.what.items) {
-      for (const line of item.commands) expect(html).toContain(line.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;'))
+      for (const line of item.commands) expect(text).toContain(line)
     }
+  })
+
+  it('breaks a command only at a space: every word of a command box is one unbreakable span', () => {
+    // A hyphen is a break point for a browser: without the spans `--dry-run` splits at its hyphen.
+    expect(html).toContain('<span class="cw-word">--dry-run</span>')
+    expect(html).toContain('<span class="cw-word">--leverage</span>')
+    // No command box holds text outside a word span other than a space or a line break.
+    const boxes = [...html.matchAll(/<pre class="cw-code[^"]*"><code>([\s\S]*?)<\/code><\/pre>/g)].map((m) => m[1])
+    expect(boxes.length).toBeGreaterThanOrEqual(t.what.items.length + 2)
+    for (const box of boxes) {
+      const outside = box.replace(/<span class="cw-word">[^<]*<\/span>/g, '').replace(/<span class="cw-prompt"[^>]*>[^<]*<\/span>/g, '')
+      expect(outside).toMatch(/^[ \n]*$/)
+    }
+  })
+
+  it('breaks inline code in the text only at a space too', () => {
+    // `--flatten` in a sentence is a flag a person may retype: it is one word span, never cut at its hyphen.
+    const inline = [...html.matchAll(/<code class="cw-code-inline">([\s\S]*?)<\/code>/g)].map((m) => m[1])
+    expect(inline.length).toBeGreaterThan(5)
+    for (const code of inline) {
+      expect(code.replace(/<span class="cw-word">[^<]*<\/span>/g, '')).toMatch(/^ *$/)
+    }
+    expect(html).toContain('<code class="cw-code-inline"><span class="cw-word">--flatten</span></code>')
+  })
+
+  it('names each command box as a group, not a label on the <pre>', () => {
+    expect(html).not.toMatch(/<pre[^>]*aria-label/)
+    expect(html.match(/role="group"/g)?.length).toBe(t.what.items.length + 1)
+  })
+
+  it('has every aria-label in its own language, from its own dictionary', () => {
+    const own = new Set(leaves(t).map(([, text]) => text))
+    const labels = [...html.matchAll(/aria-label="([^"]*)"/g)].map((m) => m[1])
+    expect(labels.length).toBeGreaterThan(5)
+    for (const label of labels) expect(own.has(label), label).toBe(true)
+    expect(labels).toContain(t.nav.label)
+    expect(labels).toContain(t.nav.home)
   })
 
   it('has no sign-in link, no account link and no link into a host that does not answer', () => {
@@ -55,9 +95,18 @@ describe.each(LOCALES)('the landing page (%s)', (lang: Locale) => {
     }
   })
 
-  it('links the risk page from the header, the page body and the footer', () => {
+  it('jumps to the risk section from the header, and links the risk page from that section and the footer', () => {
+    // Every item of the header is a section of the landing page, as on the sibling sites.
+    const header = /<nav class="cw-nav"[^>]*>([\s\S]*?)<\/nav>/.exec(html)?.[1] ?? ''
+    const headerHrefs = anchorsOf(header).map((a) => a.href)
+    expect(headerHrefs).toContain(`${PATHS[lang]}#risk`)
+    expect(headerHrefs).not.toContain(`${PATHS[lang]}/risk`)
+    for (const href of headerHrefs.filter((h) => h.startsWith(PATHS[lang]))) {
+      expect(href.startsWith(`${PATHS[lang]}#`), href).toBe(true)
+    }
+    expect(ids.has('risk')).toBe(true)
     const risk = anchors.filter((a) => a.href === `${PATHS[lang]}/risk`)
-    expect(risk.length).toBeGreaterThanOrEqual(3)
+    expect(risk.length).toBeGreaterThanOrEqual(2) // the button of the section, the footer
   })
 
   it('links only to places that exist', () => {

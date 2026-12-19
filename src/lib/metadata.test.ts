@@ -1,0 +1,73 @@
+import type { Metadata } from 'next'
+import { describe, expect, it } from 'vitest'
+import { metadata as englishPrivacy } from '@/app/en/privacy/page'
+import { metadata as englishRisk } from '@/app/en/risk/page'
+import { metadata as englishTerms } from '@/app/en/terms/page'
+import { metadata as indonesianPrivacy } from '@/app/id/privacy/page'
+import { metadata as indonesianRisk } from '@/app/id/risk/page'
+import { metadata as indonesianTerms } from '@/app/id/terms/page'
+import { LOCALES, PATHS, copy, type Locale } from './copy'
+import { OG_PATHS, PAGE_KINDS, landingMetadata, pageMetadata, pagePath, siteMetadata, siteViewport } from './metadata'
+
+const PAGES: Record<Locale, Record<(typeof PAGE_KINDS)[number], Metadata>> = {
+  en: { risk: englishRisk, privacy: englishPrivacy, terms: englishTerms },
+  id: { risk: indonesianRisk, privacy: indonesianPrivacy, terms: indonesianTerms },
+}
+
+// A page that gives no Open Graph of its own would show the layout's, and a shared link to the
+// risk page would then name the landing page as its address, title and text. Each page gives its own.
+describe.each(LOCALES)('the metadata of the risk, privacy and terms pages (%s)', (lang) => {
+  const landing = landingMetadata(lang)
+
+  it.each(PAGE_KINDS)('%s names its own address, title and text, not the landing page\'s', (kind) => {
+    const meta = PAGES[lang][kind]
+    const doc = kind === 'risk' ? copy[lang].riskPage : copy[lang][kind]
+    const og = meta.openGraph as { url?: string; title?: string; description?: string; images?: unknown }
+    expect(og.url).toBe(`${PATHS[lang]}/${kind}`)
+    expect(og.url).not.toBe(PATHS[lang])
+    expect(og.title).toBe(`${doc.title} | Cuwan`)
+    expect(og.description).toBe(doc.lede)
+    expect(og.description).not.toBe(copy[lang].meta.description)
+    expect(og.title).not.toBe((landing.openGraph as { title?: string }).title)
+    expect(og.images).toEqual((landing.openGraph as { images?: unknown }).images)
+    const tw = meta.twitter as { title?: string; description?: string }
+    expect(tw.title).toBe(og.title)
+    expect(tw.description).toBe(og.description)
+  })
+
+  it.each(PAGE_KINDS)('%s has its own canonical address and lists both languages', (kind) => {
+    const alternates = PAGES[lang][kind].alternates
+    expect(alternates?.canonical).toBe(`${PATHS[lang]}/${kind}`)
+    expect(alternates?.languages).toEqual({
+      en: `${PATHS.en}/${kind}`,
+      id: `${PATHS.id}/${kind}`,
+      'x-default': `${PATHS.en}/${kind}`,
+    })
+  })
+
+  it('the layout names no address, title or description in Open Graph, so none can leak to a page', () => {
+    const layout = siteMetadata(lang)
+    const og = layout.openGraph as Record<string, unknown>
+    const tw = layout.twitter as Record<string, unknown>
+    for (const key of ['url', 'title', 'description']) {
+      expect(og, `openGraph.${key}`).not.toHaveProperty(key)
+      expect(tw, `twitter.${key}`).not.toHaveProperty(key)
+    }
+    expect(og.images).toBeDefined()
+    expect((tw.images as string[])[0]).toBe(OG_PATHS[lang])
+  })
+})
+
+describe('pagePath', () => {
+  it('is the address under each language', () => {
+    expect(pagePath('en', 'risk')).toBe('/en/risk')
+    expect(pagePath('id', 'terms')).toBe('/id/terms')
+    expect(pageMetadata('id', 'privacy').alternates?.canonical).toBe('/id/privacy')
+  })
+})
+
+describe('the viewport', () => {
+  it('has one browser bar colour, because the page has one theme', () => {
+    expect(typeof siteViewport.themeColor).toBe('string')
+  })
+})

@@ -1,11 +1,8 @@
-import type { Metadata } from 'next'
 import { LegalPage } from '@/components/LegalPage'
 import { copy } from '@/lib/copy'
+import { pageMetadata } from '@/lib/metadata'
 
-export const metadata: Metadata = {
-  title: copy.id.privacy.title,
-  description: copy.id.privacy.lede,
-}
+export const metadata = pageMetadata('id', 'privacy')
 
 export default function IndonesianPrivacy() {
   return <LegalPage t={copy.id} kind="privacy" />

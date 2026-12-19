@@ -25,8 +25,9 @@
   box-sizing: border-box;
 }
 
+/* The page has one theme, the light one, and no switch: the browser's own controls match it. */
 html {
-  color-scheme: light dark;
+  color-scheme: light;
 }
 
 body {
@@ -124,12 +125,13 @@ a:hover {
 .cw-hero {
   padding: var(--space-12) 0 var(--space-10);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-8);
 }
 
 @media (min-width: 900px) {
   .cw-hero {
-    grid-template-columns: 1.1fr 0.9fr;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
     align-items: end;
   }
 }
@@ -413,7 +415,19 @@ a:hover {
   color: var(--cw-muted);
 }
 
-/* Commands: real lines a person types, so they wrap inside their box instead of scrolling the page. */
+/*
+ * Commands: real lines a person types. A line breaks only at a space (each word is a .cw-word that
+ * cannot break, so a flag is never cut at its hyphen). A word wider than the box scrolls inside
+ * the box and never widens the page.
+ */
+.cw-cmd {
+  min-width: 0;
+}
+
+.cw-word {
+  white-space: nowrap;
+}
+
 .cw-code {
   margin: 0;
   padding: var(--space-4);
@@ -425,7 +439,8 @@ a:hover {
   font-size: var(--text-sm);
   line-height: 1.6;
   white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  overflow-x: auto;
 }
 
 .cw-code--board {
@@ -458,6 +473,7 @@ a:hover {
 
 .cw-do {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   padding-top: var(--space-5);
   border-top: 1px solid var(--border-default);
@@ -465,6 +481,7 @@ a:hover {
 
 .cw-install {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
 }
 
@@ -488,12 +505,12 @@ a:hover {
 
 @media (min-width: 900px) {
   .cw-do {
-    grid-template-columns: 1fr 1.1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
     gap: var(--space-8);
     align-items: start;
   }
   .cw-install {
-    grid-template-columns: 1fr 1.1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
     gap: var(--space-8);
     align-items: start;
   }

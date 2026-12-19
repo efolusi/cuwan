@@ -1,11 +1,8 @@
-import type { Metadata } from 'next'
 import { LegalPage } from '@/components/LegalPage'
 import { copy } from '@/lib/copy'
+import { pageMetadata } from '@/lib/metadata'
 
-export const metadata: Metadata = {
-  title: copy.en.terms.title,
-  description: copy.en.terms.lede,
-}
+export const metadata = pageMetadata('en', 'terms')
 
 export default function EnglishTerms() {
   return <LegalPage t={copy.en} kind="terms" />
