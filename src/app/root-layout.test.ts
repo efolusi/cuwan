@@ -55,7 +55,7 @@ describe('prerendering', () => {
 
   it('turns on globalNotFound and ships the 404 document it needs', () => {
     // Without the flag a path that matches no route gets Next's bare 404, with no <html lang> and no branding.
-    expect(readFileSync('next.config.mjs', 'utf8')).toMatch(/globalNotFound:\s*true/)
+    expect(readFileSync('next.config.ts', 'utf8')).toMatch(/globalNotFound:\s*true/)
     const notFound = readFileSync('src/app/global-not-found.tsx', 'utf8')
     expect(notFound).toContain('<RootDocument lang="en">')
   })

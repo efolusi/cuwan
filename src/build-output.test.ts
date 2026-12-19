@@ -1,0 +1,97 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { CONTENT_SECURITY_POLICY as CSP, SECURITY_HEADERS } from '../next.config'
+import { cssViolations, parsePolicy, violations } from '@/lib/csp-test-support'
+
+/**
+ * Checks a real build, not the source: `pnpm run check:build` points CUWAN_BUILD_DIR at the output of
+ * `next build` (`.next`, the default) or of the Worker build (`.open-next`, after
+ * `opennextjs-cloudflare build`). Without CUWAN_BUILD_DIR these tests are skipped, because a plain
+ * `pnpm test` runs before there is a build. CI sets it after its build, so there they do run; a
+ * directory that is set and empty is a failure, not a skip.
+ *
+ * It answers three things the unit tests cannot: the headers of next.config.ts reached the build's
+ * routes manifest; every page Next emitted (with the scripts and links Next adds) stays inside the
+ * policy; and no page except /healthz is rendered on demand.
+ */
+const DIR = process.env.CUWAN_BUILD_DIR
+
+const ROUTES = [
+  '/_not-found', '/en', '/en/privacy', '/en/risk', '/en/terms', '/icon.svg', '/id', '/id/privacy', '/id/risk', '/id/terms',
+  '/og/en.png', '/og/id.png', '/robots.txt', '/sitemap.xml',
+]
+const PAGES = ROUTES.filter((route) => !/\.\w+$/.test(route))
+
+describe.skipIf(!DIR)('the build output', () => {
+  const dir = DIR ?? ''
+  const worker = existsSync(join(dir, 'server-functions'))
+  const nextDir = worker ? join(dir, 'server-functions/default/.next') : dir
+  const json = (name: string) => JSON.parse(readFileSync(join(nextDir, name), 'utf8'))
+
+  const buildId = () => readFileSync(join(nextDir, 'BUILD_ID'), 'utf8').trim()
+  const pageHtml = (route: string) => {
+    const name = route.slice(1)
+    if (!worker) return readFileSync(join(dir, 'server/app', `${name}.html`), 'utf8')
+    return (JSON.parse(readFileSync(join(dir, 'cache', buildId(), `${name}.cache`), 'utf8')) as { html: string }).html
+  }
+  const cssDir = worker ? join(dir, 'assets/_next/static/css') : join(dir, 'static/css')
+  const mediaDir = worker ? join(dir, 'assets/_next/static/media') : join(dir, 'static/media')
+
+  it('is a build that exists', () => {
+    expect(existsSync(join(nextDir, 'routes-manifest.json')), `no build in ${dir}`).toBe(true)
+  })
+
+  it('carries the security headers of next.config.ts on every path', () => {
+    const rules = json('routes-manifest.json').headers as Array<{ source: string; headers: Array<{ key: string; value: string }> }>
+    expect(rules).toHaveLength(1)
+    expect(rules[0].source).toBe('/:path*')
+    expect(rules[0].headers).toEqual(SECURITY_HEADERS)
+    const header = (key: string) => rules[0].headers.find((h) => h.key === key)?.value
+    // Read again from the build, not from the constant: what the Worker will send.
+    const policy = parsePolicy(header('Content-Security-Policy') ?? '')
+    expect(policy.get('default-src')).toEqual(["'self'"])
+    expect(policy.get('script-src-attr')).toEqual(["'none'"])
+    expect(policy.get('frame-ancestors')).toEqual(["'none'"])
+    expect(header('Content-Security-Policy')).not.toMatch(/unsafe-eval|\*/)
+    expect(header('Strict-Transport-Security')).toMatch(/^max-age=\d{8,}; includeSubDomains$/)
+    expect(header('X-Content-Type-Options')).toBe('nosniff')
+    expect(header('X-Frame-Options')).toBe('DENY')
+  })
+
+  it('prerenders every page and file route, and renders only /healthz on demand', () => {
+    const prerender = json('prerender-manifest.json')
+    expect(Object.keys(prerender.routes).sort()).toEqual([...ROUTES].sort())
+    expect(prerender.dynamicRoutes).toEqual({})
+    const appRoutes = Object.values(json('app-path-routes-manifest.json')) as string[]
+    expect(appRoutes.filter((route) => !(route in prerender.routes)).sort()).toEqual(['/healthz'])
+  })
+
+  it.each(PAGES)('%s needs nothing the policy forbids, with what Next added to it', (route) => {
+    const html = pageHtml(route)
+    expect(html.length).toBeGreaterThan(1000)
+    expect(violations(html, CSP)).toEqual([])
+  })
+
+  it.each(PAGES)('%s has inline scripts that are Next\'s page data and nothing else', (route) => {
+    // This is what 'unsafe-inline' in script-src is for. Another kind of inline script
+    // (a theme switch, a tag, a tracker) would be new and needs a decision, so it fails here.
+    const scripts = [...pageHtml(route).matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1])
+    expect(scripts.length).toBeGreaterThan(0)
+    for (const body of scripts) expect(body.slice(0, 60)).toMatch(/^\(?self\.__next_f(=self\.__next_f\|\|\[\]\))?\.push\(/)
+  })
+
+  it('has stylesheets that load only the five fonts of the site, from the site', () => {
+    const files = readdirSync(cssDir).filter((f) => f.endsWith('.css'))
+    expect(files.length).toBeGreaterThan(0)
+    const urls: string[] = []
+    for (const file of files) {
+      const css = readFileSync(join(cssDir, file), 'utf8')
+      expect(cssViolations(css, CSP, file)).toEqual([])
+      urls.push(...[...css.matchAll(/url\(([^)]+)\)/g)].map((m) => m[1]))
+    }
+    expect(urls.length).toBe(5)
+    for (const url of urls) expect(url).toMatch(/^\/_next\/static\/media\/[\w.-]+\.woff2$/)
+    expect(readdirSync(mediaDir).filter((f) => f.endsWith('.woff2'))).toHaveLength(5)
+  })
+})

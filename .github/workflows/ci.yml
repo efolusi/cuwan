@@ -40,3 +40,6 @@ jobs:
           CUWAN_CLI_DIR: ${{ github.workspace }}/cuwan-cli
       - run: pnpm lint
       - run: pnpm run build
+      # Reads the build just made: the security headers are in its routes manifest, every page it wrote
+      # stays inside the Content-Security-Policy, and only /healthz is rendered on demand.
+      - run: pnpm run check:build
