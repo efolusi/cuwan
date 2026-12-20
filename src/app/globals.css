@@ -1,6 +1,7 @@
 /*
  * Layout only. Meridian owns colour, radius, font and control tokens, and the dark theme under
  * [data-theme='dark'] on <html>, which public/theme.js sets before the page paints.
+ * Without JavaScript the device's theme decides (the prefers-color-scheme block below).
  * The landing page is one screen; the risk, privacy and terms pages are long text (.cw-legal).
  */
 

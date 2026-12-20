@@ -12,7 +12,8 @@ The text lives in one typed file, `src/lib/copy.ts`. A test keeps every command 
 command line's own command list. The site holds no keys, runs no bots and has no sign-in.
 
 The theme is light or dark. `public/theme.js` sets it before the page paints: the device's theme on a first visit, the
-choice made with the switch in the header after that.
+choice made with the switch in the header after that. Without JavaScript the device's theme decides and the
+switch is hidden.
 
 Colours, type, spacing and corners come from the Meridian design system (`@efolusi/meridian`, pinned to an exact
 version in `package.json`). The site uses no Meridian component: `src/app/globals.css` imports its stylesheet and reads
