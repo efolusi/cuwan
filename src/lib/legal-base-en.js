@@ -1,7 +1,7 @@
 /*
  * SPDX-License-Identifier: LicenseRef-Efolusi-Reference-License
- * Copied from efolusi/efolusi at 92ca7fbd45259b233fdcad9b9c47cf0a77f7b9b8. Copyright (c) 2026 PT Efolusi Dunia Teknologi.
- * Licensed under the Efolusi Reference License, https://github.com/efolusi/efolusi/blob/92ca7fbd45259b233fdcad9b9c47cf0a77f7b9b8/LICENSE,
+ * Copied from efolusi/efolusi at 1f9b9f802ce95589740dd1c6f91ae54112341180. Copyright (c) 2026 PT Efolusi Dunia Teknologi.
+ * Licensed under the Efolusi Reference License, https://github.com/efolusi/efolusi/blob/1f9b9f802ce95589740dd1c6f91ae54112341180/LICENSE,
  * not under the license of this repository. It may stay, unchanged, in this repository and its forks;
  * it may not be used for another product, site or service.
  */
@@ -19,14 +19,15 @@
  * become the address where the site serves that document (app/lib/legal-compose.js).
  */
 
-export const LEGAL_VERSION = '2026-12-20';
+export const LEGAL_VERSION = '2026-12-21';
 export const ENTITY = 'PT Efolusi Dunia Teknologi';
 export const ADDRESS = 'Bumi Cikande Indah, Blok D12 No 15, Cikande, Kab. Serang, Banten 42186, Indonesia';
 export const EMAIL = '[hi@efolusi.com](mailto:hi@efolusi.com)';
+export const SECURITY_EMAIL = '[security@efolusi.com](mailto:security@efolusi.com)';
 
 const META_LINE = `${ENTITY} · Version ${LEGAL_VERSION} · Last updated 21 December 2026`;
 
-const SECURITY_REPORT = `To report a security issue, email ${EMAIL} privately with the details. Do not report it in a public issue or forum.`;
+const SECURITY_REPORT = `To report a security issue, email ${SECURITY_EMAIL} privately with the details. Do not report it in a public issue or forum.`;
 
 const language =
   'This text is published in English and Indonesian. If the two differ, the Indonesian version prevails for people in Indonesia and the English version prevails for everyone else.';
@@ -106,7 +107,7 @@ export const terms = {
       id: 'marks',
       head: 'Names and marks',
       blocks: [
-        `The Efolusi name, the owl mark and the names of the design systems belong to ${ENTITY}, also where the name Efolusi is part of a product name. The names of the command lines, and of the products built on them, belong to Sugeng Agung Suganda, and we use them with his permission. An open-source licence covers code, not these names or the mark. Apart from what is published under an open-source licence, the apps, the online services, the websites and their design remain ours.`
+        `The Efolusi name, the owl mark, the names of the design systems and the names of products that are apps only, with no command line behind them, belong to ${ENTITY}, also where the name Efolusi is part of a product name. The names of the command lines, and of the products built on a command line, belong to Sugeng Agung Suganda, and we use them with his permission. An open-source licence covers code, not these names or the mark. Apart from what is published under an open-source licence, the apps, the online services, the websites and their design remain ours.`
       ]
     },
     {
@@ -138,7 +139,7 @@ export const terms = {
       head: 'Limits on our liability',
       blocks: [
         'As far as the law allows, we are not liable for indirect or consequential loss, for lost profits, revenue, savings or data, for losses from trading or other financial decisions, or for losses caused by services of other companies that a product contacts for you.',
-        'As far as the law allows, our total liability for all claims in any 12-month period is limited to the amount you paid us for the product concerned in the 12 months before the claim.',
+        'As far as the law allows, our total liability for all claims in any 12-month period is limited to the greater of the amount you paid us for the product concerned in the 12 months before the claim and USD 100.',
         'Nothing in these terms limits liability that the law does not allow us to limit, such as liability for fraud, wilful misconduct or gross negligence, or takes away rights you have as a consumer under the law that applies to you.'
       ]
     },
@@ -157,6 +158,7 @@ export const terms = {
       blocks: [
         'These terms are governed by the laws of the Republic of Indonesia.',
         `If you have a complaint or a dispute, write to ${EMAIL} first. We will try to resolve it with you within 30 days.`,
+        'A dispute that is not a consumer dispute goes to the district court (Pengadilan Negeri) that has jurisdiction over our registered seat.',
         'Nothing here takes away the protection that the mandatory consumer law of the country where you live gives you, or your right to use the dispute channels that law offers, such as the Consumer Dispute Settlement Body (BPSK) in Indonesia.'
       ]
     },

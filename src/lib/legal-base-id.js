@@ -1,7 +1,7 @@
 /*
  * SPDX-License-Identifier: LicenseRef-Efolusi-Reference-License
- * Copied from efolusi/efolusi at 92ca7fbd45259b233fdcad9b9c47cf0a77f7b9b8. Copyright (c) 2026 PT Efolusi Dunia Teknologi.
- * Licensed under the Efolusi Reference License, https://github.com/efolusi/efolusi/blob/92ca7fbd45259b233fdcad9b9c47cf0a77f7b9b8/LICENSE,
+ * Copied from efolusi/efolusi at 1f9b9f802ce95589740dd1c6f91ae54112341180. Copyright (c) 2026 PT Efolusi Dunia Teknologi.
+ * Licensed under the Efolusi Reference License, https://github.com/efolusi/efolusi/blob/1f9b9f802ce95589740dd1c6f91ae54112341180/LICENSE,
  * not under the license of this repository. It may stay, unchanged, in this repository and its forks;
  * it may not be used for another product, site or service.
  */
@@ -10,11 +10,11 @@
  * Isinya harus sama dengan legal-base-en.js: id bagian yang sama, fakta yang sama. Lihat komentar di sana.
  */
 
-import { ADDRESS, EMAIL, ENTITY, LEGAL_VERSION } from './legal-base-en.js';
+import { ADDRESS, EMAIL, ENTITY, LEGAL_VERSION, SECURITY_EMAIL } from './legal-base-en.js';
 
 const META_LINE = `${ENTITY} · Versi ${LEGAL_VERSION} · Terakhir diperbarui 21 Desember 2026`;
 
-const SECURITY_REPORT = `Untuk melaporkan masalah keamanan, kirim email ke ${EMAIL} secara pribadi beserta rinciannya. Jangan melaporkannya di issue publik atau forum.`;
+const SECURITY_REPORT = `Untuk melaporkan masalah keamanan, kirim email ke ${SECURITY_EMAIL} secara pribadi beserta rinciannya. Jangan melaporkannya di issue publik atau forum.`;
 
 const language =
   'Teks ini diterbitkan dalam Bahasa Indonesia dan Bahasa Inggris. Bila keduanya berbeda, versi Bahasa Indonesia yang berlaku bagi orang di Indonesia dan versi Bahasa Inggris bagi orang lainnya.';
@@ -94,7 +94,7 @@ export const terms = {
       id: 'marks',
       head: 'Nama dan merek',
       blocks: [
-        `Nama Efolusi, logo burung hantu, dan nama design system adalah milik ${ENTITY}, juga bila nama Efolusi menjadi bagian dari nama produk. Nama command line dan nama produk yang dibangun di atasnya adalah milik Sugeng Agung Suganda, dan kami memakainya dengan izin pemiliknya. Lisensi open source mencakup kode, bukan nama-nama ini atau logo itu. Di luar apa yang diterbitkan di bawah lisensi open source, aplikasi, layanan daring, dan situs web beserta desainnya tetap milik kami.`
+        `Nama Efolusi, logo burung hantu, nama design system, dan nama produk yang hanya berupa aplikasi tanpa command line di baliknya adalah milik ${ENTITY}, juga bila nama Efolusi menjadi bagian dari nama produk. Nama command line dan nama produk yang dibangun di atas command line adalah milik Sugeng Agung Suganda, dan kami memakainya dengan izin pemiliknya. Lisensi open source mencakup kode, bukan nama-nama ini atau logo itu. Di luar apa yang diterbitkan di bawah lisensi open source, aplikasi, layanan daring, dan situs web beserta desainnya tetap milik kami.`
       ]
     },
     {
@@ -126,7 +126,7 @@ export const terms = {
       head: 'Batas tanggung jawab kami',
       blocks: [
         'Sejauh diizinkan hukum, kami tidak bertanggung jawab atas kerugian tidak langsung atau kerugian lanjutan, atas hilangnya laba, pendapatan, penghematan, atau data, atas kerugian dari perdagangan atau keputusan keuangan lain, maupun atas kerugian akibat layanan perusahaan lain yang dihubungi produk untuk Anda.',
-        'Sejauh diizinkan hukum, total tanggung jawab kami atas semua klaim dalam periode 12 bulan mana pun dibatasi sebesar jumlah yang Anda bayarkan kepada kami untuk produk terkait dalam 12 bulan sebelum klaim.',
+        'Sejauh diizinkan hukum, total tanggung jawab kami atas semua klaim dalam periode 12 bulan mana pun dibatasi sebesar jumlah yang Anda bayarkan kepada kami untuk produk terkait dalam 12 bulan sebelum klaim atau USD 100, mana yang lebih besar.',
         'Tidak ada isi ketentuan ini yang membatasi tanggung jawab yang menurut hukum tidak boleh dibatasi, seperti tanggung jawab atas penipuan, kesengajaan, atau kelalaian berat, ataupun menghilangkan hak Anda sebagai konsumen menurut hukum yang berlaku bagi Anda.'
       ]
     },
@@ -145,6 +145,7 @@ export const terms = {
       blocks: [
         'Ketentuan ini tunduk pada hukum Negara Republik Indonesia.',
         `Bila Anda punya keluhan atau sengketa, tulis dulu ke ${EMAIL}. Kami akan berusaha menyelesaikannya bersama Anda dalam 30 hari.`,
+        'Sengketa yang bukan sengketa konsumen diselesaikan di pengadilan negeri yang berwenang atas tempat kedudukan kami.',
         'Tidak ada isi ketentuan ini yang menghilangkan pelindungan yang diberikan hukum konsumen yang bersifat memaksa di negara tempat Anda tinggal, atau hak Anda untuk memakai jalur penyelesaian sengketa yang disediakan hukum itu, seperti Badan Penyelesaian Sengketa Konsumen (BPSK) di Indonesia.'
       ]
     },

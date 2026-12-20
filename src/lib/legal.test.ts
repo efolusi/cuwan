@@ -5,7 +5,7 @@ import { PARTS } from './legal'
 import { leaves } from './test-support'
 
 // The base text is copied from efolusi/efolusi at one commit and not edited here (its docs/legal-base.md, step 1).
-const BASE_COMMIT = '92ca7fbd45259b233fdcad9b9c47cf0a77f7b9b8'
+const BASE_COMMIT = '1f9b9f802ce95589740dd1c6f91ae54112341180'
 const COPIES = ['legal-base-en.js', 'legal-base-id.js', 'legal-compose.js', 'legal-inline.js']
 
 describe('the copies of the base text', () => {
