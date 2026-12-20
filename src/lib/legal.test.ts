@@ -5,7 +5,7 @@ import { PARTS } from './legal'
 import { leaves } from './test-support'
 
 // The base text is copied from efolusi/efolusi at one commit and not edited here (its docs/legal-base.md, step 1).
-const BASE_COMMIT = '1202aa98a81065382de7eb48617d5a8c00947cd1'
+const BASE_COMMIT = '92ca7fbd45259b233fdcad9b9c47cf0a77f7b9b8'
 const COPIES = ['legal-base-en.js', 'legal-base-id.js', 'legal-compose.js', 'legal-inline.js']
 
 describe('the copies of the base text', () => {
@@ -20,7 +20,7 @@ describe('the copies of the base text', () => {
   it('the README names every copy and says the licence that covers it', () => {
     const readme = readFileSync('README.md', 'utf8')
     for (const file of COPIES) expect(readme).toContain(`\`src/lib/${file}\``)
-    expect(readme.replace(/\s+/g, ' ')).toContain('stay under the Efolusi Reference License of efolusi/efolusi; the license of this repository does not cover them')
+    expect(readme.replace(/\s+/g, ' ')).toContain('are copied from efolusi/efolusi and stay under the Efolusi Reference License of that repository. They may stay, unchanged, in this repository and its forks')
   })
 })
 

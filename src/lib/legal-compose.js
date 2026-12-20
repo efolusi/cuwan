@@ -1,7 +1,7 @@
 /*
  * SPDX-License-Identifier: LicenseRef-Efolusi-Reference-License
- * Copied from efolusi/efolusi at 1202aa98a81065382de7eb48617d5a8c00947cd1. Copyright (c) 2026 PT Efolusi Dunia Teknologi.
- * Licensed under the Efolusi Reference License, https://github.com/efolusi/efolusi/blob/1202aa98a81065382de7eb48617d5a8c00947cd1/LICENSE,
+ * Copied from efolusi/efolusi at 92ca7fbd45259b233fdcad9b9c47cf0a77f7b9b8. Copyright (c) 2026 PT Efolusi Dunia Teknologi.
+ * Licensed under the Efolusi Reference License, https://github.com/efolusi/efolusi/blob/92ca7fbd45259b233fdcad9b9c47cf0a77f7b9b8/LICENSE,
  * not under the license of this repository. It may stay, unchanged, in this repository and its forks;
  * it may not be used for another product, site or service.
  */
