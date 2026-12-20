@@ -6,14 +6,21 @@
 
 @import '@efolusi/meridian/styles.css';
 
+/*
+ * Meridian 2.x made the light page, its hairlines and its second text a step lighter or darker than
+ * 1.21. The light theme keeps the 1.21 values through the sand scale, which still holds them; the dark
+ * 1.21 values have no token left, so the dark theme takes Meridian's. Its corners grew too: a control
+ * reads --radius-md-minus (12 px) and a button or box --radius-md (16 px), the 1.21 sizes.
+ */
 :root {
-  --cw-paper: var(--surface-page);
+  --cw-paper: var(--sand-50);
   --cw-ink: var(--text-primary);
-  --cw-muted: var(--text-secondary);
+  --cw-muted: var(--sand-700);
   --cw-accent: var(--brand-700);
-  --cw-edge: var(--border-default);
+  --cw-edge: var(--sand-200);
   /* An edge that has to be seen (a button, the grid): --text-muted reaches 3:1 on the page in both themes. */
   --cw-edge-strong: var(--text-muted);
+  --cw-sunken: var(--sand-100);
   --cw-fill: var(--brand-800);
   --cw-on-fill: var(--brand-50);
   --cw-fill-hover: var(--brand-900);
@@ -21,10 +28,32 @@
 
 [data-theme='dark'] {
   color-scheme: dark;
+  --cw-paper: var(--surface-page);
+  --cw-muted: var(--text-secondary);
+  --cw-edge: var(--border-default);
+  --cw-sunken: var(--surface-sunken);
   --cw-accent: var(--brand-300);
   --cw-fill: var(--brand-300);
   --cw-on-fill: var(--brand-950);
   --cw-fill-hover: var(--brand-200);
+  /* Meridian's ring on a focused link, in the colour it had before the copper accent. */
+  --focus-ring-color: var(--brand-400);
+}
+
+/* Without JavaScript nothing sets data-theme and Meridian follows the device; the site's colours follow it too. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --cw-paper: var(--surface-page);
+    --cw-muted: var(--text-secondary);
+    --cw-edge: var(--border-default);
+    --cw-sunken: var(--surface-sunken);
+    --cw-accent: var(--brand-300);
+    --cw-fill: var(--brand-300);
+    --cw-on-fill: var(--brand-950);
+    --cw-fill-hover: var(--brand-200);
+    --focus-ring-color: var(--brand-400);
+  }
 }
 
 * {
@@ -61,6 +90,11 @@ button {
   outline-offset: 3px;
 }
 
+/* The corner of Meridian's ring on a focused link, as in 1.21. A class below that sets its own radius wins. */
+:where(a):focus-visible {
+  border-radius: var(--radius-sm-minus);
+}
+
 .cw-skip {
   position: absolute;
   left: var(--space-4);
@@ -72,7 +106,7 @@ button {
   padding: 0 var(--space-3);
   background: var(--cw-paper);
   border: 1px solid var(--cw-edge-strong);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-md-minus);
   transform: translateY(-200%);
 }
 
@@ -138,7 +172,7 @@ button {
   min-height: 44px;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-md-minus);
   background: transparent;
   color: var(--cw-ink);
 }
@@ -164,7 +198,7 @@ button {
     text-decoration: underline;
   }
   .cw-theme:hover {
-    background: var(--surface-sunken);
+    background: var(--cw-sunken);
   }
 }
 
@@ -245,7 +279,7 @@ button {
   justify-content: center;
   min-height: 48px;
   padding: var(--space-2) var(--space-5);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   font-weight: 600;
   text-align: center;
   text-decoration: none;
@@ -423,6 +457,12 @@ button {
   font-family: var(--font-display);
   font-size: clamp(2rem, 4vw, 2.8rem);
   margin: 0 0 var(--space-3);
+}
+
+/* The headings' tracking of 1.21, the same as the home page title; Meridian 2.x tightened it to -0.025em. */
+.cw-legal h1,
+.cw-legal h2 {
+  letter-spacing: -0.02em;
 }
 
 .cw-legal section {

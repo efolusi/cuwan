@@ -10,10 +10,12 @@ import { copy, type Locale } from '@/lib/copy'
  * public/theme.js sets `data-theme` on <html> before the body paints, so the server HTML (no
  * data-theme) and the document differ on that one attribute: hence suppressHydrationWarning. It is a
  * file of the site, not an inline script, because the policy allows inline scripts for Next's page data only.
+ *
+ * `data-page-transition="off"`: Meridian fades every same-origin change of page; a link here opens its page at once.
  */
 export function RootDocument({ lang, children }: { lang: Locale; children: ReactNode }) {
   return (
-    <html lang={lang} suppressHydrationWarning>
+    <html lang={lang} data-page-transition="off" suppressHydrationWarning>
       <head>
         <script src="/theme.js"></script>
       </head>
