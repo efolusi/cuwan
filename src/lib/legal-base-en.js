@@ -1,7 +1,7 @@
 /*
  * SPDX-License-Identifier: LicenseRef-Efolusi-Reference-License
- * Copied from efolusi/efolusi at 1202aa98a81065382de7eb48617d5a8c00947cd1. Copyright (c) 2026 PT Efolusi Dunia Teknologi.
- * Licensed under the Efolusi Reference License, https://github.com/efolusi/efolusi/blob/1202aa98a81065382de7eb48617d5a8c00947cd1/LICENSE,
+ * Copied from efolusi/efolusi at 92ca7fbd45259b233fdcad9b9c47cf0a77f7b9b8. Copyright (c) 2026 PT Efolusi Dunia Teknologi.
+ * Licensed under the Efolusi Reference License, https://github.com/efolusi/efolusi/blob/92ca7fbd45259b233fdcad9b9c47cf0a77f7b9b8/LICENSE,
  * not under the license of this repository. It may stay, unchanged, in this repository and its forks;
  * it may not be used for another product, site or service.
  */
@@ -24,7 +24,7 @@ export const ENTITY = 'PT Efolusi Dunia Teknologi';
 export const ADDRESS = 'Bumi Cikande Indah, Blok D12 No 15, Cikande, Kab. Serang, Banten 42186, Indonesia';
 export const EMAIL = '[hi@efolusi.com](mailto:hi@efolusi.com)';
 
-const META_LINE = `${ENTITY} · Version ${LEGAL_VERSION} · Last updated 20 December 2026`;
+const META_LINE = `${ENTITY} · Version ${LEGAL_VERSION} · Last updated 21 December 2026`;
 
 const SECURITY_REPORT = `To report a security issue, email ${EMAIL} privately with the details. Do not report it in a public issue or forum.`;
 
@@ -35,7 +35,7 @@ export const terms = {
   metaLine: META_LINE,
   contentsHead: 'Contents',
   intro: [
-    `These terms are an agreement between you and ${ENTITY} ("Efolusi", "we", "us"), a company in Indonesia. They apply when you use the software, websites and online services we publish ("the products"). How we handle personal data is set out in our [privacy notice]({privacy}), which forms part of these terms.`,
+    `These terms are an agreement between you and ${ENTITY} ("Efolusi", "we", "us"), a company in Indonesia. They apply when you use the Efolusi software, websites and online services ("the products"), including the open-source command lines that their author publishes. How we handle personal data is set out in our [privacy notice]({privacy}), which forms part of these terms.`,
     'By using a product, you accept these terms. If you use a product for an organisation, you accept them for that organisation and confirm that you may do so.'
   ],
   before: [
@@ -59,7 +59,8 @@ export const terms = {
       id: 'licences',
       head: 'Open-source licences',
       blocks: [
-        'Where we publish the source code of a product under an open-source licence, the product part names that licence, and it governs how you may use, copy, change and share that code. Nothing in these terms limits the rights an open-source licence gives you.',
+        'Where the source code of a product is published under an open-source licence, the product part names that licence, and it governs how you may use, copy, change and share that code. Nothing in these terms limits the rights an open-source licence gives you.',
+        `The open-source command lines are published by Sugeng Agung Suganda, who holds the copyright in them, apart from code by others that they include. The apps, the online services and the websites are made by ${ENTITY}, which holds the rights in them, runs the online services and uses the command lines with his permission.`,
         'Where a product runs or includes a program made by someone else, that program comes under its own licence.'
       ]
     },
@@ -103,9 +104,9 @@ export const terms = {
     },
     {
       id: 'marks',
-      head: 'Our names and marks',
+      head: 'Names and marks',
       blocks: [
-        `The Efolusi name, the owl mark and the product names belong to ${ENTITY}. An open-source licence covers code, not these names or the mark. Apart from what we publish under an open-source licence, the products, their software and their design remain ours.`
+        `The Efolusi name, the owl mark and the names of the design systems belong to ${ENTITY}, also where the name Efolusi is part of a product name. The names of the command lines, and of the products built on them, belong to Sugeng Agung Suganda, and we use them with his permission. An open-source licence covers code, not these names or the mark. Apart from what is published under an open-source licence, the apps, the online services, the websites and their design remain ours.`
       ]
     },
     {
@@ -147,7 +148,7 @@ export const terms = {
       blocks: [
         'You can stop using a product at any time, and you can remove software that runs on your device at any time.',
         'We may stop providing an online service to you if you break these terms, if the law requires it, or if your use puts the service or other people at risk. Unless it is urgent or unlawful to do so, we tell you first.',
-        'The sections on your content, our names and marks, no warranty, limits on our liability, and governing law continue to apply after you stop.'
+        'The sections on your content, names and marks, no warranty, limits on our liability, and governing law continue to apply after you stop.'
       ]
     },
     {
