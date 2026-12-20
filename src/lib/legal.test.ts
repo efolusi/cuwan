@@ -4,18 +4,23 @@ import { LOCALES, type Locale } from './copy'
 import { PARTS } from './legal'
 import { leaves } from './test-support'
 
-// The base text is copied from efolusi/efolusi at one commit and not edited here (its docs/legal-base.md).
-const BASE_COMMIT = 'c521dd179ddd03afad78f67b76e98a7717d957bd'
+// The base text is copied from efolusi/efolusi at one commit and not edited here (its docs/legal-base.md, step 1).
+const BASE_COMMIT = '1202aa98a81065382de7eb48617d5a8c00947cd1'
 const COPIES = ['legal-base-en.js', 'legal-base-id.js', 'legal-compose.js', 'legal-inline.js']
 
 describe('the copies of the base text', () => {
-  it.each(COPIES)('%s names the commit it was copied from on its first line, and has no licence header', (file) => {
-    const source = readFileSync(`src/lib/${file}`, 'utf8')
-    const first = source.split('\n')[0]
-    expect(first).toContain('efolusi/efolusi')
-    expect(first).toContain(BASE_COMMIT)
-    // The licence of the copies is not decided yet, so they carry none.
-    expect(source).not.toMatch(/SPDX-License-Identifier|Copyright \(c\)/i)
+  it.each(COPIES)('%s starts with the licence header and the commit it was copied from', (file) => {
+    const head = readFileSync(`src/lib/${file}`, 'utf8').split('\n').slice(0, 7).join('\n')
+    expect(head).toContain('SPDX-License-Identifier: LicenseRef-Efolusi-Reference-License')
+    expect(head).toContain(`Copied from efolusi/efolusi at ${BASE_COMMIT}. Copyright (c) 2026 PT Efolusi Dunia Teknologi.`)
+    expect(head).toContain(`https://github.com/efolusi/efolusi/blob/${BASE_COMMIT}/LICENSE`)
+    expect(head).toContain('it may not be used for another product, site or service.')
+  })
+
+  it('the README names every copy and says the licence that covers it', () => {
+    const readme = readFileSync('README.md', 'utf8')
+    for (const file of COPIES) expect(readme).toContain(`\`src/lib/${file}\``)
+    expect(readme.replace(/\s+/g, ' ')).toContain('stay under the Efolusi Reference License of efolusi/efolusi; the license of this repository does not cover them')
   })
 })
 

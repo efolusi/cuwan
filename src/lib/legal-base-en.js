@@ -1,4 +1,10 @@
-// Copied unchanged from efolusi/efolusi at commit c521dd179ddd03afad78f67b76e98a7717d957bd, app/dictionaries/legal-base-en.js. Do not edit: change the base there first (its docs/legal-base.md).
+/*
+ * SPDX-License-Identifier: LicenseRef-Efolusi-Reference-License
+ * Copied from efolusi/efolusi at 1202aa98a81065382de7eb48617d5a8c00947cd1. Copyright (c) 2026 PT Efolusi Dunia Teknologi.
+ * Licensed under the Efolusi Reference License, https://github.com/efolusi/efolusi/blob/1202aa98a81065382de7eb48617d5a8c00947cd1/LICENSE,
+ * not under the license of this repository. It may stay, unchanged, in this repository and its forks;
+ * it may not be used for another product, site or service.
+ */
 /*
  * The base Terms of service and Privacy notice of PT Efolusi Dunia Teknologi, English.
  *

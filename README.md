@@ -52,3 +52,15 @@ build time (`dev` for a build outside CI). After a deploy, compare it with the c
 
 `.github/workflows/deploy.yml` deploys from a `v*` tag on `main`, with the `CLOUDFLARE_API_TOKEN` secret and the
 `CLOUDFLARE_ACCOUNT_ID` variable of the `production` environment. Every change reaches `main` through a pull request.
+
+## License
+
+The site is under the Efolusi Reference License in `LICENSE`.
+
+The files `src/lib/legal-base-en.js`, `src/lib/legal-base-id.js`, `src/lib/legal-compose.js` and
+`src/lib/legal-inline.js` are copied from efolusi/efolusi and stay under the Efolusi Reference License of
+efolusi/efolusi; the license of this repository does not cover them. They may stay, unchanged, in this repository and
+its forks, and may not be used for another product, site or service.
+
+A change to these four files is made in efolusi/efolusi and copied here at a new commit; do not edit or reformat them
+here.
