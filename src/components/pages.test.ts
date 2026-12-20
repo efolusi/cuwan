@@ -155,17 +155,100 @@ describe('the theme', () => {
   })
 })
 
-describe.each(LOCALES)('the legal and risk pages (%s)', (lang: Locale) => {
-  it.each(['privacy', 'terms'] as const)('%s opens with the note that the hosted service is not available', (kind) => {
-    const html = render(PAGES[lang][kind])
-    expect(html).toContain('role="note"')
-    expect(html).toContain(`mailto:${CONTACT_EMAIL}`)
-    expect(html.indexOf('role="note"')).toBeLessThan(html.indexOf('cw-lede'))
+// The section ids of the base text (docs/legal-base.md of efolusi/efolusi, table "Ids the base uses"),
+// and the ones Cuwan's part adds between `before` and `after`. Written out here, not read from the
+// dictionaries, so a section that goes missing or moves fails the test.
+const SECTION_IDS = {
+  terms: {
+    before: ['scope', 'device', 'licences', 'third-party', 'use', 'content', 'marks', 'output'],
+    own: ['cuwan', 'trading', 'site'],
+    after: ['availability', 'warranty', 'liability', 'ending', 'law', 'changes', 'contact'],
+  },
+  privacy: {
+    before: ['scope', 'device', 'bases'],
+    own: ['cuwan', 'site'],
+    after: ['sharing', 'transfers', 'retention', 'rights', 'security', 'children', 'changes', 'contact'],
+  },
+} as const
+const LEGAL_KINDS = ['terms', 'privacy'] as const
+
+const sectionIdsOf = (html: string) => [...html.matchAll(/<h2 id="([^"]+)"/g)].map((m) => m[1])
+const htmlOf = (lang: Locale, kind: 'privacy' | 'terms' | 'risk') => render(PAGES[lang][kind])
+
+// What the pages said about a hosted service, with sign-in, an app and an API, that does not exist.
+const HOSTED = {
+  en: /Efolusi SSO|cuwan-cloud|Cuwan app|linked (?:Cuwan )?(?:app|service)|after you sign in|stop-out guardrails|hosted Cuwan service/i,
+  id: /Efolusi SSO|cuwan-cloud|aplikasi Cuwan|layanan Cuwan terkait|masuk dengan Efolusi|setelah Anda masuk|layanan Cuwan yang dihosting/i,
+}
+
+describe.each(LOCALES)('the privacy and terms pages (%s)', (lang: Locale) => {
+  it.each(LEGAL_KINDS)('%s has the sections of the base text in order, with Cuwan\'s own between them', (kind) => {
+    const { before, own, after } = SECTION_IDS[kind]
+    expect(sectionIdsOf(htmlOf(lang, kind))).toEqual([...before, ...own, ...after])
   })
 
-  it('the risk page has no such note and every section of its text', () => {
+  it.each(LEGAL_KINDS)('%s has the same section ids as the page in the other language', (kind) => {
+    const other = copy[lang].switchLang.lang
+    const ids = sectionIdsOf(htmlOf(lang, kind))
+    expect(ids.length).toBeGreaterThan(10)
+    expect(ids).toEqual(sectionIdsOf(htmlOf(other, kind)))
+  })
+
+  it.each(LEGAL_KINDS)('%s says nothing about a hosted service, a sign-in or an app', (kind) => {
+    const text = textOf(htmlOf(lang, kind))
+    expect(text.length).toBeGreaterThan(4000)
+    expect(text).not.toMatch(HOSTED[lang])
+  })
+
+  it.each(LEGAL_KINDS)('%s points the command line to the base section on software that runs on your device', (kind) => {
+    const html = htmlOf(lang, kind)
+    const cuwan = /<section[^>]*aria-labelledby="cuwan"[^>]*>([\s\S]*?)<\/section>/.exec(html)?.[1] ?? ''
+    expect(anchorsOf(cuwan).map((a) => a.href)).toContain('#device')
+  })
+
+  it('terms links the risk page of its own language from the trading section', () => {
+    const html = htmlOf(lang, 'terms')
+    const trading = /<section[^>]*aria-labelledby="trading"[^>]*>([\s\S]*?)<\/section>/.exec(html)?.[1] ?? ''
+    expect(anchorsOf(trading).map((a) => a.href)).toContain(`${PATHS[lang]}/risk`)
+  })
+
+  it.each(LEGAL_KINDS)('%s has one heading 1 and leaves no markup of the text in the page', (kind) => {
+    const html = htmlOf(lang, kind)
+    expect(html.match(/<h1[\s>]/g)).toHaveLength(1)
+    const text = textOf(html)
+    // The text that carried the markup is there, as strong text and as a link.
+    expect(html).toMatch(/<strong>Cuwan<\/strong>/)
+    expect(anchorsOf(html).some((a) => a.href === `${PATHS[lang]}/${kind === 'terms' ? 'privacy' : 'terms'}`)).toBe(true)
+    for (const left of ['`', '**', '](', '{lang}', '{terms}', '{privacy}']) expect(text, left).not.toContain(left)
+  })
+
+  it.each(LEGAL_KINDS)('%s links only to places that exist', (kind) => {
+    // Every page of the site with the ids it has, so a link to another page's section is checked too.
+    const pages = new Map<string, Set<string>>(
+      LOCALES.flatMap((l) => (['risk', 'privacy', 'terms'] as const).map((k) => [`${PATHS[l]}/${k}`, idsOf(htmlOf(l, k))] as const)),
+    )
+    pages.set(PATHS.en, idsOf(render(HOME.en)))
+    pages.set(PATHS.id, idsOf(render(HOME.id)))
+    const html = htmlOf(lang, kind)
+    const own = idsOf(html)
+    const outside = [REPO_URL, 'https://github.com/efolusi/cuwan', `mailto:${CONTACT_EMAIL}`]
+    const anchors = anchorsOf(html)
+    // The contents list alone links every section; the header and the footer have six links.
+    expect(anchors.length).toBeGreaterThan(SECTION_IDS[kind].before.length + SECTION_IDS[kind].after.length + 6)
+    for (const { href } of anchors) {
+      const [pathPart, hash] = href.split('#')
+      const ok =
+        (href.startsWith('#') && own.has(href.slice(1))) ||
+        (pages.has(pathPart) && (!hash || pages.get(pathPart)!.has(hash))) ||
+        outside.includes(href)
+      expect(ok, href).toBe(true)
+    }
+  })
+})
+
+describe.each(LOCALES)('the risk page (%s)', (lang: Locale) => {
+  it('has every section of its text', () => {
     const html = render(PAGES[lang].risk)
-    expect(html).not.toContain('role="note"')
     for (const section of copy[lang].riskPage.sections) {
       expect(html).toContain(`<h2>${section.title}</h2>`)
     }

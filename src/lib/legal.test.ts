@@ -1,0 +1,156 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { LOCALES, type Locale } from './copy'
+import { PARTS } from './legal'
+import { leaves } from './test-support'
+
+// The base text is copied from efolusi/efolusi at one commit and not edited here (its docs/legal-base.md, step 1).
+const BASE_COMMIT = '1202aa98a81065382de7eb48617d5a8c00947cd1'
+const COPIES = ['legal-base-en.js', 'legal-base-id.js', 'legal-compose.js', 'legal-inline.js']
+
+describe('the copies of the base text', () => {
+  it.each(COPIES)('%s starts with the licence header and the commit it was copied from', (file) => {
+    const head = readFileSync(`src/lib/${file}`, 'utf8').split('\n').slice(0, 7).join('\n')
+    expect(head).toContain('SPDX-License-Identifier: LicenseRef-Efolusi-Reference-License')
+    expect(head).toContain(`Copied from efolusi/efolusi at ${BASE_COMMIT}. Copyright (c) 2026 PT Efolusi Dunia Teknologi.`)
+    expect(head).toContain(`https://github.com/efolusi/efolusi/blob/${BASE_COMMIT}/LICENSE`)
+    expect(head).toContain('it may not be used for another product, site or service.')
+  })
+
+  it('the README names every copy and says the licence that covers it', () => {
+    const readme = readFileSync('README.md', 'utf8')
+    for (const file of COPIES) expect(readme).toContain(`\`src/lib/${file}\``)
+    expect(readme.replace(/\s+/g, ' ')).toContain('stay under the Efolusi Reference License of efolusi/efolusi; the license of this repository does not cover them')
+  })
+})
+
+/** All the text of Cuwan's own part of one document, markup included. */
+const partText = (lang: Locale, kind: 'terms' | 'privacy') =>
+  leaves(PARTS[lang][kind])
+    .map(([, value]) => value)
+    .join('\n')
+
+describe.each(LOCALES)("Cuwan's part of the terms and the privacy notice (%s)", (lang) => {
+  it('names the licence of the command line and the licence of this site, each with its repository', () => {
+    const terms = partText(lang, 'terms')
+    expect(terms).toContain('[github.com/sgnd/cuwan](https://github.com/sgnd/cuwan)')
+    expect(terms).toContain('GNU Affero General Public License')
+    expect(terms).toContain('[github.com/efolusi/cuwan](https://github.com/efolusi/cuwan)')
+    // The first line of the site's own LICENSE is the name of its licence.
+    expect(terms).toContain(readFileSync('LICENSE', 'utf8').split('\n')[0].trim())
+  })
+
+  it('names the folder where the command line keeps bots, keys and history, and the variable that moves it', () => {
+    // `home()` in internal/cli/cli.go of sgnd/cuwan: CUWAN_HOME when set, else ~/.cuwan.
+    expect(partText(lang, 'privacy')).toContain('`~/.cuwan`')
+    expect(partText(lang, 'privacy')).toContain('`CUWAN_HOME`')
+  })
+
+  it('names the closing orders Cuwan places, not only the grid', () => {
+    expect(partText(lang, 'terms')).toContain(lang === 'en' ? 'the closing orders of the exits you set' : 'order penutupan dari mode keluar yang Anda atur')
+  })
+
+  it('says in its own words that Efolusi never holds funds', () => {
+    const sentence = { en: 'and we never hold your funds.', id: 'dan kami tidak pernah memegang dana Anda.' }
+    expect(partText(lang, 'terms')).toContain(sentence[lang])
+  })
+
+  it('names no visit statistics while the site has Web Analytics switched off', () => {
+    // next.config.ts records the state: the policy allows the hosts, and the switch is off today.
+    const off = /It is not on today\./.test(readFileSync('next.config.ts', 'utf8'))
+    expect(off).toBe(true)
+    expect(partText(lang, 'privacy')).not.toMatch(/analytics|statistic|statistik/i)
+  })
+
+  it('gives the period of the language cookie that src/middleware.ts sets, and no other period', () => {
+    const middleware = readFileSync('src/middleware.ts', 'utf8')
+    const product = /const YEAR = ([\d\s*]+)\n/.exec(middleware)?.[1] ?? ''
+    expect(middleware).toContain('maxAge: YEAR')
+    const days = product.split('*').reduce((n, f) => n * Number(f.trim()), 1) / (60 * 60 * 24)
+    expect(days).toBe(365)
+    const periods = {
+      en: /\b(?:one|two|three|four|five|six|\d+) (?:years?|months?|weeks?|days?)\b/g,
+      id: /\b(?:satu|dua|tiga|empat|lima|enam|\d+) (?:tahun|bulan|minggu|hari)\b/g,
+    }
+    const found = [...partText(lang, 'privacy').matchAll(periods[lang])].map((m) => m[0])
+    expect(found.length).toBeGreaterThanOrEqual(2)
+    for (const period of found) expect(period).toBe(lang === 'en' ? 'one year' : 'satu tahun')
+  })
+})
+
+/*
+ * Sentences of the part that name a sign-in, an account, a profit or a service we host. Each may only deny it: a negation
+ * stands before the word in the same clause ("Cuwan has no account", "makes no promise of profit").
+ * The base text speaks of Efolusi accounts and lost profits in general, so only the part is scanned.
+ */
+const CLAIMS = {
+  signIn: {
+    en: /\b(?:sign[ -]?in|log[ -]?in|sign[ -]?up|account|accounts)\b/i,
+    id: /\b(?:masuk|login|daftar|akun)\b/i,
+  },
+  profit: {
+    en: /\b(?:profits?|profitable|earn\w*|income|returns?|gains?|yield\w*|guarantee\w*|passive)\b/i,
+    id: /\b(?:untung|keuntungan|menguntungkan|penghasilan|pendapatan|imbal|jaminan|dijamin|menjamin|pasif)\b/i,
+  },
+  hosted: {
+    en: /\b(?:our servers?|hosted|hosting|cloud|we (?:can |will )?run)\b/i,
+    id: /\b(?:peladen kami|server kami|di-hosting|hosting|cloud|awan|kami (?:dapat |akan |bisa )?menjalankan)\b/i,
+  },
+  not: { en: /\b(?:no|not|never|cannot|without)\b|n['’]t\b/i, id: /\b(?:tidak|tak|bukan|tanpa|belum)\b/i },
+}
+
+/** The sentences of one part with a claim the sentence does not deny. */
+function undenied(lang: Locale, kind: 'terms' | 'privacy', claim: 'signIn' | 'profit' | 'hosted'): string[] {
+  return partText(lang, kind)
+    .split(/(?<=[.!?])\s+|\n/)
+    .filter((sentence) =>
+      sentence.split(/[,;:()]/).some((clause) => {
+        const hit = CLAIMS[claim][lang].exec(clause)
+        return hit !== null && !CLAIMS.not[lang].test(clause.slice(0, hit.index))
+      }),
+    )
+}
+
+describe.each(LOCALES)("Cuwan's part promises nothing that is not there (%s)", (lang) => {
+  it.each(['terms', 'privacy'] as const)('%s claims no sign-in and no account', (kind) => {
+    expect(undenied(lang, kind, 'signIn')).toEqual([])
+  })
+
+  it.each(['terms', 'privacy'] as const)('%s promises no profit', (kind) => {
+    expect(undenied(lang, kind, 'profit')).toEqual([])
+  })
+
+  it.each(['terms', 'privacy'] as const)('%s offers no service that we host', (kind) => {
+    expect(undenied(lang, kind, 'hosted')).toEqual([])
+  })
+
+  it('the scans can fail', () => {
+    const claims = {
+      en: ['Sign in with your Efolusi account to sync your bots.', 'Cuwan helps you earn steady profits.', 'Returns are guaranteed.', 'We can run Cuwan for you on our servers.'],
+      id: ['Masuk dengan akun Efolusi untuk menyinkronkan bot.', 'Cuwan membantu Anda meraih keuntungan.', 'Hasilnya dijamin.', 'Kami dapat menjalankan Cuwan untuk Anda di peladen kami.'],
+    }
+    const honest = {
+      en: ['Cuwan has no account to sign in to.', 'It makes no promise of profit.', 'We do not run Cuwan for anyone.'],
+      id: ['Cuwan tidak punya akun untuk masuk.', 'Cuwan tidak menjanjikan keuntungan.', 'Kami tidak menjalankan Cuwan untuk siapa pun.'],
+    }
+    const scan = (text: string, claim: 'signIn' | 'profit' | 'hosted') =>
+      text.split(/[,;:()]/).some((clause) => {
+        const hit = CLAIMS[claim][lang].exec(clause)
+        return hit !== null && !CLAIMS.not[lang].test(clause.slice(0, hit.index))
+      })
+    const any = (text: string) => scan(text, 'signIn') || scan(text, 'profit') || scan(text, 'hosted')
+    for (const text of claims[lang]) expect(any(text), text).toBe(true)
+    for (const text of honest[lang]) expect(any(text), text).toBe(false)
+  })
+})
+
+describe.each(LOCALES)("Cuwan's privacy notice and the site's code (%s)", (lang) => {
+  it('names the cookie and the browser storage key that the site really sets', () => {
+    const cookie = /const COOKIE = '([^']+)'/.exec(readFileSync('src/middleware.ts', 'utf8'))?.[1]
+    const key = /var KEY = '([^']+)'/.exec(readFileSync('public/theme.js', 'utf8'))?.[1]
+    expect([cookie, key]).toEqual(['lang', 'cuwan-theme'])
+    const privacy = partText(lang, 'privacy')
+    expect(privacy).toContain(`\`${cookie}\``)
+    expect(privacy).toContain(`\`${key}\``)
+  })
+})

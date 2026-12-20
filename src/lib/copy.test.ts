@@ -11,21 +11,26 @@ import {
   isLocale,
   type Locale,
 } from './copy'
+import { PARTS } from './legal'
 import { leaves } from './test-support'
 
 /** The sections of the risk page by name, so a new section does not shift the index in every test. */
 const RISK = { what: 0, loss: 1, guard: 2, exits: 3, cannot: 4, terminal: 5, keys: 6, where: 7, failure: 8, you: 9, before: 10 } as const
 
+/**
+ * Every string the site writes itself in one language: the copy, and Cuwan's part of the terms and the
+ * privacy notice. The base text of those pages is copied from efolusi/efolusi and checked there.
+ */
+const own = (lang: Locale) => leaves({ copy: copy[lang], legal: PARTS[lang] })
+
 describe('copy', () => {
   it('has the same shape in English and Indonesian', () => {
     expect(leaves(copy.id).map(([path]) => path).sort()).toEqual(leaves(copy.en).map(([path]) => path).sort())
     expect(copy.id.riskPage.sections).toHaveLength(copy.en.riskPage.sections.length)
-    expect(copy.id.privacy.sections).toHaveLength(copy.en.privacy.sections.length)
-    expect(copy.id.terms.sections).toHaveLength(copy.en.terms.sections.length)
   })
 
   it('has no em dash or en dash', () => {
-    const hits = LOCALES.flatMap((lang) => leaves(copy[lang]).filter(([, text]) => /[\u2013\u2014]/.test(text)))
+    const hits = LOCALES.flatMap((lang) => own(lang).filter(([, text]) => /[\u2013\u2014]/.test(text)))
     expect(hits).toEqual([])
   })
 
@@ -43,7 +48,7 @@ describe('copy', () => {
     expect(LEVERAGE_CAP).toBe(20)
     expect(copy.en.riskPage.sections[RISK.guard].body).toContain(`caps leverage at ${LEVERAGE_CAP}x`)
     expect(copy.id.riskPage.sections[RISK.guard].body).toContain(`membatasi leverage sampai ${LEVERAGE_CAP}x`)
-    for (const lang of LOCALES) expect(leaves(copy[lang]).map(([, v]) => v).join('\n')).not.toMatch(/up to \d+x|hingga \d+x/i)
+    for (const lang of LOCALES) expect(own(lang).map(([, v]) => v).join('\n')).not.toMatch(/up to \d+x|hingga \d+x/i)
   })
 
   it('says which commit the risk page was written from, in the one constant, and only there', () => {
@@ -110,7 +115,7 @@ const FLAGS = [
 
 /** Every `cuwan ...` command the copy of one language shows in backticks, as typed. */
 function commandsIn(lang: Locale): string[] {
-  const text = leaves(copy[lang]).map(([, value]) => value)
+  const text = own(lang).map(([, value]) => value)
   return text.flatMap((value) => [...value.matchAll(/`((?:CUWAN_AGENT=1 )?cuwan [^`]+)`/g)].map((m) => m[1]))
 }
 
@@ -297,7 +302,7 @@ describe('no sentence promises to limit a loss', () => {
   }
 
   const sentences = (lang: Locale) =>
-    leaves(copy[lang]).flatMap(([path, text]) => text.split(/(?<=[.!?])\s+/).map((sentence) => [path, sentence] as const))
+    own(lang).flatMap(([path, text]) => text.split(/(?<=[.!?])\s+/).map((sentence) => [path, sentence] as const))
 
   it.each(LOCALES)('names no way to limit a loss without saying it does not (%s)', (lang) => {
     const hits = sentences(lang).filter(([, s]) => promisesLimit(lang, s))
@@ -558,7 +563,7 @@ describe('what a dry run and a live start do', () => {
 
   it('does not say what the code does not do', () => {
     // The first draft said a dry run "lists every order" and that an agent "cannot answer for you".
-    const all = LOCALES.flatMap((lang) => leaves(copy[lang]).map(([, text]) => text)).join('\n')
+    const all = LOCALES.flatMap((lang) => own(lang).map(([, text]) => text)).join('\n')
     expect(all).not.toMatch(/lists every order|read every order|every order the grid would place/i)
     expect(all).not.toMatch(/mencantumkan setiap order|baca setiap order|membaca setiap order/i)
     expect(all).not.toMatch(/agent cannot answer|agen AI tidak bisa menjawab|type yes/i)
@@ -653,7 +658,7 @@ describe('what a dry run and a live start do', () => {
 })
 
 describe('the Indonesian words of the shared word list', () => {
-  const id = () => leaves(copy.id).map(([, text]) => text)
+  const id = () => own('id').map(([, text]) => text)
 
   it('use map, peladen and rantai kunci, one verb for placing an order, and no "baru testnet"', () => {
     const all = id().join('\n')
@@ -670,7 +675,7 @@ describe('the Indonesian words of the shared word list', () => {
 
   it('do not tell the reader to put money at risk', () => {
     expect(id().join('\n')).not.toMatch(/Pakai hanya uang/i)
-    expect(leaves(copy.en).map(([, text]) => text).join('\n')).not.toMatch(/Use only money/i)
+    expect(own('en').map(([, text]) => text).join('\n')).not.toMatch(/Use only money/i)
   })
 })
 

@@ -8,6 +8,7 @@ import { metadata as indonesianRisk } from '@/app/id/risk/page'
 import { metadata as indonesianTerms } from '@/app/id/terms/page'
 import robots from '@/app/robots'
 import { LOCALES, PATHS, copy, type Locale } from './copy'
+import { PARTS } from './legal'
 import { OG_PATHS, PAGE_KINDS, landingMetadata, pageMetadata, pagePath, siteMetadata, siteViewport } from './metadata'
 
 const PAGES: Record<Locale, Record<(typeof PAGE_KINDS)[number], Metadata>> = {
@@ -22,12 +23,14 @@ describe.each(LOCALES)('the metadata of the risk, privacy and terms pages (%s)',
 
   it.each(PAGE_KINDS)('%s names its own address, title and text, not the landing page\'s', (kind) => {
     const meta = PAGES[lang][kind]
-    const doc = kind === 'risk' ? copy[lang].riskPage : copy[lang][kind]
+    // The risk page's title and lede come from the copy; the terms and the privacy notice name their own.
+    const doc = kind === 'risk' ? { title: copy[lang].riskPage.title, description: copy[lang].riskPage.lede } : PARTS[lang][kind].meta
     const og = meta.openGraph as { url?: string; title?: string; description?: string; images?: unknown }
     expect(og.url).toBe(`${PATHS[lang]}/${kind}`)
     expect(og.url).not.toBe(PATHS[lang])
+    expect(meta.title).toBe(doc.title)
     expect(og.title).toBe(`${doc.title} | Cuwan`)
-    expect(og.description).toBe(doc.lede)
+    expect(og.description).toBe(doc.description)
     expect(og.description).not.toBe(copy[lang].meta.description)
     expect(og.title).not.toBe((landing.openGraph as { title?: string }).title)
     expect(og.images).toEqual((landing.openGraph as { images?: unknown }).images)

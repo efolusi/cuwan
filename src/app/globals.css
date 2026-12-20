@@ -434,7 +434,8 @@ button {
   margin: 0 0 var(--space-2);
 }
 
-.cw-legal p {
+.cw-legal p,
+.cw-legal li {
   line-height: 1.6;
   color: var(--cw-muted);
 }
@@ -447,18 +448,33 @@ button {
   margin-top: var(--space-6);
 }
 
-.cw-note {
-  margin: 0 0 var(--space-4);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--cw-edge-strong);
-  border-radius: var(--radius-lg);
-  font-size: var(--text-sm);
-  line-height: 1.55;
-  color: var(--cw-ink);
+/*
+ * The terms and the privacy notice have several paragraphs and lists to a section, and links inside the
+ * text. Space only between two blocks in a row, so the risk page, one paragraph to a section, keeps its look.
+ */
+.cw-legal :is(p, ul, ol) + :is(p, ul, ol) {
+  margin-top: var(--space-3);
 }
 
-.cw-note a {
+/* A link in running text is underlined, so it is not told apart by colour alone. */
+.cw-legal p:not(.cw-crumb) a,
+.cw-legal li a {
+  text-decoration: underline;
   overflow-wrap: anywhere;
+}
+
+.cw-toc {
+  margin-top: var(--space-6);
+}
+
+.cw-toc ol {
+  margin: var(--space-2) 0 0;
+}
+
+.cw-toc a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 /* Inline code in the risk page: a line breaks only at a space, so a flag is never cut at its hyphen. */
