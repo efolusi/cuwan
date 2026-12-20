@@ -40,7 +40,7 @@ export const termsPart: LegalPart = {
       id: 'trading',
       head: 'Trading dengan Cuwan',
       blocks: [
-        'Cuwan adalah alat. Cuwan menempatkan dan mengisi ulang order dari grid yang Anda tentukan, dalam rentang harga yang Anda pilih, serta order penutupan dari exit yang Anda atur dan dari pengaman yang selalu berlaku (lihat [halaman risiko](/{lang}/risk)). Cuwan tidak memberi sinyal atau nasihat trading, dan tidak menjanjikan keuntungan.',
+        'Cuwan adalah alat. Cuwan menempatkan dan mengisi ulang order dari grid yang Anda tentukan, dalam rentang harga yang Anda pilih, serta order penutupan dari mode keluar yang Anda atur dan dari pengaman yang selalu berlaku (lihat [halaman risiko](/{lang}/risk)). Cuwan tidak memberi sinyal atau nasihat trading, dan tidak menjanjikan keuntungan.',
         'Seluruh uang yang dipakai bisa hilang. Di futures, leverage mengubah pergerakan harga yang kecil menjadi kerugian besar, dan bursa dapat melikuidasi posisi serta mengambil seluruh margin. Pengaman Cuwan tidak mencegah kerugian: tiap pengaman hanya bertindak dalam keadaan yang dijelaskan [halaman risiko](/{lang}/risk), dan bot bisa merugi tanpa ada pengaman yang bertindak. Baca halaman risiko sebelum trading dengan uang sungguhan.',
         'Gunakan kunci bursa yang bisa dipakai untuk trading, tetapi tidak bisa menarik atau memindahkan dana. Di Binance, Cuwan memeriksa kunci itu dan menolak kunci yang bisa menarik atau memindahkan dana.',
         'Anda bertanggung jawab atas setiap order yang ditempatkan dengan kunci Anda, juga saat agen AI yang Anda jalankan memulai atau mengendalikan bot. Anda juga bertanggung jawab untuk:',
@@ -82,9 +82,9 @@ export const privacyPart: LegalPart = {
       id: 'cuwan',
       head: 'Cuwan',
       blocks: [
-        'Cuwan berjalan di komputer Anda sendiri, jadi bagian [Perangkat lunak di perangkat Anda](#device) berlaku untuknya. Bot, kunci bursa, dan riwayatnya, termasuk log tentang apa yang dilakukannya dan siapa yang memintanya, disimpan di `~/.cuwan`, atau di map yang disebut `CUWAN_HOME`, di komputer itu. Kunci bursa dienkripsi di sana dengan kunci yang dipegang rantai kunci macOS atau Secret Service Linux.',
+        'Cuwan berjalan di komputer Anda sendiri, jadi bagian [Perangkat lunak di perangkat Anda](#device) berlaku untuknya. Bot, kunci bursa, dan riwayatnya, termasuk log tentang apa yang dilakukannya dan siapa yang memintanya, disimpan di `~/.cuwan`, atau di map yang ditunjuk `CUWAN_HOME`, di komputer itu. Kunci bursa dienkripsi di sana dengan kunci yang dipegang rantai kunci macOS atau Secret Service Linux.',
         'Cuwan hanya terhubung ke bursa yang Anda tambahkan, untuk menempatkan dan membaca order Anda serta membaca saldo dan posisi Anda. Setiap bursa menangani data itu menurut kebijakan privasinya sendiri. Cuwan tidak mengirim apa pun kepada kami, jadi kami tidak memegang data pribadi apa pun darinya.',
-        'Untuk menghapus yang disimpan Cuwan, hapus `~/.cuwan`, atau map yang disebut `CUWAN_HOME`. Kunci yang mengenkripsi kunci bursa Anda tetap berada di rantai kunci atau Secret Service sampai Anda menghapusnya di sana. Hal yang menjadi tanggung jawab Anda saat trading dijelaskan dalam [ketentuan]({terms}#trading).',
+        'Untuk menghapus yang disimpan Cuwan, hapus `~/.cuwan`, atau map yang ditunjuk `CUWAN_HOME`. Kunci yang mengenkripsi kunci bursa Anda tetap berada di rantai kunci atau Secret Service sampai Anda menghapusnya di sana. Hal yang menjadi tanggung jawab Anda saat trading dijelaskan dalam [ketentuan]({terms}#trading).',
       ],
     },
     {

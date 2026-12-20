@@ -42,7 +42,7 @@ describe.each(LOCALES)("Cuwan's part of the terms and the privacy notice (%s)", 
   })
 
   it('names the closing orders Cuwan places, not only the grid', () => {
-    expect(partText(lang, 'terms')).toContain(lang === 'en' ? 'the closing orders of the exits you set' : 'order penutupan dari exit')
+    expect(partText(lang, 'terms')).toContain(lang === 'en' ? 'the closing orders of the exits you set' : 'order penutupan dari mode keluar yang Anda atur')
   })
 
   it('says in its own words that Efolusi never holds funds', () => {
@@ -74,7 +74,7 @@ describe.each(LOCALES)("Cuwan's part of the terms and the privacy notice (%s)", 
 })
 
 /*
- * Sentences of the part that name a sign-in, an account or a profit. Each may only deny it: a negation
+ * Sentences of the part that name a sign-in, an account, a profit or a service we host. Each may only deny it: a negation
  * stands before the word in the same clause ("Cuwan has no account", "makes no promise of profit").
  * The base text speaks of Efolusi accounts and lost profits in general, so only the part is scanned.
  */
@@ -87,11 +87,15 @@ const CLAIMS = {
     en: /\b(?:profits?|profitable|earn\w*|income|returns?|gains?|yield\w*|guarantee\w*|passive)\b/i,
     id: /\b(?:untung|keuntungan|menguntungkan|penghasilan|pendapatan|imbal|jaminan|dijamin|menjamin|pasif)\b/i,
   },
+  hosted: {
+    en: /\b(?:our servers?|hosted|hosting|cloud|we (?:can |will )?run)\b/i,
+    id: /\b(?:peladen kami|server kami|di-hosting|hosting|cloud|awan|kami (?:dapat |akan |bisa )?menjalankan)\b/i,
+  },
   not: { en: /\b(?:no|not|never|cannot|without)\b|n['’]t\b/i, id: /\b(?:tidak|tak|bukan|tanpa|belum)\b/i },
 }
 
 /** The sentences of one part with a claim the sentence does not deny. */
-function undenied(lang: Locale, kind: 'terms' | 'privacy', claim: 'signIn' | 'profit'): string[] {
+function undenied(lang: Locale, kind: 'terms' | 'privacy', claim: 'signIn' | 'profit' | 'hosted'): string[] {
   return partText(lang, kind)
     .split(/(?<=[.!?])\s+|\n/)
     .filter((sentence) =>
@@ -111,22 +115,27 @@ describe.each(LOCALES)("Cuwan's part promises nothing that is not there (%s)", (
     expect(undenied(lang, kind, 'profit')).toEqual([])
   })
 
+  it.each(['terms', 'privacy'] as const)('%s offers no service that we host', (kind) => {
+    expect(undenied(lang, kind, 'hosted')).toEqual([])
+  })
+
   it('the scans can fail', () => {
     const claims = {
-      en: ['Sign in with your Efolusi account to sync your bots.', 'Cuwan helps you earn steady profits.', 'Returns are guaranteed.'],
-      id: ['Masuk dengan akun Efolusi untuk menyinkronkan bot.', 'Cuwan membantu Anda meraih keuntungan.', 'Hasilnya dijamin.'],
+      en: ['Sign in with your Efolusi account to sync your bots.', 'Cuwan helps you earn steady profits.', 'Returns are guaranteed.', 'We can run Cuwan for you on our servers.'],
+      id: ['Masuk dengan akun Efolusi untuk menyinkronkan bot.', 'Cuwan membantu Anda meraih keuntungan.', 'Hasilnya dijamin.', 'Kami dapat menjalankan Cuwan untuk Anda di peladen kami.'],
     }
     const honest = {
-      en: ['Cuwan has no account to sign in to.', 'It makes no promise of profit.'],
-      id: ['Cuwan tidak punya akun untuk masuk.', 'Cuwan tidak menjanjikan keuntungan.'],
+      en: ['Cuwan has no account to sign in to.', 'It makes no promise of profit.', 'We do not run Cuwan for anyone.'],
+      id: ['Cuwan tidak punya akun untuk masuk.', 'Cuwan tidak menjanjikan keuntungan.', 'Kami tidak menjalankan Cuwan untuk siapa pun.'],
     }
-    const scan = (text: string, claim: 'signIn' | 'profit') =>
+    const scan = (text: string, claim: 'signIn' | 'profit' | 'hosted') =>
       text.split(/[,;:()]/).some((clause) => {
         const hit = CLAIMS[claim][lang].exec(clause)
         return hit !== null && !CLAIMS.not[lang].test(clause.slice(0, hit.index))
       })
-    for (const text of claims[lang]) expect(scan(text, 'signIn') || scan(text, 'profit'), text).toBe(true)
-    for (const text of honest[lang]) expect(scan(text, 'signIn') || scan(text, 'profit'), text).toBe(false)
+    const any = (text: string) => scan(text, 'signIn') || scan(text, 'profit') || scan(text, 'hosted')
+    for (const text of claims[lang]) expect(any(text), text).toBe(true)
+    for (const text of honest[lang]) expect(any(text), text).toBe(false)
   })
 })
 
