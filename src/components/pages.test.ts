@@ -231,7 +231,8 @@ describe.each(LOCALES)('the privacy and terms pages (%s)', (lang: Locale) => {
     pages.set(PATHS.id, idsOf(render(HOME.id)))
     const html = htmlOf(lang, kind)
     const own = idsOf(html)
-    const outside = [REPO_URL, 'https://github.com/efolusi/cuwan', `mailto:${CONTACT_EMAIL}`]
+    // The base text names its own security mailbox (legal-base-en.js, SECURITY_EMAIL).
+    const outside = [REPO_URL, 'https://github.com/efolusi/cuwan', `mailto:${CONTACT_EMAIL}`, 'mailto:security@efolusi.com']
     const anchors = anchorsOf(html)
     // The contents list alone links every section; the header and the footer have six links.
     expect(anchors.length).toBeGreaterThan(SECTION_IDS[kind].before.length + SECTION_IDS[kind].after.length + 6)
