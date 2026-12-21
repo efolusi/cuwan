@@ -21,6 +21,12 @@ describe('the root layouts', () => {
     expect(render(IndonesianLayout)).toMatch(/^<html lang="id"[ >]/)
   })
 
+  it('turn off the fade Meridian gives a change of page, so a link opens the page at once', () => {
+    // Meridian 2.12 fades every same-origin page change (`@view-transition`); the site never had it.
+    expect(render(EnglishLayout)).toMatch(/^<html [^>]*data-page-transition="off"/)
+    expect(render(IndonesianLayout)).toMatch(/^<html [^>]*data-page-transition="off"/)
+  })
+
   it('give the skip link in the language of the page', () => {
     expect(render(EnglishLayout)).toContain(`>${copy.en.skip}</a>`)
     expect(render(IndonesianLayout)).toContain(`>${copy.id.skip}</a>`)

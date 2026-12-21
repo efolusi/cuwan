@@ -1,4 +1,6 @@
 import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { dirname, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 // The unit suite has no browser, so it cannot measure a button or a header. The fit was measured in
@@ -23,6 +25,33 @@ function media(query: string): string {
   }
   throw new Error('unbalanced braces')
 }
+
+/** The text of a stylesheet and of every stylesheet it imports, followed from its own folder. */
+function withImports(file: string): string {
+  const text = readFileSync(file, 'utf8')
+  return text.replace(/@import\s+["']([^"']+)["'][^;]*;/g, (_, spec: string) => withImports(resolve(dirname(file), spec)))
+}
+
+/** The custom properties a stylesheet defines, in any selector. */
+function defined(text: string): Set<string> {
+  return new Set([...text.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]))
+}
+
+describe('the Meridian tokens the site reads', () => {
+  // Meridian renames and removes tokens between versions without an alias. A token that is gone makes
+  // var() fall back to nothing: a colour turns transparent or inherited and no build step complains.
+  const meridian = defined(withImports(createRequire(import.meta.url).resolve('@efolusi/meridian/styles.css')))
+  const own = defined(css)
+  const read = [...new Set([...css.matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1]))]
+
+  it('reads at least one Meridian token, so the check below is not empty', () => {
+    expect(read.filter((name) => !own.has(name)).length).toBeGreaterThan(0)
+  })
+
+  it('reads only tokens that the installed Meridian defines', () => {
+    expect(read.filter((name) => !own.has(name) && !meridian.has(name))).toEqual([])
+  })
+})
 
 describe('the header', () => {
   it('is one row at every width: it never wraps', () => {
@@ -73,6 +102,16 @@ describe('the colour scheme', () => {
   it('follows the theme the page shows, so scrollbars and form controls match it', () => {
     expect(rule('html')).toMatch(/color-scheme:\s*light\s*;/)
     expect(rule("[data-theme='dark']")).toMatch(/color-scheme:\s*dark\s*;/)
+  })
+
+  it('is dark on a dark device when no script set the theme, as Meridian is', () => {
+    // Meridian 2.x reads the device's theme when <html> has no data-theme (no JavaScript). The site's own
+    // colours follow the same rule, or a light accent and fill would sit on Meridian's dark page.
+    const device = /:root:not\(\[data-theme='light'\]\)\s*\{([^}]*)\}/.exec(media('(prefers-color-scheme: dark)'))?.[1] ?? ''
+    expect(device).toMatch(/color-scheme:\s*dark\s*;/)
+    const names = (block: string) => [...block.matchAll(/(--cw-[\w-]+)\s*:/g)].map((m) => m[1]).sort()
+    expect(names(device)).toEqual(names(rule("[data-theme='dark']")))
+    expect(names(device).length).toBeGreaterThan(0)
   })
 
   it('animates the drawing of the grid only when the reader has not asked for less motion', () => {

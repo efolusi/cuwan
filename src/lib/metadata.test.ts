@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { dirname, join } from 'node:path'
 import type { Metadata } from 'next'
 import { describe, expect, it } from 'vitest'
 import { metadata as englishPrivacy } from '@/app/en/privacy/page'
@@ -74,8 +77,19 @@ describe('the viewport', () => {
   it('has a browser bar colour for each theme, chosen by the device', () => {
     expect(siteViewport.themeColor).toEqual([
       { media: '(prefers-color-scheme: light)', color: '#FAF9F6' },
-      { media: '(prefers-color-scheme: dark)', color: '#191512' },
+      { media: '(prefers-color-scheme: dark)', color: '#1C1814' },
     ])
+  })
+
+  it('paints the bar in the page colour of the installed Meridian, so a Meridian bump cannot leave it behind', () => {
+    // The page is --cw-paper (src/app/globals.css): --sand-50 in light, Meridian's dark --surface-page in dark.
+    const colors = readFileSync(join(dirname(createRequire(import.meta.url).resolve('@efolusi/meridian/styles.css')), 'tokens/colors.css'), 'utf8')
+    const light = /--sand-50:\s*(#[0-9A-Fa-f]{6})/.exec(colors)?.[1]
+    const darkBlock = /\[data-theme="dark"\]\s*\{([^}]*)\}/.exec(colors)?.[1] ?? ''
+    const dark = /--surface-page:\s*(#[0-9A-Fa-f]{6})/.exec(darkBlock)?.[1]
+    const bar = Object.fromEntries((siteViewport.themeColor as { media: string; color: string }[]).map((t) => [t.media, t.color.toUpperCase()]))
+    expect(bar['(prefers-color-scheme: light)']).toBe(light?.toUpperCase())
+    expect(bar['(prefers-color-scheme: dark)']).toBe(dark?.toUpperCase())
   })
 })
 

@@ -41,11 +41,11 @@ export function siteMetadata(lang: Locale): Metadata {
   }
 }
 
-/** The browser bar takes the page colour of the device's theme (Meridian --surface-page, light and dark). */
+/** The browser bar takes the page colour of the device's theme (--cw-paper: Meridian --sand-50 in light, --surface-page in dark). */
 export const siteViewport: Viewport = {
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#FAF9F6' },
-    { media: '(prefers-color-scheme: dark)', color: '#191512' },
+    { media: '(prefers-color-scheme: dark)', color: '#1C1814' },
   ],
 }
 
