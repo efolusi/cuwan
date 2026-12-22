@@ -259,7 +259,7 @@ export const copy: Record<Locale, Dictionary> = {
         },
         {
           title: 'Yang dikerjakan pengaman',
-          body: `Di futures, Cuwan membatasi leverage sampai ${LEVERAGE_CAP}x. Penutupan preventifnya membaca harga tanda (mark price) dari bursa dan menutup posisi milik bot sebelum harga mencapai harga likuidasi. Harga likuidasi itu berasal dari bursa, atau perkiraan jika bursa tidak memberikannya. Tidak ada pengaturan, flag, atau variabel lingkungan yang mematikannya, dan tidak ada mode keluar yang melewatinya. Di spot, pengaman menghentikan bot dan menjual yang dibelinya setelah harga turun lebih dari ${SPOT_DROP_PERCENT}% di bawah rentangnya. Misalnya, bot memegang posisi long dengan harga masuk 100, leverage 20x, dan harga likuidasi 96: pengaman menutupnya saat harga tanda mencapai 96,2.`,
+          body: `Di futures, Cuwan membatasi leverage sampai ${LEVERAGE_CAP}x. Penutupan preventifnya membaca harga tanda (mark price) dari bursa dan menutup posisi milik bot sebelum harga mencapai harga likuidasi. Harga likuidasi itu berasal dari bursa, atau perkiraan jika bursa tidak memberikannya. Tidak ada pengaturan, flag, atau variabel lingkungan yang mematikannya, dan tidak ada mode keluar yang melewatinya. Di spot, pengaman menghentikan bot dan menjual yang dibelinya setelah harga turun lebih dari ${SPOT_DROP_PERCENT}% di bawah rentangnya. Jika bot memegang posisi long dengan harga masuk 100, leverage 20x, dan harga likuidasi 96, pengaman menutupnya saat harga tanda mencapai 96,2.`,
         },
         {
           title: 'Yang dilakukan bot saat harga keluar dari rentang',

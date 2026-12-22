@@ -20,8 +20,9 @@ import { leaves, textOf } from '@/lib/test-support'
 /*
  * The site reads as a released product. No copy on a page, in an accessible name or in the metadata
  * labels something as a sample or an example, names a plan, or speaks of the product in the future
- * tense. A worked number stays a plain sentence ("Say a bot holds a long..."). The only words about
- * what is not built yet are the agreed labels "Coming soon" and "Segera hadir".
+ * tense. A worked number stays a plain sentence ("Say a bot holds a long...", "Jika bot memegang
+ * posisi long..."). The only words about what is not built yet are the agreed labels "Coming soon"
+ * and "Segera hadir".
  *
  * The base terms and privacy text are copied unchanged from efolusi/efolusi (src/lib/legal.test.ts),
  * so their sentences are taken out before the scan; Cuwan's own part of those pages is scanned.
@@ -29,7 +30,7 @@ import { leaves, textOf } from '@/lib/test-support'
 const ALLOWED: Record<Locale, RegExp> = { en: /coming soon/gi, id: /segera hadir/gi }
 const BANNED: Record<Locale, RegExp> = {
   en: /\be\.g\.|\b(?:samples?|examples?|for instance|placeholders?|demos?|planned|plans? to|roadmap|coming|will|lorem|ipsum|dummy)\b/i,
-  id: /\bmisalnya\s*:|\b(?:sampel|contoh\w*|placeholder|demo|rencana\w*|berencana|direncanakan|akan|hadir|menyusul|nanti|lorem|ipsum|dummy)\b/i,
+  id: /\b(?:sampel|contoh\w*|misalnya|placeholder|demo|rencana\w*|berencana|direncanakan|akan|hadir|menyusul|nanti|lorem|ipsum|dummy)\b/i,
 }
 
 const render = (Page: () => ReactElement) => renderToStaticMarkup(createElement(Page))
@@ -41,12 +42,15 @@ const PAGES: Record<Locale, Record<string, () => ReactElement>> = {
 
 const BASE = { en: baseEn, id: baseId } as const
 
-/** Each sentence of the base text as the page shows it, longest first, so a longer one goes before a part of it. */
+/**
+ * Each sentence of the base text as the page shows it, longest first, so a longer one goes before a part of it.
+ * Only whole sentences and list items are taken out: a short value such as a heading could match inside a word.
+ */
 function baseTexts(lang: Locale): string[] {
   const { terms, privacy } = BASE[lang]
   return leaves({ terms, privacy })
     .map(([, value]) => parseInline(value, lang).map((part: { text: string }) => part.text).join(''))
-    .filter((text) => text.length > 0)
+    .filter((text) => /\s/.test(text) && /[.!?;:]$/.test(text))
     .sort((a, b) => b.length - a.length)
 }
 
@@ -97,6 +101,7 @@ describe('the scan can fail', () => {
     id: [
       'Contoh: posisi long dengan harga masuk 100 ditutup pada 96,2.',
       'Misalnya: posisi long dengan harga masuk 100.',
+      'Misalnya, bot memegang posisi long dengan harga masuk 100.',
       'Harga contoh di bawah ini.',
       'Cuwan akan menambah peringatan.',
       'Windows direncanakan.',
@@ -106,7 +111,7 @@ describe('the scan can fail', () => {
   }
   const kept = {
     en: ['Windows: Coming soon.', 'Coming soon: paid apps for the phone and the web.', 'Say a bot holds a long entered at 100.'],
-    id: ['Windows: segera hadir.', 'Segera hadir: aplikasi ponsel dan web berbayar.', 'Misalnya, bot memegang posisi long dengan harga masuk 100.', 'Bot berhenti segera setelah harga keluar dari rentangnya.'],
+    id: ['Windows: segera hadir.', 'Segera hadir: aplikasi ponsel dan web berbayar.', 'Jika bot memegang posisi long dengan harga masuk 100, pengaman menutupnya pada 96,2.', 'Bot berhenti segera setelah harga keluar dari rentangnya.'],
   }
 
   it.each(LOCALES)('finds each kind of sample or plan wording (%s)', (lang) => {
