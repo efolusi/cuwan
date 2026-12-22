@@ -13,7 +13,7 @@ import IndonesianHome from '@/app/id/page'
 import IndonesianPrivacy from '@/app/id/privacy/page'
 import IndonesianRisk from '@/app/id/risk/page'
 import IndonesianTerms from '@/app/id/terms/page'
-import { CONTACT_EMAIL, LOCALES, PATHS, REPO_URL, copy, type Locale } from '@/lib/copy'
+import { CONTACT_EMAIL, INSTALL_COMMAND, LOCALES, PATHS, RELEASE_URL, REPO_URL, copy, type Locale } from '@/lib/copy'
 import { landingMetadata } from '@/lib/metadata'
 import { leaves, textOf } from '@/lib/test-support'
 
@@ -42,26 +42,33 @@ describe.each(LOCALES)('the landing page (%s)', (lang: Locale) => {
   const t = copy[lang]
   const main = /<main[^>]*>([\s\S]*?)<\/main>/.exec(html)?.[1] ?? ''
 
-  it('says it is not available yet before it says what it will be', () => {
-    // A product with no release is one screen (design-interface check 13): the goal is labelled, never stated as a fact.
+  it('names the release that is out above the headline', () => {
     const status = main.indexOf(t.home.status)
     expect(status).toBeGreaterThanOrEqual(0)
     expect(status).toBeLessThan(main.indexOf('<h1'))
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1)
   })
 
-  it('is one screen: one heading, no list of features, no command box, no commit or version', () => {
+  it('is one screen: one heading, no list of features, one command box, no commit', () => {
     expect(main).not.toMatch(/<h2[\s>]/)
     expect(main).not.toMatch(/<(ul|ol)[\s>]/)
-    expect(main).not.toMatch(/<pre[\s>]/)
-    expect(textOf(main)).not.toMatch(/\b[0-9a-f]{7,40}\b|\bv\d+\.\d+/)
+    expect(main.match(/<pre[\s>]/g)).toHaveLength(1)
+    expect(textOf(main)).not.toMatch(/\b[0-9a-f]{7,40}\b/)
   })
 
-  it('offers one way to hear when it ships, which collects nothing: the releases of the public repository', () => {
+  it('shows the install line as typed, in one box, under its label', () => {
+    const box = /<pre[^>]*>([\s\S]*?)<\/pre>/.exec(main)?.[1] ?? ''
+    expect(textOf(box)).toBe(INSTALL_COMMAND)
+    expect(main.indexOf(t.home.install.label)).toBeLessThan(main.indexOf('<pre'))
+    expect(textOf(main)).toContain(t.home.install.note)
+  })
+
+  it('links the release as its one action, and collects nothing', () => {
     const primary = anchors.filter((a) => /cw-btn--primary/.test(a.attrs))
-    expect(primary.map((a) => a.href)).toEqual([REPO_URL])
-    expect(primary[0].text).toBe(t.home.watch.cta)
-    expect(textOf(main)).toContain(t.home.watch.how)
+    expect(primary.map((a) => a.href)).toEqual([RELEASE_URL])
+    expect(RELEASE_URL.startsWith(`${REPO_URL}/releases/tag/v`)).toBe(true)
+    expect(primary[0].text).toBe(t.home.release.cta)
+    expect(textOf(main)).toContain(t.home.release.watch)
     expect(main).not.toMatch(/<form[\s>]|<input[\s>]/)
   })
 
@@ -105,6 +112,7 @@ describe.each(LOCALES)('the landing page (%s)', (lang: Locale) => {
         (href.startsWith('#') && ids.has(href.slice(1))) ||
         (pages.includes(pathPart) && (!hash || ids.has(hash))) ||
         href === REPO_URL ||
+        href === RELEASE_URL ||
         href === `mailto:${CONTACT_EMAIL}`
       expect(ok, href).toBe(true)
     }

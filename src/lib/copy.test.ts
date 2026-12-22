@@ -5,6 +5,7 @@ import {
   CHECKED_COMMIT,
   LEVERAGE_CAP,
   LOCALES,
+  RELEASE_VERSION,
   SPOT_DROP_PERCENT,
   STEP_SECONDS,
   copy,
@@ -137,10 +138,9 @@ describe('the commands on the page', () => {
 
 })
 
-// The landing page is the one screen of a product with no release. Its goals are sentences about where
-// the product is going, written as such ("will", "is being built", "planned"; "akan", "dibangun",
-// "direncanakan") and shown under the line that says it is not available yet. They are not tied to the
-// source. The rest of the page states what holds today, and that part names nothing that is not built.
+// The landing page shows the released command line. What it shows as working is true of that release;
+// a part that is not built yet (the paid apps, the hosted service, a Windows build) is named only under
+// its "Coming soon" label. No sentence about the product is a plan ("will", "being built", "planned").
 // No part names a gain, a return or safety of funds. The risk page and the legal pages say "no profit"
 // and "not advice" in so many words, so they are not scanned here.
 describe('the landing copy', () => {
@@ -149,45 +149,42 @@ describe('the landing copy', () => {
     id: /\b(untung|keuntungan|penghasilan|pendapatan|imbal|jaminan|bebas risiko|pasif|aman|melindungi)\b/i,
   }
   const NOT_BUILT = {
-    en: /sign[ -]?in|log[ -]?in|account|\bAI[- ]draft|phone|mobile|web app|dashboard|cloud|hosted/i,
-    id: /\bmasuk\b|akun|draf AI|ponsel|aplikasi web|dasbor|cloud|terhosting/i,
+    en: /sign[ -]?in|log[ -]?in|account|\bAI[- ]draft|phone|mobile|web app|dashboard|cloud|hosted|windows/i,
+    id: /\bmasuk\b|akun|draf AI|ponsel|aplikasi web|dasbor|cloud|terhosting|windows/i,
   }
-  const FUTURE = { en: /\b(will|is being built|planned)\b/i, id: /\b(akan|dibangun|direncanakan)\b/i }
+  const SOON = { en: /Coming soon/, id: /[Ss]egera hadir/ }
+  const PLAN = {
+    en: /\b(will|being built|planned|in development|not available|first release|first version)\b/i,
+    id: /\b(akan|dibangun|direncanakan|dikembangkan|belum tersedia|rilis pertama|versi pertama|nanti)\b/i,
+  }
 
-  /** The sentences about where the product is going. The headline is one; the status line above it labels it. */
-  const goals = (lang: Locale) => {
-    const { title, lede, later } = copy[lang].home
-    return { title, lede, later }
-  }
-  /** Everything else on the landing page and in its metadata: what holds today. */
-  const today = (lang: Locale) => {
-    const { status, open, watch, risk, ladder } = copy[lang].home
-    const { footer, nav } = copy[lang]
-    return leaves({ status, open, watch, risk, ladder, footer, nav })
-  }
   const landing = (lang: Locale) => leaves({ home: copy[lang].home, meta: copy[lang].meta, footer: copy[lang].footer })
 
   it.each(LOCALES)('names no gain, return or safety of funds (%s)', (lang) => {
     expect(landing(lang).filter(([, text]) => MONEY[lang].test(text))).toEqual([])
   })
 
-  it.each(LOCALES)('says what is not built only as a goal (%s)', (lang) => {
-    expect(today(lang).filter(([, text]) => NOT_BUILT[lang].test(text))).toEqual([])
+  it.each(LOCALES)('names a part that is not built only under its Coming soon label (%s)', (lang) => {
+    // The hosted-service sentence of the lede is about other services, not about Cuwan.
+    const hits = landing(lang).flatMap(([key, text]) =>
+      text
+        .split(/(?<=[.!?])\s+/)
+        .filter((sentence) => NOT_BUILT[lang].test(sentence) && !SOON[lang].test(sentence) && !/^Hosted|^Layanan/.test(sentence))
+        .map((sentence) => `${key}: ${sentence}`),
+    )
+    expect(hits).toEqual([])
+    expect(copy[lang].home.later).toMatch(SOON[lang])
+    expect(copy[lang].home.install.note).toMatch(SOON[lang])
   })
 
-  it.each(LOCALES)('writes every goal sentence as one (%s)', (lang) => {
-    const { lede, later } = goals(lang)
-    for (const text of [lede, later]) {
-      for (const sentence of text.split(/(?<=[.!?])\s+/)) {
-        // A sentence about the product names it as a plan; a sentence about other services may stay in the present.
-        if (/Cuwan|bot|order/i.test(sentence) && !/^Hosted|^Layanan/.test(sentence)) expect(sentence, sentence).toMatch(FUTURE[lang])
-      }
-    }
+  it.each(LOCALES)('writes nothing about the product as a plan (%s)', (lang) => {
+    expect(landing(lang).filter(([, text]) => PLAN[lang].test(text))).toEqual([])
   })
 
-  it.each(LOCALES)('says in the metadata, as on the page, that it is not available yet (%s)', (lang) => {
-    expect(copy[lang].meta.description).toMatch(lang === 'en' ? /not available yet/ : /belum tersedia/i)
-    expect(copy[lang].home.status).toMatch(lang === 'en' ? /not available yet/i : /belum tersedia/i)
+  it.each(LOCALES)('says in the metadata, as on the page, which release is out (%s)', (lang) => {
+    expect(copy[lang].meta.description).toContain(RELEASE_VERSION)
+    expect(copy[lang].home.status).toContain(RELEASE_VERSION)
+    expect(copy[lang].home.release.cta).toContain(`v${RELEASE_VERSION}`)
   })
 
   it.each(LOCALES)('says plainly that trading can lose all the money, next to the action (%s)', (lang) => {

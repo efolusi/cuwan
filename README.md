@@ -3,10 +3,10 @@
 The public product site for Cuwan: a landing page, a risk page, privacy and terms, in English (`/en`) and Indonesian (`/id`).
 It is a Next.js site built with OpenNext and served by the Cloudflare Worker `cuwan` (`wrangler.jsonc`).
 
-Until the open-source command line [`cuwan`](https://github.com/sgnd/cuwan) has its first release, the landing page is one
-screen: what Cuwan will be, a line that says it is not available yet, a way to hear when it ships (watching the releases
-of the repository) and what trading can cost. Its goal sentences say so in their verbs; a test checks that the rest names
-nothing that is not built. The risk page describes the command line at the commit it was written from.
+The landing page is one screen about the open-source command line [`cuwan`](https://github.com/sgnd/cuwan): the release
+that is out (`RELEASE_VERSION` in `src/lib/copy.ts`), its install line, a link to that release, what trading can cost,
+and the parts not built yet under a "Coming soon" label. A test checks that the page names a part that is not built only
+under that label. The risk page describes the command line at the commit it was written from.
 
 The text lives in one typed file, `src/lib/copy.ts`. A test keeps every command and flag in the text in line with the
 command line's own command list. The site holds no keys, runs no bots and has no sign-in.

@@ -250,6 +250,27 @@ button {
   text-wrap: pretty;
 }
 
+/* The install line: one command in a box that scrolls sideways on a narrow screen, never wraps. */
+.cw-install-label {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--cw-ink);
+}
+
+.cw-install {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--cw-edge);
+  border-radius: var(--radius-md);
+  background: var(--cw-sunken);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  overflow-x: auto;
+  white-space: pre;
+}
+
 /* What trading can cost sits right under the action, in the ink of the headline, with the way to read more. */
 .cw-risk {
   margin: var(--space-5) 0 0;

@@ -1,9 +1,9 @@
 import Link from 'next/link'
-import { PATHS, REPO_URL, type Dictionary } from '@/lib/copy'
+import { INSTALL_COMMAND, PATHS, RELEASE_URL, type Dictionary } from '@/lib/copy'
 import { SiteFooter, SiteHeader } from './SiteChrome'
 
 /*
- * A grid as Cuwan will run it: nine price levels, sell orders on the levels above the price and buy
+ * A grid as Cuwan runs it: nine price levels, sell orders on the levels above the price and buy
  * orders on the levels below, and the price that has moved through them. Sells are hollow and buys are
  * filled, and each group carries its word, so colour is never the only cue. The numbers are positions in
  * the drawing, not prices.
@@ -40,8 +40,8 @@ function GridLadder({ t }: { t: Dictionary['home']['ladder'] }) {
 }
 
 /**
- * The one screen of a product with no release: what Cuwan will be, under a line that says it is not
- * available yet, one way to hear when it ships, and what trading can cost.
+ * The one screen: the release that is out, what Cuwan does, the line that installs it, the link to the
+ * release, what trading can cost, and the parts not built yet under a "Coming soon" label.
  */
 export function LandingPage({ t }: { t: Dictionary }) {
   const h = t.home
@@ -53,16 +53,21 @@ export function LandingPage({ t }: { t: Dictionary }) {
           <p className="cw-status">{h.status}</p>
           <h1 className="cw-title">{h.title}</h1>
           <p className="cw-lede">{h.lede}</p>
+          <p className="cw-install-label">{h.install.label}</p>
+          <pre className="cw-install">
+            <code>{INSTALL_COMMAND}</code>
+          </pre>
+          <p className="cw-small">{h.install.note}</p>
           <div className="cw-actions">
-            <a className="cw-btn cw-btn--primary" href={REPO_URL}>
-              {h.watch.cta}
+            <a className="cw-btn cw-btn--primary" href={RELEASE_URL}>
+              {h.release.cta}
             </a>
           </div>
           <p className="cw-risk">{h.risk.body}</p>
           <Link className="cw-risk-link" href={`${PATHS[t.lang]}/risk`} prefetch={false}>
             {h.risk.cta}
           </Link>
-          <p className="cw-small">{h.watch.how}</p>
+          <p className="cw-small">{h.release.watch}</p>
           <p className="cw-small cw-plan">
             {h.later} {h.open}
           </p>
