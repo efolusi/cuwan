@@ -32,7 +32,7 @@ export const termsPart: LegalPart = {
       head: 'Cuwan',
       blocks: [
         'Cuwan adalah baris perintah yang menjalankan bot grid trading, spot dan futures, di bursa kripto yang Anda tambahkan. Anda, atau agen AI yang Anda jalankan, memakainya di komputer Anda sendiri, jadi bagian [Perangkat lunak yang berjalan di perangkat Anda](#device) berlaku untuknya. Kami tidak menjalankan Cuwan untuk siapa pun, dan Cuwan tidak punya akun untuk masuk.',
-        'Cuwan belum punya rilis: Anda membangunnya dari kode sumbernya. Kode itu diterbitkan di [github.com/sgnd/cuwan](https://github.com/sgnd/cuwan) di bawah GNU Affero General Public License versi 3 (AGPL-3.0), dan lisensi itulah yang mengatur cara Anda memakai, menyalin, mengubah, dan membagikannya. AGPL-3.0 hanya berlaku untuk baris perintah. Situs ini punya lisensinya sendiri (lihat [Situs ini](#site)).',
+        'Cuwan dirilis di GitHub untuk macOS dan Linux, dengan checksum yang ditandatangani, dan Anda juga bisa membangunnya dari kode sumbernya. Kode itu diterbitkan di [github.com/sgnd/cuwan](https://github.com/sgnd/cuwan) di bawah GNU Affero General Public License versi 3 (AGPL-3.0), dan lisensi itulah yang mengatur cara Anda memakai, menyalin, mengubah, dan membagikannya. AGPL-3.0 hanya berlaku untuk baris perintah. Situs ini punya lisensinya sendiri (lihat [Situs ini](#site)).',
         'Cuwan hanya terhubung ke bursa yang Anda tambahkan, dengan kunci yang Anda berikan. Bot, kunci bursa, dan riwayatnya tetap berada di komputer Anda. Kami tidak menerima order, transaksi, saldo, atau kunci apa pun dari Cuwan, dan kami tidak pernah memegang dana Anda.',
       ],
     },

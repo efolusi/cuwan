@@ -36,7 +36,7 @@ export const termsPart: LegalPart = {
       head: 'Cuwan',
       blocks: [
         'Cuwan is a command line that runs grid trading bots, spot and futures, on the crypto exchanges you add. You, or an AI agent you run, use it on your own computer, so [Software that runs on your device](#device) applies to it. We do not run Cuwan for anyone, and Cuwan has no account to sign in to.',
-        'Cuwan has no release yet: you build it from its source code. The code is published at [github.com/sgnd/cuwan](https://github.com/sgnd/cuwan) under the GNU Affero General Public License, version 3 (AGPL-3.0), and that licence governs how you may use, copy, change and share it. The AGPL-3.0 covers the command line only. This website has a licence of its own (see [This website](#site)).',
+        'Cuwan is released on GitHub for macOS and Linux, with signed checksums, and you can also build it from its source code. The code is published at [github.com/sgnd/cuwan](https://github.com/sgnd/cuwan) under the GNU Affero General Public License, version 3 (AGPL-3.0), and that licence governs how you may use, copy, change and share it. The AGPL-3.0 covers the command line only. This website has a licence of its own (see [This website](#site)).',
         'Cuwan connects only to the exchanges you add, with the keys you give it. Its bots, your exchange keys and its history stay on your computer. We receive no order, trade, balance or key from Cuwan, and we never hold your funds.',
       ],
     },

@@ -1,9 +1,9 @@
 /**
  * Product-site copy for Cuwan in English and Indonesian.
  *
- * The landing page (`home`) is the one screen of a product that has no release yet. It says what Cuwan
- * will be, under a line that says it is not available. Its goal sentences say so in their verbs
- * ("will", "is being built", "planned"); the rest says only what holds today. The risk page is a text
+ * The landing page (`home`) is one screen: the released command line (RELEASE_VERSION), how to install
+ * it, what trading can cost, and the parts not built yet under a "Coming soon" label. What it shows as
+ * working is true of that release. The risk page is a text
  * that a lawyer still has to read; it describes the open-source command line `cuwan` at its main branch
  * (CHECKED_COMMIT). The terms and the privacy notice are not here: they are the base text of Efolusi
  * with Cuwan's part in it (src/lib/legal.ts). Nothing here names a gain, a return or
@@ -21,6 +21,12 @@ export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://cuwan.efolu
 // The one contact address for every product.
 export const CONTACT_EMAIL = 'hi@efolusi.com'
 export const REPO_URL = 'https://github.com/sgnd/cuwan'
+
+/** The release of the command line the landing page shows, and where it is. */
+export const RELEASE_VERSION = '1.0.0'
+export const RELEASE_URL = `${REPO_URL}/releases/tag/v${RELEASE_VERSION}`
+/** The install line of the command line's README: it installs the newest signed release. */
+export const INSTALL_COMMAND = `curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/sgnd/cuwan/main/install.sh | sh`
 
 /** The commit of the command line the risk page was written from (`git log -1` on main, 2026-12-19). */
 export const CHECKED_COMMIT = '7581201'
@@ -51,19 +57,21 @@ export type Dictionary = {
   nav: { label: string; home: string; risk: string; github: string; privacy: string; terms: string; theme: string }
   switchLang: { label: string; lang: Locale }
   home: {
-    /** Today: the product is not available. It stands above the headline and labels everything under it as a goal. */
+    /** The release that is out, above the headline. */
     status: string
-    /** Goal: the headline. */
+    /** The headline. */
     title: string
-    /** Goal: who it is for, what it will do, why it should exist. */
+    /** Who it is for, what it does, why it exists, and the exchanges it trades on. */
     lede: string
-    /** Goal: what the paid plan will add, with no price, date or sign-up. */
+    /** How to install it (INSTALL_COMMAND), and the platform that is not built yet. */
+    install: { label: string; note: string }
+    /** The paid parts not built yet, under a "Coming soon" label, with no price, date or sign-up. */
     later: string
-    /** Today: the code is public, under its licence. */
+    /** The code is public, under its licence. */
     open: string
-    /** Today: the one way to hear when it ships, which collects nothing. */
-    watch: { cta: string; how: string }
-    /** Today: what trading can cost, next to the action. */
+    /** The link to the release, and the one way to hear of the next one, which collects nothing. */
+    release: { cta: string; watch: string }
+    /** What trading can cost, next to the action. */
     risk: { body: string; cta: string }
     /** The drawing of a grid: its name for a screen reader and its three labels. */
     ladder: { label: string; sell: string; buy: string; price: string }
@@ -81,7 +89,7 @@ export const copy: Record<Locale, Dictionary> = {
     meta: {
       title: 'Cuwan, grid trading bots you run yourself',
       description:
-        'Cuwan will run grid trading bots on any crypto exchange from your own computer, for you and your AI agent, with the exchange keys kept there. It is in development and not available yet.',
+        'Cuwan runs grid trading bots on crypto exchanges from your own computer, for you and your AI agent, with the exchange keys kept there. Version 1.0.0 is out for macOS and Linux.',
       card: 'Grid trading bots you run yourself, on any exchange.',
     },
     skip: 'Skip to content',
@@ -96,17 +104,21 @@ export const copy: Record<Locale, Dictionary> = {
     },
     switchLang: { label: 'Bahasa Indonesia', lang: 'id' },
     home: {
-      status: 'In development. Not available yet.',
+      status: 'Version 1.0.0 is out for macOS and Linux.',
       title: 'Grid trading bots you run yourself, on any exchange.',
-      lede: 'Hosted grid-bot services run your bots on their servers and hold your exchange keys. Cuwan is being built to run spot and futures grid bots from your own computer instead, with the keys kept there, driven by you or your AI agent.',
-      later: 'Planned after the first release: paid apps for the phone and the web, and a hosted service that keeps a bot running while your computer is off.',
-      open: 'The code is already public on GitHub under AGPL-3.0, so you can read every line that will place an order with your keys.',
-      watch: {
-        cta: 'Watch releases on GitHub',
-        how: 'On GitHub, choose Watch, then Custom, then Releases, and GitHub tells you when the first version is out. This site asks for no email.',
+      lede: 'Hosted grid-bot services run your bots on their servers and hold your exchange keys. Cuwan runs spot and futures grid bots from your own computer instead, with the keys kept there, driven by you or your AI agent. It trades on Binance spot and USD-M futures, and on the Hyperliquid testnet.',
+      install: {
+        label: 'Install on macOS or Linux, amd64 or arm64:',
+        note: 'The script installs a release only when its signature and checksum match. Windows: Coming soon.',
+      },
+      later: 'Coming soon: paid apps for the phone and the web, and a hosted service that keeps a bot running while your computer is off.',
+      open: 'The code is public on GitHub under AGPL-3.0, so you can read every line that places an order with your keys.',
+      release: {
+        cta: 'Download v1.0.0 from GitHub',
+        watch: 'To hear when a new version is out, choose Watch, then Custom, then Releases on GitHub. This site asks for no email.',
       },
       risk: {
-        body: 'Trading can lose all the money you put in. Cuwan will place real orders with your keys, only after a person approves the start, and it is software, not investment advice.',
+        body: 'Trading can lose all the money you put in. Cuwan places real orders with your keys, only after a person approves the start, and it is software, not investment advice.',
         cta: 'Read the risk page',
       },
       ladder: {
@@ -184,7 +196,7 @@ export const copy: Record<Locale, Dictionary> = {
     meta: {
       title: 'Cuwan, bot grid trading yang dijalankan sendiri',
       description:
-        'Cuwan akan menjalankan bot grid trading di bursa kripto mana pun dari komputer sendiri, untuk Anda dan agen AI Anda, dengan kunci bursa tetap di komputer itu. Cuwan masih dikembangkan dan belum tersedia.',
+        'Cuwan menjalankan bot grid trading di bursa kripto dari komputer sendiri, untuk Anda dan agen AI Anda, dengan kunci bursa tetap di komputer itu. Versi 1.0.0 sudah tersedia untuk macOS dan Linux.',
       card: 'Bot grid trading yang dijalankan sendiri, di bursa mana pun.',
     },
     skip: 'Lompat ke konten',
@@ -199,17 +211,21 @@ export const copy: Record<Locale, Dictionary> = {
     },
     switchLang: { label: 'English', lang: 'en' },
     home: {
-      status: 'Masih dikembangkan. Belum tersedia.',
+      status: 'Versi 1.0.0 sudah tersedia untuk macOS dan Linux.',
       title: 'Bot grid trading yang dijalankan sendiri, di bursa mana pun.',
-      lede: 'Layanan bot grid yang dihosting menjalankan bot di peladen mereka dan memegang kunci bursa Anda. Cuwan dibangun untuk menjalankan bot grid spot dan futures dari komputer sendiri, dengan kunci tetap di sana, dikendalikan oleh Anda atau agen AI Anda.',
-      later: 'Direncanakan setelah rilis pertama: aplikasi ponsel dan web berbayar, serta layanan terhosting yang tetap menjalankan bot saat komputer mati.',
-      open: 'Kodenya sudah terbuka di GitHub dengan lisensi AGPL-3.0, jadi setiap baris yang nanti menempatkan order dengan kunci Anda bisa dibaca.',
-      watch: {
-        cta: 'Pantau rilis di GitHub',
-        how: 'Di GitHub, pilih Watch, lalu Custom, lalu Releases, dan GitHub memberi tahu saat versi pertama keluar. Situs ini tidak meminta email.',
+      lede: 'Layanan bot grid yang dihosting menjalankan bot di peladen mereka dan memegang kunci bursa Anda. Cuwan menjalankan bot grid spot dan futures dari komputer sendiri, dengan kunci tetap di sana, dikendalikan oleh Anda atau agen AI Anda. Bursa yang didukung: Binance spot dan futures USD-M, serta testnet Hyperliquid.',
+      install: {
+        label: 'Pasang di macOS atau Linux, amd64 atau arm64:',
+        note: 'Skrip ini hanya memasang rilis yang tanda tangan dan checksum-nya cocok. Windows: segera hadir.',
+      },
+      later: 'Segera hadir: aplikasi ponsel dan web berbayar, serta layanan terhosting yang tetap menjalankan bot saat komputer mati.',
+      open: 'Kodenya terbuka di GitHub dengan lisensi AGPL-3.0, jadi setiap baris yang menempatkan order dengan kunci Anda bisa dibaca.',
+      release: {
+        cta: 'Unduh v1.0.0 dari GitHub',
+        watch: 'Untuk tahu saat versi baru keluar, pilih Watch, lalu Custom, lalu Releases di GitHub. Situs ini tidak meminta email.',
       },
       risk: {
-        body: 'Trading bisa menghabiskan seluruh uang yang dipakai. Cuwan akan menempatkan order sungguhan dengan kunci Anda, hanya setelah orang menyetujui saat bot dimulai, dan Cuwan adalah perangkat lunak, bukan nasihat investasi.',
+        body: 'Trading bisa menghabiskan seluruh uang yang dipakai. Cuwan menempatkan order sungguhan dengan kunci Anda, hanya setelah orang menyetujui saat bot dimulai, dan Cuwan adalah perangkat lunak, bukan nasihat investasi.',
         cta: 'Baca halaman risiko',
       },
       ladder: {
