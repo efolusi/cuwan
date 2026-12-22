@@ -53,8 +53,11 @@ export function LandingPage({ t }: { t: Dictionary }) {
           <p className="cw-status">{h.status}</p>
           <h1 className="cw-title">{h.title}</h1>
           <p className="cw-lede">{h.lede}</p>
-          <p className="cw-install-label">{h.install.label}</p>
-          <pre className="cw-install">
+          <p className="cw-install-label" id="install-label">
+            {h.install.label}
+          </p>
+          {/* The line is wider than the box: a keyboard stop lets it scroll without a mouse. */}
+          <pre className="cw-install" tabIndex={0} role="region" aria-labelledby="install-label">
             <code>{INSTALL_COMMAND}</code>
           </pre>
           <p className="cw-small">{h.install.note}</p>
