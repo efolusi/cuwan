@@ -2,8 +2,15 @@ import Link from 'next/link'
 import { PATHS, REPO_URL, type Dictionary } from '@/lib/copy'
 import { BrandMark } from './BrandMark'
 
-/** One row at every width: the brand, the other language, the theme switch. */
-export function SiteHeader({ t }: { t: Dictionary }) {
+/** The pages each language has, as the part of the path after the language. The home page is ''. */
+export type PagePath = '' | '/risk' | '/privacy' | '/terms'
+
+/**
+ * One row at every width: the brand, the other language, the theme switch. The language switch keeps
+ * the page: /en/risk goes to /id/risk.
+ */
+export function SiteHeader({ t, page }: { t: Dictionary; page: PagePath }) {
+  const other = `${PATHS[t.switchLang.lang]}${page}`
   return (
     <header className="cw-site-header cw-wrap">
       <Link href={PATHS[t.lang]} className="cw-brand" prefetch={false} aria-label={t.nav.home}>
@@ -12,7 +19,7 @@ export function SiteHeader({ t }: { t: Dictionary }) {
       </Link>
       <nav className="cw-head-end" aria-label={t.nav.label}>
         {/* The two languages are two root layouts, so a plain anchor: the click is a full page load. */}
-        <a href={PATHS[t.switchLang.lang]} hrefLang={t.switchLang.lang} lang={t.switchLang.lang} className="cw-head-link">
+        <a href={other} hrefLang={t.switchLang.lang} lang={t.switchLang.lang} className="cw-head-link">
           {t.switchLang.label}
         </a>
         {/* public/theme.js shows this switch and runs it; without that script it stays hidden, never a dead control. */}

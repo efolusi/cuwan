@@ -63,8 +63,13 @@ export type Dictionary = {
     title: string
     /** Who it is for, what it does, why it exists, and the exchanges it trades on. */
     lede: string
-    /** How to install it (INSTALL_COMMAND), and the platform that is not built yet. */
-    install: { label: string; note: string }
+    /** How to install it (INSTALL_COMMAND), the copy button of its box, and the platform that is not built yet. */
+    install: {
+      label: string
+      note: string
+      /** The button's word at rest, after a copy and after a failed one, and what a screen reader hears after a copy. */
+      copy: { label: string; done: string; failed: string; doneStatus: string }
+    }
     /** The paid parts not built yet, under a "Coming soon" label, with no price, date or sign-up. */
     later: string
     /** The code is public, under its licence. */
@@ -110,6 +115,7 @@ export const copy: Record<Locale, Dictionary> = {
       install: {
         label: 'Install on macOS or Linux, amd64 or arm64:',
         note: 'The script installs a release only when its signature and checksum match. Windows: Coming soon.',
+        copy: { label: 'Copy', done: 'Copied', failed: 'Copy failed', doneStatus: 'Install command copied' },
       },
       later: 'Coming soon: paid apps for the phone and the web, and a hosted service that keeps a bot running while your computer is off.',
       open: 'The code is public on GitHub under AGPL-3.0, so you can read every line that places an order with your keys.',
@@ -168,7 +174,7 @@ export const copy: Record<Locale, Dictionary> = {
         },
         {
           title: 'The keys it needs',
-          body: 'Cuwan needs an API key and secret from your exchange, and a wallet key for Hyperliquid (testnet only for now). Make a key that can trade and cannot withdraw. On Binance, Cuwan checks this, and it refuses to start a live bot if the key can withdraw or transfer funds, or if it cannot check.',
+          body: 'Cuwan needs an API key and secret from your exchange, and a wallet key for Hyperliquid, which Cuwan uses on the Hyperliquid testnet today. Hyperliquid mainnet: Coming soon. Make a key that can trade and cannot withdraw. On Binance, Cuwan checks this, and it refuses to start a live bot if the key can withdraw or transfer funds, or if it cannot check.',
         },
         {
           title: 'Where the keys stay',
@@ -217,6 +223,7 @@ export const copy: Record<Locale, Dictionary> = {
       install: {
         label: 'Pasang di macOS atau Linux, amd64 atau arm64:',
         note: 'Skrip ini hanya memasang rilis yang tanda tangan dan checksum-nya cocok. Windows: segera hadir.',
+        copy: { label: 'Salin', done: 'Disalin', failed: 'Gagal menyalin', doneStatus: 'Perintah pemasangan disalin' },
       },
       later: 'Segera hadir: aplikasi ponsel dan web berbayar, serta layanan terhosting yang tetap menjalankan bot saat komputer mati.',
       open: 'Kodenya terbuka di GitHub dengan lisensi AGPL-3.0, jadi setiap baris yang menempatkan order dengan kunci Anda bisa dibaca.',
@@ -275,7 +282,7 @@ export const copy: Record<Locale, Dictionary> = {
         },
         {
           title: 'Kunci yang dibutuhkan',
-          body: 'Cuwan membutuhkan kunci API dan secret dari bursa, dan kunci dompet untuk Hyperliquid (hanya testnet untuk saat ini). Buat kunci yang bisa trading tetapi tidak bisa menarik dana. Di Binance, Cuwan memeriksanya, dan menolak memulai bot live jika kunci bisa menarik atau memindahkan dana, atau jika pemeriksaan tidak bisa dilakukan.',
+          body: 'Cuwan membutuhkan kunci API dan secret dari bursa, dan kunci dompet untuk Hyperliquid, yang saat ini dipakai Cuwan di testnet Hyperliquid. Hyperliquid mainnet: segera hadir. Buat kunci yang bisa trading tetapi tidak bisa menarik dana. Di Binance, Cuwan memeriksanya, dan menolak memulai bot live jika kunci bisa menarik atau memindahkan dana, atau jika pemeriksaan tidak bisa dilakukan.',
         },
         {
           title: 'Tempat kunci disimpan',

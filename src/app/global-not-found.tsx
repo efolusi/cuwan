@@ -18,7 +18,8 @@ export const viewport = siteViewport
 export default function GlobalNotFound() {
   return (
     <RootDocument lang="en">
-      <SiteHeader t={t} />
+      {/* The 404 is English only, so the other language is its home page. */}
+      <SiteHeader t={t} page="" />
       <main id="main" tabIndex={-1} className="cw-wrap cw-legal">
         <p className="cw-crumb">404</p>
         <h1>{t.notFound.title}</h1>

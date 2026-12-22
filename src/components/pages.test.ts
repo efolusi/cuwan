@@ -63,12 +63,37 @@ describe.each(LOCALES)('the landing page (%s)', (lang: Locale) => {
     expect(textOf(main)).toContain(t.home.install.note)
   })
 
-  it('lets the keyboard reach the install box, so the long line can be scrolled without a mouse', () => {
+  it('names the install box by its label, with no keyboard stop now that the line wraps and nothing scrolls', () => {
     const box = /<pre([^>]*)>/.exec(main)?.[1] ?? ''
-    expect(box).toMatch(/tabindex="0"/i)
+    expect(box).not.toMatch(/tabindex/i)
     expect(box).toMatch(/role="region"/)
     const label = /aria-labelledby="([^"]+)"/.exec(box)?.[1]
     expect(main).toMatch(new RegExp(`<p[^>]*id="${label}"[^>]*>${t.home.install.label}</p>`))
+  })
+
+  it('breaks the install line only at a space or after a slash of the address, never inside a flag', () => {
+    const code = /<code>([\s\S]*?)<\/code>/.exec(/<pre[^>]*>([\s\S]*?)<\/pre>/.exec(main)?.[1] ?? '')?.[1] ?? ''
+    // Every piece of the line sits in a word that does not break; between them only a space or <wbr/>.
+    const pieces = [...code.matchAll(/<span class="cw-word">([^<]*)<\/span>/g)].map((m) => textOf(m[1]))
+    expect(code.replace(/<span class="cw-word">[^<]*<\/span>/g, '').replace(/<wbr\/>/g, '').trim()).toMatch(/^ *$/)
+    expect(pieces).toContain('--tlsv1.2')
+    expect(pieces).toContain('-fsSL')
+    expect(pieces).toContain('https://')
+    expect(pieces.join('')).toBe(INSTALL_COMMAND.replace(/ /g, ''))
+  })
+
+  it('has a copy button for the install line, in its own language, with a status a screen reader hears', () => {
+    const box = /<div class="cw-install-box">([\s\S]*?)<\/div>/.exec(main)?.[1] ?? ''
+    expect(box).toContain('<pre')
+    const button = /<button([^>]*)>([\s\S]*?)<\/button>/.exec(box)
+    expect(button, 'no button in the install box').not.toBeNull()
+    expect(button![1]).toMatch(/type="button"/)
+    expect(textOf(button![2]).trim()).toBe(t.home.install.copy.label)
+    // Without the script it cannot copy, so it is hidden until React runs: never a dead control.
+    expect(button![1]).toMatch(/\shidden=""/)
+    // The status region is in the page from the start, empty, so the word put in it later is read out.
+    expect(box).toMatch(/<span class="cw-sr" role="status"><\/span>/)
+    expect(Object.keys(t.home.install.copy).sort()).toEqual(['done', 'doneStatus', 'failed', 'label'])
   })
 
   it('links the release as its one action, and collects nothing', () => {
@@ -78,6 +103,8 @@ describe.each(LOCALES)('the landing page (%s)', (lang: Locale) => {
     expect(primary[0].text).toBe(t.home.release.cta)
     expect(textOf(main)).toContain(t.home.release.watch)
     expect(main).not.toMatch(/<form[\s>]|<input[\s>]/)
+    // The copy button is the one other control, and it is a button, not a link.
+    expect(main.match(/<button[\s>]/g)).toHaveLength(1)
   })
 
   it('says trading can lose money next to the action, and links the risk page from there and from the footer', () => {
@@ -139,9 +166,30 @@ describe.each(LOCALES)('the landing page (%s)', (lang: Locale) => {
     const switchTag = /<a [^>]*hreflang="[a-z]+"[^>]*>/i.exec(html)?.[0] ?? ''
     expect(switchTag).toContain(`href="${PATHS[t.switchLang.lang]}"`)
     // next/link would add no attribute here, so the proof is in the source: the chrome imports Link
-    // for pages inside one language only, and the switch is an <a>.
+    // for pages inside one language only, and the switch is an <a> to the same page in the other language.
     const chrome = readFileSync('src/components/SiteChrome.tsx', 'utf8')
-    expect(chrome).toMatch(/<a href=\{PATHS\[t\.switchLang\.lang\]\}/)
+    expect(chrome).toMatch(/const other = `\$\{PATHS\[t\.switchLang\.lang\]\}\$\{page\}`/)
+    expect(chrome).toMatch(/<a href=\{other\} hrefLang=\{t\.switchLang\.lang\}/)
+  })
+})
+
+describe.each(LOCALES)('the language switch on every page (%s)', (lang: Locale) => {
+  const other = copy[lang].switchLang.lang
+  const switchHref = (html: string) => anchorsOf(headerOf(html)).find((a) => /hreflang=/i.test(a.attrs))?.href
+
+  it('goes from the home page to the home page of the other language', () => {
+    expect(switchHref(render(HOME[lang]))).toBe(PATHS[other])
+  })
+
+  it.each(['risk', 'privacy', 'terms'] as const)('keeps the %s page: it goes to the same page in the other language', (kind) => {
+    expect(switchHref(render(PAGES[lang][kind]))).toBe(`${PATHS[other]}/${kind}`)
+  })
+})
+
+describe('the language switch on the 404', () => {
+  it('goes to the Indonesian home page, as the 404 has no page of its own in Indonesian', () => {
+    const header = headerOf(render(GlobalNotFound))
+    expect(anchorsOf(header).find((a) => /hreflang=/i.test(a.attrs))?.href).toBe(PATHS.id)
   })
 })
 

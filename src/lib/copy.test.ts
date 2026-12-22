@@ -459,6 +459,16 @@ describe('the numbers on the page', () => {
     expect(source('internal/live/guard.go')).toMatch(new RegExp(`spotDrop = ${SPOT_DROP_PERCENT / 100}\\b`))
   })
 
+  it.skipIf(!have)('match what the command line does with Hyperliquid: it uses the testnet, not yet mainnet', () => {
+    // The risk page says Cuwan uses the Hyperliquid testnet today and Hyperliquid mainnet is Coming soon.
+    for (const lang of LOCALES) {
+      const keys = copy[lang].riskPage.sections.find((s) => /Hyperliquid mainnet/.test(s.body))?.body ?? ''
+      expect(keys, lang).toMatch(lang === 'en' ? /Cuwan uses on the Hyperliquid testnet today/ : /dipakai Cuwan di testnet Hyperliquid/)
+    }
+    expect(source('internal/exchangex/exchangex.go')).toContain('func TestnetOnly(venue string) bool { return venue == "hyperliquid" }')
+    expect(source('internal/cli/run.go')).toContain('if exchangex.TestnetOnly(x.Venue) && !x.Testnet {')
+  })
+
   it.skipIf(!have)('match the licence the page names', () => {
     // The landing page and the footer say the code is open under AGPL-3.0.
     expect(source('LICENSE')).toMatch(/^\s*GNU AFFERO GENERAL PUBLIC LICENSE\s+Version 3,/)
@@ -657,7 +667,7 @@ describe('what a dry run and a live start do', () => {
 describe('the Indonesian words of the shared word list', () => {
   const id = () => own('id').map(([, text]) => text)
 
-  it('use map, peladen and rantai kunci, one verb for placing an order, and no "baru testnet"', () => {
+  it('use map, peladen and rantai kunci, one verb for placing an order, and no "baru testnet" or "hanya testnet"', () => {
     const all = id().join('\n')
     expect(all).not.toMatch(/\bfolder\b/i)
     expect(all).not.toMatch(/\bserver\b/i)
@@ -667,12 +677,24 @@ describe('the Indonesian words of the shared word list', () => {
     expect(all).not.toMatch(/(?:memasang|dipasang|pasang) order|order (?:yang )?(?:akan )?dipasang/i)
     expect(all).toContain('rantai kunci macOS')
     expect(all).toContain('Peladen')
-    expect(all).toContain('hanya testnet untuk saat ini')
+    expect(all).not.toMatch(/hanya testnet/i)
+    expect(all).toContain('Hyperliquid mainnet: segera hadir')
   })
 
   it('do not tell the reader to put money at risk', () => {
     expect(id().join('\n')).not.toMatch(/Pakai hanya uang/i)
     expect(own('en').map(([, text]) => text).join('\n')).not.toMatch(/Use only money/i)
+  })
+})
+
+describe('the risk page about Hyperliquid', () => {
+  const keys = (lang: Locale) => copy[lang].riskPage.sections.find((s) => /^(The keys it needs|Kunci yang dibutuhkan)$/.test(s.title))?.body ?? ''
+
+  it('says the testnet works today and mainnet is Coming soon, under the agreed label', () => {
+    // The two languages say the same thing: Cuwan uses the Hyperliquid testnet today.
+    expect(keys('en')).toContain('a wallet key for Hyperliquid, which Cuwan uses on the Hyperliquid testnet today. Hyperliquid mainnet: Coming soon.')
+    expect(keys('id')).toContain('kunci dompet untuk Hyperliquid, yang saat ini dipakai Cuwan di testnet Hyperliquid. Hyperliquid mainnet: segera hadir.')
+    for (const lang of LOCALES) expect(keys(lang)).not.toMatch(/testnet only for now|untuk saat ini\)/)
   })
 })
 

@@ -250,7 +250,11 @@ button {
   text-wrap: pretty;
 }
 
-/* The install line: one command in a box that scrolls sideways on a narrow screen, never wraps. */
+/*
+ * The install line: one command that wraps inside its box, so it shows whole at every width, with the
+ * copy button beside it (under it on a phone). It breaks at a space or after a slash of the address,
+ * never at the hyphen of a flag (.cw-word); the button copies it as one line.
+ */
 .cw-install-label {
   margin: var(--space-5) 0 var(--space-2);
   font-size: var(--text-sm);
@@ -258,17 +262,82 @@ button {
   color: var(--cw-ink);
 }
 
-.cw-install {
-  margin: 0;
-  padding: var(--space-3) var(--space-4);
+.cw-install-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
   border: 1px solid var(--cw-edge);
   border-radius: var(--radius-md);
   background: var(--cw-sunken);
+}
+
+.cw-install {
+  flex: 1 1 16rem;
+  min-width: 0;
+  margin: 0;
+  padding-block: var(--space-2);
   font-family: var(--font-mono);
   font-size: var(--text-sm);
   line-height: 1.5;
-  overflow-x: auto;
-  white-space: pre;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Meridian's small secondary button, raised to the tap size of the site's other targets. */
+.cw-copy.ef-btn {
+  flex: none;
+  height: auto;
+  min-height: 44px;
+  min-width: 44px;
+  background: var(--cw-paper);
+}
+
+/*
+ * The rule above sits outside Meridian's layer, so it would beat Meridian's own hover and pressed fills;
+ * they are set again here. The focus ring is the site's outline alone: Meridian's ring (a box shadow)
+ * would draw a second one around it.
+ */
+@media (hover: hover) {
+  .cw-copy.ef-btn:hover {
+    background: var(--surface-sunken);
+  }
+}
+
+.cw-copy.ef-btn:active {
+  background: var(--state-pressed);
+}
+
+.cw-copy.ef-btn:focus-visible {
+  box-shadow: none;
+}
+
+/*
+ * Hidden until React runs, but it keeps its place, so the text under the box does not move when it
+ * shows (a layout shift on a phone, where it sits under the line). Hidden this way it cannot be seen,
+ * focused or read out. Meridian's button sets its own display, so the browser's [hidden] is not enough.
+ */
+.cw-copy[hidden] {
+  display: inline-flex;
+  visibility: hidden;
+}
+
+.cw-copy[data-copy-state='done'] {
+  color: var(--status-success-text);
+}
+
+/* Text for a screen reader only: the status of the copy button. */
+.cw-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* What trading can cost sits right under the action, in the ink of the headline, with the way to read more. */
@@ -442,17 +511,25 @@ button {
   line-height: 1.5;
 }
 
+/*
+ * The links of the footer: each one's target is its word plus the same padding on both sides, so the
+ * space between two words is the same everywhere (twice the padding). A short word still gets 44 px,
+ * centred, and the row starts at the text edge of the column.
+ */
 .cw-foot {
   display: flex;
   flex-wrap: wrap;
-  column-gap: var(--space-3);
+  column-gap: 0;
+  margin-inline: calc(-1 * var(--space-3));
 }
 
 .cw-foot a {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   min-height: 44px;
   min-width: 44px;
+  padding-inline: var(--space-3);
   color: var(--cw-muted);
   text-decoration: none;
 }

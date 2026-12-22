@@ -91,7 +91,7 @@ function RiskText({ doc }: { doc: RiskPage }) {
 export function LegalPage({ t, kind }: { t: Dictionary; kind: 'privacy' | 'terms' | 'risk' }) {
   return (
     <>
-      <SiteHeader t={t} />
+      <SiteHeader t={t} page={`/${kind}`} />
       <main id="main" tabIndex={-1} className="cw-wrap cw-legal">
         <p className="cw-crumb">
           <Link href={PATHS[t.lang]} prefetch={false}>
