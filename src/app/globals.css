@@ -285,12 +285,6 @@ button {
   overflow-wrap: anywhere;
 }
 
-/* The ring of the focused box sits on the box around it, not on the text. */
-.cw-install:focus-visible {
-  outline-offset: var(--space-2);
-  border-radius: var(--radius-sm);
-}
-
 /* Meridian's small secondary button, raised to the tap size of the site's other targets. */
 .cw-copy.ef-btn {
   flex: none;
@@ -300,9 +294,33 @@ button {
   background: var(--cw-paper);
 }
 
-/* Hidden until React runs: Meridian's button sets its own display, which would beat the browser's [hidden]. */
+/*
+ * The rule above sits outside Meridian's layer, so it would beat Meridian's own hover and pressed fills;
+ * they are set again here. The focus ring is the site's outline alone: Meridian's ring (a box shadow)
+ * would draw a second one around it.
+ */
+@media (hover: hover) {
+  .cw-copy.ef-btn:hover {
+    background: var(--surface-sunken);
+  }
+}
+
+.cw-copy.ef-btn:active {
+  background: var(--state-pressed);
+}
+
+.cw-copy.ef-btn:focus-visible {
+  box-shadow: none;
+}
+
+/*
+ * Hidden until React runs, but it keeps its place, so the text under the box does not move when it
+ * shows (a layout shift on a phone, where it sits under the line). Hidden this way it cannot be seen,
+ * focused or read out. Meridian's button sets its own display, so the browser's [hidden] is not enough.
+ */
 .cw-copy[hidden] {
-  display: none;
+  display: inline-flex;
+  visibility: hidden;
 }
 
 .cw-copy[data-copy-state='done'] {

@@ -459,8 +459,12 @@ describe('the numbers on the page', () => {
     expect(source('internal/live/guard.go')).toMatch(new RegExp(`spotDrop = ${SPOT_DROP_PERCENT / 100}\\b`))
   })
 
-  it.skipIf(!have)('match what the command line does with Hyperliquid: its testnet works, its mainnet does not yet', () => {
-    // The risk page says Hyperliquid works on its testnet today and its mainnet is Coming soon.
+  it.skipIf(!have)('match what the command line does with Hyperliquid: it uses the testnet, not yet mainnet', () => {
+    // The risk page says Cuwan uses the Hyperliquid testnet today and Hyperliquid mainnet is Coming soon.
+    for (const lang of LOCALES) {
+      const keys = copy[lang].riskPage.sections.find((s) => /Hyperliquid mainnet/.test(s.body))?.body ?? ''
+      expect(keys, lang).toMatch(lang === 'en' ? /Cuwan uses on the Hyperliquid testnet today/ : /dipakai Cuwan di testnet Hyperliquid/)
+    }
     expect(source('internal/exchangex/exchangex.go')).toContain('func TestnetOnly(venue string) bool { return venue == "hyperliquid" }')
     expect(source('internal/cli/run.go')).toContain('if exchangex.TestnetOnly(x.Venue) && !x.Testnet {')
   })
@@ -687,8 +691,9 @@ describe('the risk page about Hyperliquid', () => {
   const keys = (lang: Locale) => copy[lang].riskPage.sections.find((s) => /^(The keys it needs|Kunci yang dibutuhkan)$/.test(s.title))?.body ?? ''
 
   it('says the testnet works today and mainnet is Coming soon, under the agreed label', () => {
-    expect(keys('en')).toContain('a wallet key for Hyperliquid, which works on its testnet today. Hyperliquid mainnet: Coming soon.')
-    expect(keys('id')).toContain('kunci dompet untuk Hyperliquid, yang saat ini bisa dipakai di testnet-nya. Hyperliquid mainnet: segera hadir.')
+    // The two languages say the same thing: Cuwan uses the Hyperliquid testnet today.
+    expect(keys('en')).toContain('a wallet key for Hyperliquid, which Cuwan uses on the Hyperliquid testnet today. Hyperliquid mainnet: Coming soon.')
+    expect(keys('id')).toContain('kunci dompet untuk Hyperliquid, yang saat ini dipakai Cuwan di testnet Hyperliquid. Hyperliquid mainnet: segera hadir.')
     for (const lang of LOCALES) expect(keys(lang)).not.toMatch(/testnet only for now|untuk saat ini\)/)
   })
 })

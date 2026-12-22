@@ -102,9 +102,27 @@ describe('the install box', () => {
     expect(box).not.toMatch(/white-space:\s*pre\s*;/)
   })
 
-  it('keeps the copy button hidden until the script runs, over the display of a Meridian button', () => {
+  it('keeps the copy button hidden until the script runs, in its place, so nothing moves when it shows', () => {
     // Without JavaScript the button could not copy; .ef-btn sets display, which beats the browser's [hidden].
-    expect(rule('.cw-copy[hidden]')).toMatch(/display:\s*none/)
+    // visibility (not display: none) keeps its box, so the text under it does not shift on load.
+    const hidden = rule('.cw-copy[hidden]')
+    expect(hidden).toMatch(/visibility:\s*hidden/)
+    expect(hidden).not.toMatch(/display:\s*none/)
+  })
+
+  it("keeps Meridian's hover and pressed fills over the site's own fill of the copy button", () => {
+    // .cw-copy.ef-btn is outside Meridian's layer, so its background beats Meridian's :hover and :active.
+    expect(rule('.cw-copy.ef-btn:hover')).toMatch(/background:\s*var\(--surface-sunken\)/)
+    // Only where a pointer hovers: on touch a :hover stays after a tap.
+    expect(css).toMatch(/@media \(hover: hover\) \{\s*\.cw-copy\.ef-btn:hover \{/)
+    expect(rule('.cw-copy.ef-btn:active')).toMatch(/background:\s*var\(--state-pressed\)/)
+    // Both come after the fill they override.
+    expect(css.indexOf('.cw-copy.ef-btn:hover')).toBeGreaterThan(css.indexOf('.cw-copy.ef-btn {'))
+    expect(css.indexOf('.cw-copy.ef-btn:active')).toBeGreaterThan(css.indexOf('.cw-copy.ef-btn {'))
+  })
+
+  it("draws one focus ring on the copy button: the site's outline, not Meridian's shadow as well", () => {
+    expect(rule('.cw-copy.ef-btn:focus-visible')).toMatch(/box-shadow:\s*none/)
   })
 
   it('gives the copy button a target of 44 px', () => {

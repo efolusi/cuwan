@@ -174,7 +174,7 @@ export const copy: Record<Locale, Dictionary> = {
         },
         {
           title: 'The keys it needs',
-          body: 'Cuwan needs an API key and secret from your exchange, and a wallet key for Hyperliquid, which works on its testnet today. Hyperliquid mainnet: Coming soon. Make a key that can trade and cannot withdraw. On Binance, Cuwan checks this, and it refuses to start a live bot if the key can withdraw or transfer funds, or if it cannot check.',
+          body: 'Cuwan needs an API key and secret from your exchange, and a wallet key for Hyperliquid, which Cuwan uses on the Hyperliquid testnet today. Hyperliquid mainnet: Coming soon. Make a key that can trade and cannot withdraw. On Binance, Cuwan checks this, and it refuses to start a live bot if the key can withdraw or transfer funds, or if it cannot check.',
         },
         {
           title: 'Where the keys stay',
@@ -282,7 +282,7 @@ export const copy: Record<Locale, Dictionary> = {
         },
         {
           title: 'Kunci yang dibutuhkan',
-          body: 'Cuwan membutuhkan kunci API dan secret dari bursa, dan kunci dompet untuk Hyperliquid, yang saat ini bisa dipakai di testnet-nya. Hyperliquid mainnet: segera hadir. Buat kunci yang bisa trading tetapi tidak bisa menarik dana. Di Binance, Cuwan memeriksanya, dan menolak memulai bot live jika kunci bisa menarik atau memindahkan dana, atau jika pemeriksaan tidak bisa dilakukan.',
+          body: 'Cuwan membutuhkan kunci API dan secret dari bursa, dan kunci dompet untuk Hyperliquid, yang saat ini dipakai Cuwan di testnet Hyperliquid. Hyperliquid mainnet: segera hadir. Buat kunci yang bisa trading tetapi tidak bisa menarik dana. Di Binance, Cuwan memeriksanya, dan menolak memulai bot live jika kunci bisa menarik atau memindahkan dana, atau jika pemeriksaan tidak bisa dilakukan.',
         },
         {
           title: 'Tempat kunci disimpan',

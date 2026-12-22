@@ -63,9 +63,9 @@ describe.each(LOCALES)('the landing page (%s)', (lang: Locale) => {
     expect(textOf(main)).toContain(t.home.install.note)
   })
 
-  it('lets the keyboard reach the install box, so the long line can be scrolled without a mouse', () => {
+  it('names the install box by its label, with no keyboard stop now that the line wraps and nothing scrolls', () => {
     const box = /<pre([^>]*)>/.exec(main)?.[1] ?? ''
-    expect(box).toMatch(/tabindex="0"/i)
+    expect(box).not.toMatch(/tabindex/i)
     expect(box).toMatch(/role="region"/)
     const label = /aria-labelledby="([^"]+)"/.exec(box)?.[1]
     expect(main).toMatch(new RegExp(`<p[^>]*id="${label}"[^>]*>${t.home.install.label}</p>`))

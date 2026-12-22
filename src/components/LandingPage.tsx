@@ -60,7 +60,7 @@ export function LandingPage({ t }: { t: Dictionary }) {
           </p>
           {/* The line wraps at a space or after a slash, so it shows whole at every width; the button copies it as one line. */}
           <div className="cw-install-box">
-            <pre className="cw-install" tabIndex={0} role="region" aria-labelledby="install-label">
+            <pre className="cw-install" role="region" aria-labelledby="install-label">
               <code>
                 <Words line={INSTALL_COMMAND} />
               </code>
