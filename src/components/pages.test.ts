@@ -63,6 +63,14 @@ describe.each(LOCALES)('the landing page (%s)', (lang: Locale) => {
     expect(textOf(main)).toContain(t.home.install.note)
   })
 
+  it('lets the keyboard reach the install box, so the long line can be scrolled without a mouse', () => {
+    const box = /<pre([^>]*)>/.exec(main)?.[1] ?? ''
+    expect(box).toMatch(/tabindex="0"/i)
+    expect(box).toMatch(/role="region"/)
+    const label = /aria-labelledby="([^"]+)"/.exec(box)?.[1]
+    expect(main).toMatch(new RegExp(`<p[^>]*id="${label}"[^>]*>${t.home.install.label}</p>`))
+  })
+
   it('links the release as its one action, and collects nothing', () => {
     const primary = anchors.filter((a) => /cw-btn--primary/.test(a.attrs))
     expect(primary.map((a) => a.href)).toEqual([RELEASE_URL])
