@@ -20,9 +20,8 @@ import type { NextConfig } from 'next'
  * - requests: none from the page itself; Next fetches page data from the same origin (`connect-src 'self'`).
  *
  * static.cloudflareinsights.com and cloudflareinsights.com belong to Cloudflare Web Analytics, which
- * the privacy notice does not name while it is off (src/lib/legal.test.ts holds the two together). If it is switched on, Cloudflare adds its beacon
- * to the HTML and the beacon posts to its own host; both must be allowed or it fills the console with
- * violations. It is not on today.
+ * is on: Cloudflare adds its beacon to the HTML, so both hosts must be allowed. The privacy notice names it
+ * (src/lib/legal.test.ts).
  *
  * Tests pin every directive (src/next-config.test.ts) and fail when a page would need more than
  * this allows (src/csp.test.ts). `pnpm run check:build` reads the same policy from a build.
