@@ -55,14 +55,27 @@ describe.each(LOCALES)("Cuwan's part of the terms and the privacy notice (%s)", 
     expect(partText(lang, 'terms')).toContain(sentence[lang])
   })
 
-  it('names no visit statistics while the site has Web Analytics switched off', () => {
-    // next.config.ts records the state: the policy allows the hosts, and the switch is off today.
-    const off = /It is not on today\./.test(readFileSync('next.config.ts', 'utf8'))
-    expect(off).toBe(true)
-    expect(partText(lang, 'privacy')).not.toMatch(/analytics|statistic|statistik/i)
+  // Cloudflare Web Analytics is on: Cloudflare adds its beacon to the live pages, so the notice names it.
+  it('names the visit statistics, in the wording efolusi.com uses', () => {
+    const sentence = {
+      en: '**Visit statistics:** Cloudflare Web Analytics runs on this website. It reports page views and page load times to Cloudflare and sets no cookie. Legal basis: legitimate interests, to see how the website is used and how fast it loads.',
+      id: '**Statistik kunjungan:** Web Analytics milik Cloudflare berjalan di situs web ini. Web Analytics melaporkan kunjungan halaman dan waktu muat halaman kepada Cloudflare dan tidak memasang cookie. Dasar pemrosesan: kepentingan yang sah, untuk melihat cara situs web dipakai dan seberapa cepat situs web dimuat.',
+    }
+    expect(partText(lang, 'privacy')).toContain(sentence[lang])
+    const provider = { en: 'request logs and visit statistics).', id: 'log permintaan, dan statistik kunjungan).' }
+    expect(partText(lang, 'privacy')).toContain(provider[lang])
   })
 
-  it('gives the period of the language cookie that src/middleware.ts sets, and no other period', () => {
+  const LOG_PERIOD = {
+    en: 'Request logs stay in our Cloudflare account for at most 7 days, and we keep no other copy.',
+    id: 'Log permintaan tersimpan di akun Cloudflare kami paling lama 7 hari, dan kami tidak menyimpan salinan lain.',
+  }
+
+  it('says how long the request logs are kept', () => {
+    expect(partText(lang, 'privacy')).toContain(LOG_PERIOD[lang])
+  })
+
+  it('gives the period of the language cookie that src/middleware.ts sets, and besides the request logs no other period', () => {
     const middleware = readFileSync('src/middleware.ts', 'utf8')
     const product = /const YEAR = ([\d\s*]+)\n/.exec(middleware)?.[1] ?? ''
     expect(middleware).toContain('maxAge: YEAR')
@@ -72,7 +85,7 @@ describe.each(LOCALES)("Cuwan's part of the terms and the privacy notice (%s)", 
       en: /\b(?:one|two|three|four|five|six|\d+) (?:years?|months?|weeks?|days?)\b/g,
       id: /\b(?:satu|dua|tiga|empat|lima|enam|\d+) (?:tahun|bulan|minggu|hari)\b/g,
     }
-    const found = [...partText(lang, 'privacy').matchAll(periods[lang])].map((m) => m[0])
+    const found = [...partText(lang, 'privacy').replace(LOG_PERIOD[lang], '').matchAll(periods[lang])].map((m) => m[0])
     expect(found.length).toBeGreaterThanOrEqual(2)
     for (const period of found) expect(period).toBe(lang === 'en' ? 'one year' : 'satu tahun')
   })
@@ -85,8 +98,8 @@ describe.each(LOCALES)("Cuwan's part of the terms and the privacy notice (%s)", 
  */
 const CLAIMS = {
   signIn: {
-    en: /\b(?:sign[ -]?in|log[ -]?in|sign[ -]?up|account|accounts)\b/i,
-    id: /\b(?:masuk|login|daftar|akun)\b/i,
+    en: /\b(?:sign[ -]?in|log[ -]?in|sign[ -]?up|(?<!Cloudflare )accounts?)\b/i,
+    id: /\b(?:masuk|login|daftar|akun(?! Cloudflare))\b/i,
   },
   profit: {
     en: /\b(?:profits?|profitable|earn\w*|income|returns?|gains?|yield\w*|guarantee\w*|passive)\b/i,
