@@ -4,7 +4,7 @@ The public product site for Cuwan: a landing page, a risk page, privacy and term
 It is a Next.js site built with OpenNext and served by the Cloudflare Worker `cuwan` (`wrangler.jsonc`).
 
 The landing page is one screen about the open-source command line [`cuwan`](https://github.com/sgnd/cuwan): the release
-that is out (`RELEASE_VERSION` in `src/lib/copy.ts`), its install line, a link to that release, what trading can cost,
+that is out (`RELEASE_VERSION` in `src/lib/copy.ts`), its install line with a copy button, a link to that release, what trading can cost,
 and the parts not built yet under a "Coming soon" label. A test checks that the page names a part that is not built only
 under that label. The risk page describes the command line at the commit it was written from.
 
@@ -16,11 +16,13 @@ choice made with the switch in the header after that. Without JavaScript the dev
 switch is hidden.
 
 Colours, type, spacing and corners come from the Meridian design system (`@efolusi/meridian`, pinned to an exact
-version in `package.json`). The site uses no Meridian component: `src/app/globals.css` imports its stylesheet and reads
-its tokens by name. A test fails when a token it reads is not in the installed version, and another when the browser
+version in `package.json`). `src/app/globals.css` imports its stylesheet and reads its tokens by name. The one Meridian
+component is the Button of the install line's copy button (`src/components/CopyCommand.tsx`), which shows only once
+JavaScript runs. A test fails when a token it reads is not in the installed version, and another when the browser
 bar colour in `src/lib/metadata.ts` no longer matches the page colour.
 
 Each language is its own root layout (`src/app/en`, `src/app/id`), so every page is prerendered with the right `<html lang>`.
+The language switch in the header goes to the same page in the other language (`/en/risk` to `/id/risk`).
 `/` has no page: the middleware sends it to `/en` or `/id` from a stored language or the visitor's country.
 
 ## Develop

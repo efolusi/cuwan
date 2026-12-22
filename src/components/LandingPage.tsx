@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import { INSTALL_COMMAND, PATHS, RELEASE_URL, type Dictionary } from '@/lib/copy'
+import { CopyCommand } from './CopyCommand'
+import { Words } from './Inline'
 import { SiteFooter, SiteHeader } from './SiteChrome'
 
 /*
@@ -47,7 +49,7 @@ export function LandingPage({ t }: { t: Dictionary }) {
   const h = t.home
   return (
     <>
-      <SiteHeader t={t} />
+      <SiteHeader t={t} page="" />
       <main id="main" tabIndex={-1} className="cw-wrap cw-home">
         <div className="cw-pitch">
           <p className="cw-status">{h.status}</p>
@@ -56,10 +58,15 @@ export function LandingPage({ t }: { t: Dictionary }) {
           <p className="cw-install-label" id="install-label">
             {h.install.label}
           </p>
-          {/* The line is wider than the box: a keyboard stop lets it scroll without a mouse. */}
-          <pre className="cw-install" tabIndex={0} role="region" aria-labelledby="install-label">
-            <code>{INSTALL_COMMAND}</code>
-          </pre>
+          {/* The line wraps at a space or after a slash, so it shows whole at every width; the button copies it as one line. */}
+          <div className="cw-install-box">
+            <pre className="cw-install" tabIndex={0} role="region" aria-labelledby="install-label">
+              <code>
+                <Words line={INSTALL_COMMAND} />
+              </code>
+            </pre>
+            <CopyCommand text={INSTALL_COMMAND} t={h.install.copy} />
+          </div>
           <p className="cw-small">{h.install.note}</p>
           <div className="cw-actions">
             <a className="cw-btn cw-btn--primary" href={RELEASE_URL}>
