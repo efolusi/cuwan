@@ -16,9 +16,10 @@ choice made with the switch in the header after that. Without JavaScript the dev
 switch is hidden.
 
 Colours, type, spacing and corners come from the Meridian design system (`@efolusi/meridian`, pinned to an exact
-version in `package.json`). `src/app/globals.css` imports its stylesheet and reads its tokens by name. The one Meridian
-component is the Button of the install line's copy button (`src/components/CopyCommand.tsx`), which shows only once
-JavaScript runs. A test fails when a token it reads is not in the installed version, and another when the browser
+version in `package.json`). `src/app/globals.css` imports its tokens and base layer (`base.css`, which also draws the
+focus ring) and reads the tokens by name. The one Meridian component is the Button of the install line's copy button
+(`src/components/CopyCommand.tsx`), which imports the Button's own stylesheet and its three icons one by one, and shows
+only once JavaScript runs. A test fails when a token it reads is not in the installed version, and another when the browser
 bar colour in `src/lib/metadata.ts` no longer matches the page colour.
 
 Each language is its own root layout (`src/app/en`, `src/app/id`), so every page is prerendered with the right `<html lang>`.

@@ -59,7 +59,7 @@ describe.each(LOCALES)("Cuwan's part of the terms and the privacy notice (%s)", 
   })
 
   // Cloudflare Web Analytics is on: Cloudflare adds its beacon to the live pages, so the notice shows the
-  // base text's paragraph about it, and no paragraph of its own.
+  // base text's paragraph about it, no paragraph of its own, and names it among Cloudflare's jobs.
   it("shows the base text's visit statistics paragraph once, and writes none of its own", () => {
     const opening = {
       en: '**Visit statistics:** Cloudflare Web Analytics runs on the site.',
@@ -69,7 +69,18 @@ describe.each(LOCALES)("Cuwan's part of the terms and the privacy notice (%s)", 
     const site = LEGAL[lang].privacy.sections.find((section) => section.id === 'site')
     const items = site?.blocks.flatMap((block) => (typeof block === 'string' ? [] : block.ul)) ?? []
     expect(items.filter((item) => item === BASE[lang].webAnalytics)).toHaveLength(1)
-    expect(partText(lang, 'privacy').replace(BASE[lang].webAnalytics, '')).not.toMatch(/analytics|statistic|statistik/i)
+    expect(partText(lang, 'privacy').replace(BASE[lang].webAnalytics, '').replace(PROVIDER[lang], '')).not.toMatch(
+      /analytics|statistic|statistik/i,
+    )
+  })
+
+  // The same list of Cloudflare's jobs as efolusi.com's provider line, which ends with the visit statistics.
+  const PROVIDER = {
+    en: 'Service provider for cuwan.efolusi.com: Cloudflare (delivery, protection, request logs and visit statistics).',
+    id: 'Penyedia layanan untuk cuwan.efolusi.com: Cloudflare (penyajian, perlindungan, log permintaan, dan statistik kunjungan).',
+  }
+  it('names the visit statistics among the jobs of Cloudflare, as efolusi.com does', () => {
+    expect(partText(lang, 'privacy')).toContain(PROVIDER[lang])
   })
 
   it.each(['terms', 'privacy'] as const)('%s shows the day it last changed', (kind) => {

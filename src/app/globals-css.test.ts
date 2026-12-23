@@ -32,6 +32,13 @@ function withImports(file: string): string {
   return text.replace(/@import\s+["']([^"']+)["'][^;]*;/g, (_, spec: string) => withImports(resolve(dirname(file), spec)))
 }
 
+/** The Meridian stylesheet the site imports, as written in its @import. */
+function meridianImport(): string {
+  const spec = /@import\s+'(@efolusi\/meridian\/[^']+)'/.exec(css)?.[1]
+  expect(spec, 'no Meridian @import').toBeDefined()
+  return spec as string
+}
+
 /** The custom properties a stylesheet defines, in any selector. */
 function defined(text: string): Set<string> {
   return new Set([...text.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]))
@@ -40,7 +47,7 @@ function defined(text: string): Set<string> {
 describe('the Meridian tokens the site reads', () => {
   // Meridian renames and removes tokens between versions without an alias. A token that is gone makes
   // var() fall back to nothing: a colour turns transparent or inherited and no build step complains.
-  const meridian = defined(withImports(createRequire(import.meta.url).resolve('@efolusi/meridian/styles.css')))
+  const meridian = defined(withImports(createRequire(import.meta.url).resolve(meridianImport())))
   const own = defined(css)
   const read = [...new Set([...css.matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1]))]
 
@@ -121,13 +128,34 @@ describe('the install box', () => {
     expect(css.indexOf('.cw-copy.ef-btn:active')).toBeGreaterThan(css.indexOf('.cw-copy.ef-btn {'))
   })
 
-  it("draws one focus ring on the copy button: the site's outline, not Meridian's shadow as well", () => {
-    expect(rule('.cw-copy.ef-btn:focus-visible')).toMatch(/box-shadow:\s*none/)
-  })
 
   it('gives the copy button a target of 44 px', () => {
     expect(rule('.cw-copy.ef-btn')).toMatch(/min-height:\s*44px/)
     expect(rule('.cw-copy.ef-btn')).toMatch(/min-width:\s*44px/)
+  })
+})
+
+describe('the focus ring', () => {
+  // Meridian 2.17 draws one brand ring on every focusable element. A ring of the site's own beside it would
+  // draw a second one, and a box-shadow: none would take Meridian's ring off a Meridian control.
+  it("is Meridian's: the site sets no outline or box shadow on focus", () => {
+    const focusRules = [...css.matchAll(/([^{}]*:focus-visible[^{}]*)\{([^}]*)\}/g)]
+    expect(focusRules.map((m) => m[1].trim())).toEqual([])
+  })
+
+  it("comes from the Meridian stylesheet the site imports, so it is not lost with the site's own rule", () => {
+    const meridian = withImports(createRequire(import.meta.url).resolve(meridianImport()))
+    expect(meridian).toMatch(/:where\(a,[^{]*button[^{]*\):focus-visible\{outline:2px solid var\(--focus-ring-color/)
+  })
+
+  it('is drawn in the accent of the site in both themes, the colour of the ring before Meridian 2.17', () => {
+    const device = /:root:not\(\[data-theme='light'\]\)\s*\{([^}]*)\}/.exec(media('(prefers-color-scheme: dark)'))?.[1] ?? ''
+    for (const dark of [rule("[data-theme='dark']"), device]) {
+      expect(dark).toMatch(/--focus-ring-color:\s*var\(--brand-300\)/)
+      expect(dark).toMatch(/--cw-accent:\s*var\(--brand-300\)/)
+    }
+    // Light: Meridian's ring colour is --brand-700, the site's accent.
+    expect(rule(':root')).toMatch(/--cw-accent:\s*var\(--brand-700\)/)
   })
 })
 

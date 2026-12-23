@@ -1,11 +1,17 @@
 'use client'
 
-import { Button } from '@efolusi/meridian/forms/Button'
+import '@efolusi/meridian/forms/Button.css'
+import { Button } from '@efolusi/meridian/forms/Button.js'
+import { checkGlyph } from '@efolusi/meridian/icons/check.js'
+import { circleAlertGlyph } from '@efolusi/meridian/icons/circle-alert.js'
+import { copyGlyph } from '@efolusi/meridian/icons/copy.js'
+import type { IconGlyph } from '@efolusi/meridian/icons/Icon.js'
 import { useEffect, useRef, useState } from 'react'
 import { buttonWord, createCopier, statusWord, type CopyState } from '@/lib/copy-button'
 import type { Dictionary } from '@/lib/copy'
 
-const ICON: Record<CopyState, string> = { idle: 'copy', done: 'check', failed: 'circle-alert' }
+// Glyphs, not names: a name draws only under Meridian's <IconNames>, which brings every icon into the page.
+const ICON: Record<CopyState, IconGlyph> = { idle: copyGlyph, done: checkGlyph, failed: circleAlertGlyph }
 
 /**
  * The copy button of the install box, in the page's language. Meridian's CodeBlock and CopyField copy

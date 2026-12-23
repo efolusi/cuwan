@@ -111,7 +111,7 @@ export const privacyPart: LegalPart = {
         'The site has no form, so it collects nothing you type. A link to GitHub takes you to GitHub, which handles your visit under its own privacy policy.',
         'How long:',
         { ul: ['The `lang` cookie: one year.', 'The theme choice: until you clear the storage of your browser.'] },
-        'Service provider for cuwan.efolusi.com: Cloudflare (delivery, protection and request logs).',
+        'Service provider for cuwan.efolusi.com: Cloudflare (delivery, protection, request logs and visit statistics).',
       ],
     },
   ],
