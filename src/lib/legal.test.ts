@@ -1,11 +1,14 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { LOCALES, type Locale } from './copy'
-import { PARTS } from './legal'
+import { LEGAL, PARTS } from './legal'
+import * as baseEn from './legal-base-en.js'
+import * as baseId from './legal-base-id.js'
 import { leaves } from './test-support'
 
 // The base text is copied from efolusi/efolusi at one commit and not edited here (its docs/legal-base.md, step 1).
-const BASE_COMMIT = '1f9b9f802ce95589740dd1c6f91ae54112341180'
+const BASE_COMMIT = 'dbab8599a17146f9ec6ff49d80ab1f8d98e04681'
+const BASE = { en: baseEn, id: baseId } as const
 const COPIES = ['legal-base-en.js', 'legal-base-id.js', 'legal-compose.js', 'legal-inline.js']
 
 describe('the copies of the base text', () => {
@@ -55,15 +58,24 @@ describe.each(LOCALES)("Cuwan's part of the terms and the privacy notice (%s)", 
     expect(partText(lang, 'terms')).toContain(sentence[lang])
   })
 
-  // Cloudflare Web Analytics is on: Cloudflare adds its beacon to the live pages, so the notice names it.
-  it('names the visit statistics, in the wording efolusi.com uses', () => {
-    const sentence = {
-      en: '**Visit statistics:** Cloudflare Web Analytics runs on this website. It reports page views and page load times to Cloudflare and sets no cookie. Legal basis: legitimate interests, to see how the website is used and how fast it loads.',
-      id: '**Statistik kunjungan:** Web Analytics milik Cloudflare berjalan di situs web ini. Web Analytics melaporkan kunjungan halaman dan waktu muat halaman kepada Cloudflare dan tidak memasang cookie. Dasar pemrosesan: kepentingan yang sah, untuk melihat cara situs web dipakai dan seberapa cepat situs web dimuat.',
+  // Cloudflare Web Analytics is on: Cloudflare adds its beacon to the live pages, so the notice shows the
+  // base text's paragraph about it, and no paragraph of its own.
+  it("shows the base text's visit statistics paragraph once, and writes none of its own", () => {
+    const opening = {
+      en: '**Visit statistics:** Cloudflare Web Analytics runs on the site.',
+      id: '**Statistik kunjungan:** Web Analytics milik Cloudflare berjalan di situs ini.',
     }
-    expect(partText(lang, 'privacy')).toContain(sentence[lang])
-    const provider = { en: 'request logs and visit statistics).', id: 'log permintaan, dan statistik kunjungan).' }
-    expect(partText(lang, 'privacy')).toContain(provider[lang])
+    expect(BASE[lang].webAnalytics.startsWith(opening[lang])).toBe(true)
+    const site = LEGAL[lang].privacy.sections.find((section) => section.id === 'site')
+    const items = site?.blocks.flatMap((block) => (typeof block === 'string' ? [] : block.ul)) ?? []
+    expect(items.filter((item) => item === BASE[lang].webAnalytics)).toHaveLength(1)
+    expect(partText(lang, 'privacy').replace(BASE[lang].webAnalytics, '')).not.toMatch(/analytics|statistic|statistik/i)
+  })
+
+  it.each(['terms', 'privacy'] as const)('%s shows the day it last changed', (kind) => {
+    const day = { en: 'Last updated 23 December 2026', id: 'Terakhir diperbarui 23 Desember 2026' }
+    expect(PARTS[lang][kind].updated).toBe('2026-12-23')
+    expect(LEGAL[lang][kind].metaLine).toContain(day[lang])
   })
 
   const LOG_PERIOD = {
@@ -75,7 +87,7 @@ describe.each(LOCALES)("Cuwan's part of the terms and the privacy notice (%s)", 
     expect(partText(lang, 'privacy')).toContain(LOG_PERIOD[lang])
   })
 
-  it('gives the period of the language cookie that src/middleware.ts sets, and besides the request logs no other period', () => {
+  it('gives the period of the language cookie that src/middleware.ts sets, and besides the request logs and visit statistics no other period', () => {
     const middleware = readFileSync('src/middleware.ts', 'utf8')
     const product = /const YEAR = ([\d\s*]+)\n/.exec(middleware)?.[1] ?? ''
     expect(middleware).toContain('maxAge: YEAR')
@@ -85,7 +97,7 @@ describe.each(LOCALES)("Cuwan's part of the terms and the privacy notice (%s)", 
       en: /\b(?:one|two|three|four|five|six|\d+) (?:years?|months?|weeks?|days?)\b/g,
       id: /\b(?:satu|dua|tiga|empat|lima|enam|\d+) (?:tahun|bulan|minggu|hari)\b/g,
     }
-    const found = [...partText(lang, 'privacy').replace(LOG_PERIOD[lang], '').matchAll(periods[lang])].map((m) => m[0])
+    const found = [...partText(lang, 'privacy').replace(LOG_PERIOD[lang], '').replace(BASE[lang].webAnalytics, '').matchAll(periods[lang])].map((m) => m[0])
     expect(found.length).toBeGreaterThanOrEqual(2)
     for (const period of found) expect(period).toBe(lang === 'en' ? 'one year' : 'satu tahun')
   })

@@ -5,17 +5,21 @@
  * Each fact is from the command line at its main branch (docs/plan.md of sgnd/cuwan, sections "Goal" and
  * "Works today") or from this site's own code: src/middleware.ts (the `lang` cookie), public/theme.js
  * (the `cuwan-theme` storage key), next.config.ts (the hosts of Cloudflare Web Analytics, which
- * is on) and wrangler.jsonc (served by Cloudflare, with its logs on). A part names nothing that is not built.
+ * is on; the base's `webAnalytics` item says what it records) and wrangler.jsonc (served by Cloudflare,
+ * with its logs on). A part names nothing that is not built.
  */
 
-import { privacy as basePrivacy, terms as baseTerms } from './legal-base-en.js'
+import { privacy as basePrivacy, terms as baseTerms, webAnalytics } from './legal-base-en.js'
 import { composeLegal } from './legal-compose.js'
 import type { LegalDocument, LegalPart } from './legal'
 
 const LINKS = { terms: '/{lang}/terms', privacy: '/{lang}/privacy' }
+// The day this part last changed. A page shows the later of it and the base's own date.
+const UPDATED = '2026-12-23'
 
 export const termsPart: LegalPart = {
   links: LINKS,
+  updated: UPDATED,
   meta: {
     title: 'Terms of service',
     description:
@@ -70,6 +74,7 @@ export const termsPart: LegalPart = {
 
 export const privacyPart: LegalPart = {
   links: LINKS,
+  updated: UPDATED,
   meta: {
     title: 'Privacy notice',
     description:
@@ -98,7 +103,7 @@ export const privacyPart: LegalPart = {
         {
           ul: [
             '**Requests and security:** Cloudflare serves the site. It processes request data such as your IP address and browser to deliver and protect the site, and keeps a log of the requests the site answers. Legal basis: legitimate interests, to run and protect the site. Request logs stay in our Cloudflare account for at most 7 days, and we keep no other copy.',
-            '**Visit statistics:** Cloudflare Web Analytics runs on this website. It reports page views and page load times to Cloudflare and sets no cookie. Legal basis: legitimate interests, to see how the website is used and how fast it loads.',
+            webAnalytics,
             '**Language:** when you open cuwan.efolusi.com with no language in the address, the site picks English or Indonesian from the country that Cloudflare finds for your IP address, and does not keep that country. When you open a page in one language, a cookie named `lang` remembers that language for one year. Legal basis: legitimate interests, to show the site in your language.',
             '**Theme:** when you choose light or dark with the switch at the top of the page, your browser keeps the choice in its own storage, under `cuwan-theme`. The choice stays in your browser and is not sent to us.',
           ],
@@ -106,7 +111,7 @@ export const privacyPart: LegalPart = {
         'The site has no form, so it collects nothing you type. A link to GitHub takes you to GitHub, which handles your visit under its own privacy policy.',
         'How long:',
         { ul: ['The `lang` cookie: one year.', 'The theme choice: until you clear the storage of your browser.'] },
-        'Service provider for cuwan.efolusi.com: Cloudflare (delivery, protection, request logs and visit statistics).',
+        'Service provider for cuwan.efolusi.com: Cloudflare (delivery, protection and request logs).',
       ],
     },
   ],

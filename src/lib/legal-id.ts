@@ -4,14 +4,17 @@
  * each fact is named at the top of legal-en.ts.
  */
 
-import { privacy as basePrivacy, terms as baseTerms } from './legal-base-id.js'
+import { privacy as basePrivacy, terms as baseTerms, webAnalytics } from './legal-base-id.js'
 import { composeLegal } from './legal-compose.js'
 import type { LegalDocument, LegalPart } from './legal'
 
 const LINKS = { terms: '/{lang}/terms', privacy: '/{lang}/privacy' }
+// The day this part last changed. A page shows the later of it and the base's own date.
+const UPDATED = '2026-12-23'
 
 export const termsPart: LegalPart = {
   links: LINKS,
+  updated: UPDATED,
   meta: {
     title: 'Ketentuan layanan',
     description:
@@ -66,6 +69,7 @@ export const termsPart: LegalPart = {
 
 export const privacyPart: LegalPart = {
   links: LINKS,
+  updated: UPDATED,
   meta: {
     title: 'Pemberitahuan privasi',
     description:
@@ -94,7 +98,7 @@ export const privacyPart: LegalPart = {
         {
           ul: [
             '**Permintaan dan keamanan:** situs ini disajikan oleh Cloudflare. Cloudflare memproses data permintaan, seperti alamat IP dan peramban Anda, untuk menyajikan dan melindungi situs, serta menyimpan log permintaan yang dijawab situs. Dasar pemrosesan: kepentingan yang sah, untuk menjalankan dan melindungi situs. Log permintaan tersimpan di akun Cloudflare kami paling lama 7 hari, dan kami tidak menyimpan salinan lain.',
-            '**Statistik kunjungan:** Web Analytics milik Cloudflare berjalan di situs web ini. Web Analytics melaporkan kunjungan halaman dan waktu muat halaman kepada Cloudflare dan tidak memasang cookie. Dasar pemrosesan: kepentingan yang sah, untuk melihat cara situs web dipakai dan seberapa cepat situs web dimuat.',
+            webAnalytics,
             '**Bahasa:** saat Anda membuka cuwan.efolusi.com tanpa bahasa di alamatnya, situs memilih bahasa Inggris atau bahasa Indonesia dari negara yang ditemukan Cloudflare untuk alamat IP Anda, dan tidak menyimpan negara itu. Saat Anda membuka halaman dalam satu bahasa, cookie bernama `lang` mengingat bahasa itu selama satu tahun. Dasar pemrosesan: kepentingan yang sah, untuk menampilkan situs dalam bahasa Anda.',
             '**Tema:** saat Anda memilih terang atau gelap dengan tombol tema di bagian atas halaman, peramban Anda menyimpan pilihan itu di penyimpanannya sendiri, dengan nama `cuwan-theme`. Pilihan itu tetap di peramban Anda dan tidak dikirim kepada kami.',
           ],
@@ -102,7 +106,7 @@ export const privacyPart: LegalPart = {
         'Situs ini tidak punya formulir, jadi tidak mengumpulkan apa pun yang Anda ketik. Tautan ke GitHub membawa Anda ke GitHub, yang menangani kunjungan Anda menurut kebijakan privasinya sendiri.',
         'Lama penyimpanan:',
         { ul: ['Cookie `lang`: satu tahun.', 'Pilihan tema: sampai Anda menghapus penyimpanan peramban Anda.'] },
-        'Penyedia layanan untuk cuwan.efolusi.com: Cloudflare (penyajian, perlindungan, log permintaan, dan statistik kunjungan).',
+        'Penyedia layanan untuk cuwan.efolusi.com: Cloudflare (penyajian, perlindungan, dan log permintaan).',
       ],
     },
   ],
