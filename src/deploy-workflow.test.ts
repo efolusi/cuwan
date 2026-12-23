@@ -34,8 +34,8 @@ describe('the Deploy workflow', () => {
 
   it('reads the live commit from /healthz of the site, and lets only a run started by hand name it or roll back', () => {
     const step = steps[check]
-    expect(step).toContain('curl -fsS --retry 3 https://cuwan.efolusi.com/healthz')
-    expect(step).toMatch(/\[ "\$GITHUB_EVENT_NAME" = workflow_dispatch \]/)
+    expect(step).toContain('sh scripts/live-commit.sh https://cuwan.efolusi.com/healthz > live.txt')
+    expect(step).toContain('LIVE_COMMIT: ${{ inputs.live_commit }}')
     expect(step).toContain("ROLLBACK: ${{ inputs.rollback && '--rollback' || '' }}")
     // The deploy secret is not in the step that runs the check.
     expect(step).not.toMatch(/CLOUDFLARE_API_TOKEN/)
@@ -44,6 +44,46 @@ describe('the Deploy workflow', () => {
   it('carries the kit script unchanged', () => {
     const hash = createHash('sha256').update(readFileSync(SCRIPT)).digest('hex')
     expect(hash).toBe('2f6a6d04bb06de25a01480d446a32ce733e346f091f4f3dc21ba8188b8ab555e')
+  })
+})
+
+describe.skipIf(process.platform === 'win32')('scripts/live-commit.sh', () => {
+  // /healthz is read as a file:// address here, so no network is needed.
+  const dir = mkdtempSync(join(tmpdir(), 'cuwan-live-'))
+  afterAll(() => rmSync(dir, { recursive: true, force: true }))
+  const SHA_A = 'a'.repeat(40)
+  const SHA_B = 'b'.repeat(40)
+  const healthz = join(dir, 'healthz.json')
+  writeFileSync(healthz, `{"ok":true,"release":"${SHA_A}"}`)
+  const run = (url: string, env: Record<string, string>) => {
+    try {
+      return { code: 0, out: execFileSync('sh', [resolve('scripts/live-commit.sh'), url], { encoding: 'utf8', stdio: 'pipe', env: { ...process.env, LIVE_COMMIT: '', GITHUB_EVENT_NAME: '', ...env } }) }
+    } catch (e) {
+      const err = e as { status: number; stderr: string }
+      return { code: err.status, out: err.stderr }
+    }
+  }
+
+  it('prints the commit /healthz reports', () => {
+    expect(run(`file://${healthz}`, {})).toEqual({ code: 0, out: `${SHA_A}\n` })
+  })
+
+  it('takes the commit a person names, and the same as /healthz passes', () => {
+    expect(run(`file://${healthz}`, { LIVE_COMMIT: SHA_A, GITHUB_EVENT_NAME: 'workflow_dispatch' })).toEqual({ code: 0, out: `${SHA_A}\n` })
+  })
+
+  it('refuses when /healthz answers and the named commit is another one', () => {
+    const r = run(`file://${healthz}`, { LIVE_COMMIT: SHA_B, GITHUB_EVENT_NAME: 'workflow_dispatch' })
+    expect(r.code).toBe(1)
+    expect(r.out).toMatch(/is not the commit .* reports .*: no deploy/)
+  })
+
+  it('uses the named commit only when /healthz cannot be read and a person started the run', () => {
+    const missing = `file://${join(dir, 'nothing.json')}`
+    expect(run(missing, { LIVE_COMMIT: SHA_B, GITHUB_EVENT_NAME: 'workflow_dispatch' })).toEqual({ code: 0, out: `${SHA_B}\n` })
+    // a tag push cannot name it: nothing is printed, and check-deploy.sh refuses the empty file
+    expect(run(missing, { LIVE_COMMIT: SHA_B, GITHUB_EVENT_NAME: 'push' })).toEqual({ code: 0, out: '' })
+    expect(run(missing, {})).toEqual({ code: 0, out: '' })
   })
 })
 

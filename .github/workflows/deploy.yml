@@ -11,7 +11,7 @@ on:
         type: boolean
         default: false
       live_commit:
-        description: The full sha live now, only when /healthz cannot be read; "none" before the first deploy
+        description: The full sha live now, used only when /healthz cannot be read; "none" before the first deploy
         required: false
         default: ''
 
@@ -48,18 +48,15 @@ jobs:
       # Build before any secret is on disk or in the environment.
       - run: pnpm exec opennextjs-cloudflare build
       # A deploy never goes backwards: the tag must not be older than the commit /healthz says is live
-      # (scripts/check-deploy.sh, from the 2ndBrain kit). A missing or unreadable answer stops the deploy; only a run
-      # started by hand may name the live commit itself, or roll back.
+      # (scripts/check-deploy.sh, from the 2ndBrain kit). A missing or unreadable answer stops the deploy. Only a run
+      # started by hand may name the live commit, and only when /healthz cannot be read (scripts/live-commit.sh);
+      # when both answer and differ, the deploy stops. Only a run started by hand may roll back.
       - name: No deploy backwards
         env:
           ROLLBACK: ${{ inputs.rollback && '--rollback' || '' }}
           LIVE_COMMIT: ${{ inputs.live_commit }}
         run: |
-          if [ -n "$LIVE_COMMIT" ] && [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
-            printf '%s\n' "$LIVE_COMMIT" > live.txt
-          else
-            curl -fsS --retry 3 https://cuwan.efolusi.com/healthz | sed -n 's/.*"release":"\([^"]*\)".*/\1/p' > live.txt
-          fi
+          sh scripts/live-commit.sh https://cuwan.efolusi.com/healthz > live.txt
           sh scripts/check-deploy.sh "$GITHUB_REF_NAME" --live-file live.txt ${ROLLBACK:+"$ROLLBACK"}
       - run: pnpm exec opennextjs-cloudflare deploy
         env:

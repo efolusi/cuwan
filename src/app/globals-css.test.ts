@@ -135,6 +135,16 @@ describe('the header', () => {
   })
 })
 
+describe('the logo chips of the agents', () => {
+  it('put the tile on a wrapper, so the dark theme inverts a black mark and never its tile', () => {
+    // .ink-mark inverts its own image; a background on that image would be inverted with it, to near white.
+    expect(rule('.agent-logo')).toMatch(/background:var\(--surface-subtle\)/)
+    expect(rule('.agent-logo img')).not.toMatch(/background/)
+    expect(css).not.toMatch(/\.agent img\{[^}]*background/)
+    expect(css).not.toMatch(/\.ink-mark\{[^}]*background/)
+  })
+})
+
 describe('a touch screen', () => {
   it('gives every list link a target of 44 px', () => {
     expect(css).toMatch(/@media \(pointer:coarse\)\{\.foot-col a,\.toc a,\.doc-links a,\.doc-links \.soon\{min-height:44px\}\}/)
@@ -150,7 +160,9 @@ describe('the call-to-action buttons on a phone', () => {
 describe('the side list of a long page', () => {
   it('has the same padding on both sides of each row and rounds every corner of a row on hover and when pressed', () => {
     const row = rule('.toc a')
-    expect(row).toMatch(/padding:var\(--space-1\) var\(--space-3\)/)
+    // the whole declaration, so another value on either side fails
+    expect(row).toMatch(/(?:^|;)padding:var\(--space-1\) var\(--space-3\)(?:;|$)/)
+    expect(row).not.toMatch(/padding-(?:inline|left|right|block)/)
     expect(row).toMatch(/border-radius:var\(--radius-sm-minus\)/)
     expect(row).not.toMatch(/border-inline-start|border-start-start-radius|border-end-start-radius/)
     expect(rule('.toc a:active')).toMatch(/background:var\(--surface-sunken\)/)
@@ -240,7 +252,11 @@ describe('the colour scheme', () => {
     expect(rest).toContain('.ladder .row.n .st-new{opacity:1}')
     expect(rest).toContain('.ladder .price-line{top:calc(var(--rest) * 40px - 2px)}')
     // and the one run ends there: the last frame of each keyframe is that state
-    expect(css).toMatch(/@keyframes price\{[^}]*\}50%,100%\{top:calc\(var\(--rest\) \* 40px - 2px\)\}\}/)
+    // it moves by transform, from one level above to the finished frame
+    expect(css).toMatch(/@keyframes price\{0%,12%\{transform:translateY\(calc\(\(var\(--start\) - var\(--rest\)\) \* 40px\)\)\}50%,100%\{transform:none\}\}/)
+    const frames = [...css.matchAll(/@keyframes [\w-]+\{(?:[^{}]*\{[^}]*\})*\}/g)].map((m) => m[0])
+    expect(frames.length).toBeGreaterThan(5)
+    expect(frames.filter((f) => /[{;]top:/.test(f))).toEqual([])
     expect(css).toMatch(/@keyframes l-filled\{[^}]*\}45%,100%\{opacity:1\}\}/)
     expect(css).toMatch(/@keyframes l-n-new\{[^}]*\}60%,100%\{opacity:1\}\}/)
     // every run holds its last frame

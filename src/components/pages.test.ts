@@ -127,6 +127,12 @@ describe.each(LOCALES)('the landing page (%s)', (lang: Locale) => {
     const filled = (ladder?.[2] ?? '').split('<li class="row').findIndex((r) => /^ buy f\b/.test(r))
     const fresh = (ladder?.[2] ?? '').split('<li class="row').findIndex((r) => /^ sell n\b/.test(r))
     expect(fresh).toBe(filled - 1)
+    // That level keeps its grid sell and gains the counter sell beside it (PlaceGrid and refill, engine.go).
+    const level = (ladder?.[2] ?? '').split('<li class="row')[fresh]
+    expect(level).toContain('class="badge badge-sell st st-open"')
+    expect(level).toContain('class="badge badge-sell st st-new"')
+    expect(textOf(level)).toContain(t.home.ladder.sell)
+    expect(textOf(level)).toContain(t.home.ladder.newSell)
   })
 
   it('shows the question of a live start as v1.0.1 asks it, without a price that could read as a live one', () => {
@@ -149,6 +155,9 @@ describe.each(LOCALES)('the landing page (%s)', (lang: Locale) => {
       expect(item, name).toBeDefined()
       expect(item).toContain('badge-ready')
     }
+    // Written out, so dropping one from the copy and from this list together still fails.
+    expect([...EXCHANGES_SOON]).toEqual(['Hyperliquid mainnet', 'Bybit', 'OKX', 'Kraken', 'Coinbase'])
+    for (const name of ['Bybit', 'OKX', 'Kraken', 'Coinbase']) expect(textOf(where), name).toContain(name)
     for (const name of EXCHANGES_SOON) {
       const item = items.find((i) => textOf(i).includes(name))
       expect(item, name).toBeDefined()
@@ -199,6 +208,15 @@ describe.each(LOCALES)('every page (%s)', (lang: Locale) => {
     href === 'mailto:security@efolusi.com' ||
     href === 'https://efolusi.com' ||
     href === 'https://komando.efolusi.com'
+
+  it('names the language link with its visible word first, then the language', () => {
+    // WCAG 2.5.3: the name a screen reader or voice control uses starts with the text on the button.
+    const html = pages[0][1]
+    const link = /<a class="lang"[^>]*aria-label="([^"]+)"[^>]*>[\s\S]*?<span class="w">([^<]+)<\/span>/.exec(html)
+    expect(link?.[1]).toBe(t.switchLang.name)
+    expect(link?.[1].startsWith(`${link?.[2]}, `)).toBe(true)
+    expect(t.switchLang.name).toBe(lang === 'en' ? 'ID, Bahasa Indonesia' : 'EN, English')
+  })
 
   it('has one page per path of the sitemap', () => {
     expect(pages.map(([path]) => path)).toEqual([...PAGE_PATHS])

@@ -1,7 +1,7 @@
 // The theme of every page: light or dark, nothing else. A first visit follows the device; a choice made
 // with the switch in the header is kept in this browser. Loaded in <head>, so the page paints in its theme.
-// It also marks <html> with `js` (the loops of the pictures run only when a script can pause them) and, when
-// the reader has not asked for less motion, with `m-enter` (the entrance of the first screen).
+// It also marks <html> with `js` (the pictures run their motion only when a script can play it again on view,
+// hover or focus) and, when the reader has not asked for less motion, with `m-enter` (the entrance of the first screen).
 ;(function () {
   var KEY = 'cuwan-theme'
   var root = document.documentElement

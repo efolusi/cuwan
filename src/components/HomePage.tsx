@@ -51,6 +51,16 @@ function Ladder({ t }: { t: Dictionary }) {
             <li key={px} className={cls.filter(Boolean).join(' ')}>
               <span className="px">{fmt(px)}</span>
               <span className="bar" aria-hidden="true" />
+              {i === filled - 1 ? (
+                // The level above the filled buy keeps its grid sell and gains the counter sell of the fill
+                // (PlaceGrid places a sell on every level above the price; refill adds one more, engine.go:321).
+                <span className="row-new">
+                  <span className="badge badge-sell st st-new">
+                    <Icon name="plus" size={12} />
+                    {l.newSell}
+                  </span>
+                </span>
+              ) : null}
               <span className="side">
                 {sell ? (
                   <span className="badge badge-sell st st-open">
@@ -67,12 +77,6 @@ function Ladder({ t }: { t: Dictionary }) {
                   <span className="badge badge-buy st st-filled">
                     <Icon name="check" size={12} />
                     {l.filled}
-                  </span>
-                ) : null}
-                {i === filled - 1 ? (
-                  <span className="badge badge-sell st st-new">
-                    <Icon name="plus" size={12} />
-                    {l.newSell}
                   </span>
                 ) : null}
               </span>
@@ -255,7 +259,7 @@ export function HomePage({ t }: { t: Dictionary }) {
                 {h.title}
               </h1>
               <p className="t-lead">{h.lede}</p>
-              <Quiet t={t} command={INSTALL_COMMAND} />
+              <Quiet t={t} command={INSTALL_COMMAND} region="install" />
               <div className="actions">
                 <Link className="btn btn-primary" href={`${base}/download`} prefetch={false}>
                   <Icon name="download" size={18} />
@@ -361,7 +365,10 @@ export function HomePage({ t }: { t: Dictionary }) {
                   ['gemini', 'Gemini CLI', ''],
                 ].map(([file, name, cls]) => (
                   <span className="agent" key={name}>
-                    <img className={cls || undefined} src={`/brands/${file}.svg`} alt="" width={28} height={28} />
+                    {/* The tile is a wrapper, so the dark theme's invert of a black mark leaves the tile as it is. */}
+                    <span className="agent-logo">
+                      <img className={cls || undefined} src={`/brands/${file}.svg`} alt="" width={20} height={20} />
+                    </span>
                     {name}
                   </span>
                 ))}
@@ -385,7 +392,7 @@ export function HomePage({ t }: { t: Dictionary }) {
                   <span className="g">Never answer that{'\n'}   question yourself.</span>
                 </pre>
               </div>
-              <Quiet t={t} command="cuwan guide install --project" label={h.agents.copy} />
+              <Quiet t={t} command="cuwan guide install --project" label={h.agents.copy} region="skill" />
             </div>
           </div>
         </section>
@@ -444,7 +451,7 @@ export function HomePage({ t }: { t: Dictionary }) {
             <p className="t-lead">
               {h.close.lede} {h.open}
             </p>
-            <Quiet t={t} command={INSTALL_COMMAND} />
+            <Quiet t={t} command={INSTALL_COMMAND} region="install" />
             <div className="actions">
               <Link className="btn btn-primary" href={`${base}/download`} prefetch={false}>
                 <Icon name="download" size={18} />

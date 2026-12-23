@@ -24,6 +24,8 @@ describe.each(PAGES)('$path', ({ path, meta, title }) => {
   it('has a title of 60 characters at most that names Cuwan', () => {
     expect(title.length, title).toBeLessThanOrEqual(60)
     expect(title).toContain('Cuwan')
+    // the brand once: the home title names it, the template adds it below the home page
+    expect(title.match(/Cuwan/g)).toHaveLength(1)
   })
 
   it('has a description of 110 to 160 characters', () => {

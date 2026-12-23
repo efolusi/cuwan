@@ -324,13 +324,15 @@ a.card{display:block;transition:transform var(--dur-base) var(--ease-enter),box-
 .price-line span{position:absolute;inset-inline-start:calc(88px + var(--space-6));top:-12px;display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:var(--radius-full);background:var(--text-primary);color:var(--surface-page);font:var(--weight-semibold) var(--text-xs)/1 var(--font-sans)}
 .row .side{display:grid;justify-items:end}
 .row .side>*{grid-area:1/1}
+.row .bar,.row .row-new{grid-row:1;grid-column:2}
+.row-new{justify-self:end;display:flex;padding-inline-end:var(--space-2)}
 .row .st-filled,.row .st-new{opacity:0}
 /* the finished frame (where the motion comes to rest, and what reduced motion and no script show): the buy at
    98,889 filled and its sell one level up placed */
 .ladder{--start:5;--rest:6}
 .ladder .row.f .st-open{opacity:0}.ladder .row.f .st-filled{opacity:1}
 .ladder .row.f .bar{background:repeating-linear-gradient(90deg,var(--cw-subtle-edge) 0 6px,transparent 6px 10px)}
-.ladder .row.n .st-open{opacity:0}.ladder .row.n .st-new{opacity:1}
+.ladder .row.n .st-new{opacity:1}
 .ladder .row.n{box-shadow:inset 0 0 0 1px var(--sell-edge);background:var(--sell-subtle)}
 .ladder .price-line{top:calc(var(--rest) * 40px - 2px)}
 .ladder-foot{display:flex;flex-wrap:wrap;gap:var(--space-3) var(--space-6);margin-top:var(--space-6);padding-top:var(--space-4);border-top:1px solid var(--border-default);font-size:var(--text-sm);color:var(--text-secondary)}
@@ -342,17 +344,15 @@ a.card{display:block;transition:transform var(--dur-base) var(--ease-enter),box-
   .js [data-ladder] .row.f .st-filled{animation:l-filled 4s steps(1) both}
   .js [data-ladder] .row.f .bar{animation:l-bar 4s steps(1) both}
   .js [data-ladder] .row.n{animation:l-row 4s var(--ease-enter) both}
-  .js [data-ladder] .row.n .st-open{animation:l-n-open 4s steps(1) both}
   .js [data-ladder] .row.n .st-new{animation:l-n-new 4s steps(1) both}
 }
 /* one run of 4 s that ends on the finished frame above: the price falls through 98,889, the buy fills, the new
    sell stands one level up */
-@keyframes price{0%,12%{top:calc(var(--start) * 40px - 2px)}50%,100%{top:calc(var(--rest) * 40px - 2px)}}
+@keyframes price{0%,12%{transform:translateY(calc((var(--start) - var(--rest)) * 40px))}50%,100%{transform:none}}
 @keyframes l-open{0%{opacity:1}45%,100%{opacity:0}}
 @keyframes l-filled{0%{opacity:0}45%,100%{opacity:1}}
 @keyframes l-bar{0%{background:linear-gradient(90deg,var(--cw-subtle-edge),var(--cw-subtle))}45%,100%{background:repeating-linear-gradient(90deg,var(--cw-subtle-edge) 0 6px,transparent 6px 10px)}}
 @keyframes l-row{0%,58%{box-shadow:inset 0 0 0 1px transparent;background-color:transparent}72%,100%{box-shadow:inset 0 0 0 1px var(--sell-edge);background-color:var(--sell-subtle)}}
-@keyframes l-n-open{0%{opacity:1}60%,100%{opacity:0}}
 @keyframes l-n-new{0%{opacity:0}60%,100%{opacity:1}}
 
 /* ---------------------------------------------------------------- who says yes: three lanes */
@@ -401,7 +401,8 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--text-md)}
 /* ---------------------------------------------------------------- agents */
 .agents{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-8)}
 .agent{display:inline-flex;align-items:center;gap:var(--space-2);height:48px;padding:0 var(--space-4) 0 var(--space-2);border-radius:var(--radius-md-minus);background:var(--surface-card);border:1px solid var(--border-default);font:var(--weight-semibold) var(--text-md)/1 var(--font-sans)}
-.agent img{width:28px;height:28px;padding:4px;border-radius:var(--radius-sm-minus);background:var(--surface-subtle)}
+.agent-logo{width:28px;height:28px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border-radius:var(--radius-sm-minus);background:var(--surface-subtle)}
+.agent-logo img{width:20px;height:20px;object-fit:contain}
 .stack{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-4)}
 .split>*{min-width:0}
 

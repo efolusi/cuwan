@@ -33,7 +33,7 @@ export function DownloadPage({ t }: { t: Dictionary }) {
       <SiteHeader t={t} page="/download" />
       <main id="main" tabIndex={-1}>
         <PageHero t={t} title={d.title} lede={d.lede} art="download">
-          <Quiet t={t} command={INSTALL_COMMAND} />
+          <Quiet t={t} command={INSTALL_COMMAND} region="install" />
           <SourceLine text={d.release} />
         </PageHero>
         <section className="sec" aria-labelledby="ways-h">
@@ -46,11 +46,11 @@ export function DownloadPage({ t }: { t: Dictionary }) {
             <div className="sec-body ways">
               {(
                 [
-                  ['terminal', d.ways.script, INSTALL_COMMAND, t.badge.recommended],
-                  ['package', d.ways.brew, BREW_COMMAND, t.badge.available],
-                  ['github', d.ways.source, SOURCE_COMMAND, t.badge.available],
+                  ['terminal', d.ways.script, INSTALL_COMMAND, t.badge.recommended, 'install'],
+                  ['package', d.ways.brew, BREW_COMMAND, t.badge.available, 'brew'],
+                  ['github', d.ways.source, SOURCE_COMMAND, t.badge.available, 'source'],
                 ] as const
-              ).map(([icon, way, command, badge]) => (
+              ).map(([icon, way, command, badge, region]) => (
                 <div className="card" key={way.title}>
                   <span className="top">
                     <span className="disc">
@@ -62,7 +62,7 @@ export function DownloadPage({ t }: { t: Dictionary }) {
                   <p className="t-small">
                     <Inline text={way.body} />
                   </p>
-                  <Quiet t={t} command={command} />
+                  <Quiet t={t} command={command} region={region} />
                 </div>
               ))}
             </div>
@@ -115,13 +115,13 @@ export function DownloadPage({ t }: { t: Dictionary }) {
                 <li>
                   <div>
                     <b>{d.after.check}</b>
-                    <Quiet t={t} command="cuwan doctor" />
+                    <Quiet t={t} command="cuwan doctor" region="doctor" />
                   </div>
                 </li>
                 <li>
                   <div>
                     <b>{d.after.key}</b>
-                    <Quiet t={t} command={`printf '%s' "$API_KEY:$API_SECRET" | cuwan secret set binance-main`} />
+                    <Quiet t={t} command={`printf '%s' "$API_KEY:$API_SECRET" | cuwan secret set binance-main`} region="key" />
                   </div>
                 </li>
                 <li>

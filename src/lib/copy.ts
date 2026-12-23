@@ -123,7 +123,8 @@ export type Dictionary = {
     downloadLong: string
     source: string
   }
-  switchLang: { label: string; short: string; lang: Locale }
+  /** The other language: its short word on the button, its name, and what a screen reader hears (the short word first). */
+  switchLang: { label: string; short: string; name: string; lang: Locale }
   /** The two badges: a part that runs today, and a part that is not built yet. */
   badge: { available: string; recommended: string; soon: string }
   home: {
@@ -134,8 +135,9 @@ export type Dictionary = {
     install: {
       label: string
       note: string
-      /** The name of a command box for a screen reader. */
+      /** The name of a command box for a screen reader, one per command. */
       region: string
+      regions: { install: string; skill: string; brew: string; source: string; doctor: string; key: string }
       copy: { label: string; done: string; failed: string; doneStatus: string }
     }
     /** The paid parts not built yet, under a "Coming soon" label, with no price, date or sign-up. */
@@ -250,7 +252,7 @@ export const copy: Record<Locale, Dictionary> = {
       downloadLong: 'Download Cuwan',
       source: 'Source on GitHub',
     },
-    switchLang: { label: 'Bahasa Indonesia', short: 'ID', lang: 'id' },
+    switchLang: { label: 'Bahasa Indonesia', short: 'ID', name: 'ID, Bahasa Indonesia', lang: 'id' },
     badge: { available: 'Available', recommended: 'Recommended', soon: 'Coming soon' },
     home: {
       status: 'Version 1.0.1 for macOS and Linux',
@@ -260,6 +262,14 @@ export const copy: Record<Locale, Dictionary> = {
         label: 'Install on macOS or Linux, amd64 or arm64:',
         note: 'The script installs a release only when its signature and checksum match. Windows: Coming soon.',
         region: 'Command',
+        regions: {
+          install: 'Install command',
+          skill: 'Skill install command',
+          brew: 'Homebrew command',
+          source: 'Build from source command',
+          doctor: 'Check command',
+          key: 'Key store command',
+        },
         copy: { label: 'Copy', done: 'Copied', failed: 'Copy failed', doneStatus: 'Install command copied' },
       },
       later: 'Coming soon: paid apps for the phone and the web, and hosted bots that keep running while your computer is off.',
@@ -292,7 +302,7 @@ export const copy: Record<Locale, Dictionary> = {
         foot: 'The levels of the README\'s bot, as `run.go` spaces them; the refill is `refill` in `internal/live/engine.go:312`, v1.0.1.',
       },
       ladder: {
-        label: 'The ten price levels of btc-grid, from 110,000 down to 90,000: sell orders above the price, buy orders below it. The buy at 98,889 filled, and a new sell stands one level up at 101,111.',
+        label: 'The ten price levels of btc-grid, from 110,000 down to 90,000: sell orders above the price, buy orders below it. The buy at 98,889 filled, and one level up, at 101,111, a new sell joins the sell that stands there.',
         sell: 'Sell',
         buy: 'Buy',
         filled: 'Buy filled',
@@ -302,7 +312,7 @@ export const copy: Record<Locale, Dictionary> = {
       approve: {
         title: 'A person approves every live start',
         lede: '`run start`, `run stop`, `bot rm` and `secret rm` ask a person every time, and no flag skips the question. An agent that says it is one is refused before the question.',
-        mac: { title: 'macOS', body: 'A window of its own asks you at the Mac. Cancel is the default; it gives up after two minutes.' },
+        mac: { title: 'macOS', body: 'A window of its own asks you at the Mac. Cancel is the default; the window closes by itself after two minutes.' },
         linux: { title: 'Linux', body: 'You type the yes at the terminal device itself, never on standard input.' },
         agent: {
           title: 'An AI agent',
@@ -436,7 +446,7 @@ export const copy: Record<Locale, Dictionary> = {
         key: 'Store your exchange key',
         update: {
           title: 'Update or remove',
-          body: 'Run the install line again for the newest release, or `brew upgrade cuwan`. To remove Cuwan, delete the `cuwan` file; your bots and keys stay in `~/.cuwan` until you delete that folder.',
+          body: 'Run the install line again for the newest release, or `brew upgrade cuwan`. To remove Cuwan, delete the `cuwan` file; your bots and keys stay in `~/.cuwan` until you delete that folder, and the key that seals them stays in the macOS keychain or the Linux Secret Service until you remove it there.',
         },
       },
       watch: 'To hear when a new version is out, choose Watch, then Custom, then Releases on GitHub. This site asks for no email.',
@@ -486,19 +496,19 @@ export const copy: Record<Locale, Dictionary> = {
     },
     pageMeta: {
       download: {
-        title: 'Download Cuwan 1.0.1 for macOS and Linux',
+        title: 'Download v1.0.1 for macOS and Linux',
         description: 'Install Cuwan 1.0.1 on macOS or Linux, amd64 or arm64: one line that checks the signature, Homebrew, or a build from source. Windows: Coming soon.',
       },
       docs: {
-        title: 'Cuwan docs: install, commands, agent skill',
+        title: 'Docs: install, commands and the agent skill',
         description: 'Start with Cuwan: install it, run the first commands from doctor to a dry run, read all 24 commands of v1.0.1 and add the skill for your AI agent.',
       },
       pricing: {
-        title: 'Cuwan pricing: the command line is free',
+        title: 'Pricing: the command line is free',
         description: 'The Cuwan command line is free and open source under AGPL-3.0, with no sign-up. The paid plan with hosted bots and apps for web and phone: Coming soon.',
       },
       risk: {
-        title: 'Cuwan risk: what a grid bot can lose',
+        title: 'Risk: what a grid bot can lose',
         description: 'Read before you run Cuwan with real money: you can lose all of it. What the guards do and cannot do, where the keys stay, and what you are responsible for.',
       },
     },
@@ -604,7 +614,7 @@ export const copy: Record<Locale, Dictionary> = {
       downloadLong: 'Unduh Cuwan',
       source: 'Kode di GitHub',
     },
-    switchLang: { label: 'English', short: 'EN', lang: 'en' },
+    switchLang: { label: 'English', short: 'EN', name: 'EN, English', lang: 'en' },
     badge: { available: 'Tersedia', recommended: 'Disarankan', soon: 'Segera hadir' },
     home: {
       status: 'Versi 1.0.1 untuk macOS dan Linux',
@@ -614,6 +624,14 @@ export const copy: Record<Locale, Dictionary> = {
         label: 'Pasang di macOS atau Linux, amd64 atau arm64:',
         note: 'Skrip ini hanya memasang rilis yang tanda tangan dan checksum-nya cocok. Windows: segera hadir.',
         region: 'Perintah',
+        regions: {
+          install: 'Perintah pemasangan',
+          skill: 'Perintah pemasangan skill',
+          brew: 'Perintah Homebrew',
+          source: 'Perintah membangun dari kode sumber',
+          doctor: 'Perintah pemeriksaan',
+          key: 'Perintah penyimpanan kunci',
+        },
         copy: { label: 'Salin', done: 'Disalin', failed: 'Gagal menyalin', doneStatus: 'Perintah pemasangan disalin' },
       },
       later: 'Segera hadir: aplikasi ponsel dan web berbayar, serta bot terhosting yang tetap berjalan saat komputer Anda mati.',
@@ -646,7 +664,7 @@ export const copy: Record<Locale, Dictionary> = {
         foot: 'Level bot dari README, dengan jarak seperti di `run.go`; pengisian ulang adalah `refill` di `internal/live/engine.go:312`, v1.0.1.',
       },
       ladder: {
-        label: 'Sepuluh level harga btc-grid, dari 110.000 turun ke 90.000: order jual di atas harga, order beli di bawahnya. Order beli di 98.889 terisi, dan order jual baru berdiri satu level di atasnya, di 101.111.',
+        label: 'Sepuluh level harga btc-grid, dari 110.000 turun ke 90.000: order jual di atas harga, order beli di bawahnya. Order beli di 98.889 terisi, dan satu level di atasnya, di 101.111, order jual baru ditambahkan di samping order jual yang sudah ada.',
         sell: 'Jual',
         buy: 'Beli',
         filled: 'Beli terisi',
@@ -656,7 +674,7 @@ export const copy: Record<Locale, Dictionary> = {
       approve: {
         title: 'Setiap mulai live disetujui oleh orang',
         lede: '`run start`, `run stop`, `bot rm`, dan `secret rm` selalu bertanya kepada orang, dan tidak ada flag yang melewati pertanyaan itu. Agen yang menyatakan dirinya agen ditolak sebelum pertanyaan muncul.',
-        mac: { title: 'macOS', body: 'Jendela tersendiri bertanya kepada Anda di Mac. Cancel adalah pilihan bawaan; jendela menyerah setelah dua menit.' },
+        mac: { title: 'macOS', body: 'Jendela tersendiri bertanya kepada Anda di Mac. Cancel adalah pilihan bawaan; jendela tertutup sendiri setelah dua menit.' },
         linux: { title: 'Linux', body: 'Anda mengetik persetujuan di perangkat terminal itu sendiri, tidak pernah lewat input standar.' },
         agent: {
           title: 'Agen AI',
@@ -671,7 +689,7 @@ export const copy: Record<Locale, Dictionary> = {
       },
       keys: {
         title: 'Kunci Anda tetap di komputer Anda',
-        lede: 'Layanan bot grid yang dihosting menjalankan bot di peladen mereka dan memegang kunci bursa Anda. Cuwan berjalan di mesin Anda dan hanya berbicara dengan host API milik bursa.',
+        lede: 'Layanan bot grid terhosting menjalankan bot di peladen mereka dan memegang kunci bursa Anda. Cuwan berjalan di mesin Anda dan hanya berbicara dengan host API milik bursa.',
         points: [
           {
             title: 'Satu berkas terenkripsi',
@@ -790,7 +808,7 @@ export const copy: Record<Locale, Dictionary> = {
         key: 'Simpan kunci bursa Anda',
         update: {
           title: 'Perbarui atau hapus',
-          body: 'Jalankan baris pemasangan lagi untuk rilis terbaru, atau `brew upgrade cuwan`. Untuk menghapus Cuwan, hapus berkas `cuwan`; bot dan kunci Anda tetap di `~/.cuwan` sampai map itu dihapus.',
+          body: 'Jalankan baris pemasangan lagi untuk rilis terbaru, atau `brew upgrade cuwan`. Untuk menghapus Cuwan, hapus berkas `cuwan`; bot dan kunci Anda tetap di `~/.cuwan` sampai map itu dihapus, dan kunci yang menyegelnya tetap di rantai kunci macOS atau Secret Service Linux sampai Anda menghapusnya di sana.',
         },
       },
       watch: 'Untuk tahu saat versi baru keluar, pilih Watch, lalu Custom, lalu Releases di GitHub. Situs ini tidak meminta email.',
@@ -840,19 +858,19 @@ export const copy: Record<Locale, Dictionary> = {
     },
     pageMeta: {
       download: {
-        title: 'Unduh Cuwan 1.0.1 untuk macOS dan Linux',
+        title: 'Unduh v1.0.1 untuk macOS dan Linux',
         description: 'Pasang Cuwan 1.0.1 di macOS atau Linux, amd64 atau arm64: satu baris yang memeriksa tanda tangan, Homebrew, atau dari kode sumber. Windows: segera hadir.',
       },
       docs: {
-        title: 'Dokumentasi Cuwan: pemasangan, perintah, skill',
+        title: 'Dokumentasi: pemasangan, perintah, skill',
         description: 'Mulai dengan Cuwan: pasang, jalankan perintah pertama dari doctor sampai simulasi, baca 24 perintah v1.0.1, dan tambahkan skill untuk agen AI Anda.',
       },
       pricing: {
-        title: 'Harga Cuwan: baris perintahnya gratis',
+        title: 'Harga: baris perintahnya gratis',
         description: 'Baris perintah Cuwan gratis dan open source (AGPL-3.0), tanpa pendaftaran. Paket berbayar dengan bot terhosting, aplikasi web dan ponsel: segera hadir.',
       },
       risk: {
-        title: 'Risiko Cuwan: yang bisa hilang dengan bot grid',
+        title: 'Risiko: yang bisa hilang dengan bot grid',
         description: 'Baca sebelum memakai Cuwan dengan uang sungguhan: semuanya bisa hilang. Yang dilakukan dan tidak dilakukan pengaman, tempat kunci, dan tanggung jawab Anda.',
       },
     },

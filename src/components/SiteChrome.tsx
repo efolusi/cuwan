@@ -48,7 +48,7 @@ export function SiteHeader({ t, page }: { t: Dictionary; page: PagePath }) {
         </nav>
         <div className="head-actions">
           {/* The two languages are two root layouts, so a plain anchor: the click is a full page load. */}
-          <a className="lang" href={other} hrefLang={t.switchLang.lang} lang={t.switchLang.lang} aria-label={t.switchLang.label}>
+          <a className="lang" href={other} hrefLang={t.switchLang.lang} lang={t.switchLang.lang} aria-label={t.switchLang.name}>
             <Icon name="globe" size={16} />
             <span className="w">{t.switchLang.short}</span>
           </a>
@@ -162,7 +162,7 @@ export function SiteFooter({ t }: { t: Dictionary }) {
 }
 
 /** One command in a dark box, with its copy button. The line scrolls sideways inside the box, never the page. */
-export function Quiet({ t, command, label }: { t: Dictionary; command: string; label?: string }) {
+export function Quiet({ t, command, label, region }: { t: Dictionary; command: string; label?: string; region: keyof Dictionary['home']['install']['regions'] }) {
   return (
     <div className="quiet">
       <span className="p" aria-hidden="true">
@@ -170,7 +170,7 @@ export function Quiet({ t, command, label }: { t: Dictionary; command: string; l
       </span>
       {/* One line that scrolls inside the box, as a terminal shows it; the button copies it as typed. A box that
           scrolls takes the keyboard focus, so it is a named region and Meridian draws its ring. */}
-      <code tabIndex={0} role="region" aria-label={t.home.install.region}>
+      <code tabIndex={0} role="region" aria-label={t.home.install.regions[region]}>
         {command}
       </code>
       <CopyButton
