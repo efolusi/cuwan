@@ -1,6 +1,6 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { dirname, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 // The unit suite has no browser, so it cannot measure a button or a header. The fit was measured in
@@ -32,15 +32,49 @@ function withImports(file: string): string {
   return text.replace(/@import\s+["']([^"']+)["'][^;]*;/g, (_, spec: string) => withImports(resolve(dirname(file), spec)))
 }
 
+/** The Meridian stylesheet the site imports, as written in its @import. */
+function meridianImport(): string {
+  const spec = /@import\s+'(@efolusi\/meridian\/[^']+)'/.exec(css)?.[1]
+  expect(spec, 'no Meridian @import').toBeDefined()
+  return spec as string
+}
+
 /** The custom properties a stylesheet defines, in any selector. */
 function defined(text: string): Set<string> {
   return new Set([...text.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]))
 }
 
+describe('the Meridian stylesheets the site loads', () => {
+  // Meridian 2.18 split its stylesheet: base.css is the tokens and the base layer, and each component has a
+  // stylesheet of its own. styles.css still works but brings every component's CSS into every page (341 kB
+  // against 45 kB on a legal page), and a component whose stylesheet no file imports draws unstyled.
+  it('imports base.css, not the whole styles.css', () => {
+    expect(meridianImport()).toBe('@efolusi/meridian/base.css')
+  })
+
+  /** Every .ts and .tsx file under src, as [path, text]. */
+  function sources(dir = 'src'): [string, string][] {
+    return readdirSync(dir, { withFileTypes: true }).flatMap((entry): [string, string][] => {
+      const path = join(dir, entry.name)
+      if (entry.isDirectory()) return sources(path)
+      return /\.tsx?$/.test(entry.name) ? [[path, readFileSync(path, 'utf8')]] : []
+    })
+  }
+
+  it('imports the stylesheet of every Meridian component a file imports, in that file', () => {
+    // Icons have no stylesheet of their own (icons/Icon.js, icons/<name>.js).
+    const deep = sources().flatMap(([path, text]) =>
+      [...text.matchAll(/from '@efolusi\/meridian\/(?!icons\/)(\w+)\/([A-Z]\w*)\.js'/g)].map((m) => ({ path, text, css: `@efolusi/meridian/${m[1]}/${m[2]}.css` })),
+    )
+    expect(deep.length).toBeGreaterThan(0)
+    expect(deep.filter(({ text, css }) => !text.includes(`import '${css}'`)).map(({ path, css }) => `${path}: ${css}`)).toEqual([])
+  })
+})
+
 describe('the Meridian tokens the site reads', () => {
   // Meridian renames and removes tokens between versions without an alias. A token that is gone makes
   // var() fall back to nothing: a colour turns transparent or inherited and no build step complains.
-  const meridian = defined(withImports(createRequire(import.meta.url).resolve('@efolusi/meridian/styles.css')))
+  const meridian = defined(withImports(createRequire(import.meta.url).resolve(meridianImport())))
   const own = defined(css)
   const read = [...new Set([...css.matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1]))]
 
@@ -121,13 +155,37 @@ describe('the install box', () => {
     expect(css.indexOf('.cw-copy.ef-btn:active')).toBeGreaterThan(css.indexOf('.cw-copy.ef-btn {'))
   })
 
-  it("draws one focus ring on the copy button: the site's outline, not Meridian's shadow as well", () => {
-    expect(rule('.cw-copy.ef-btn:focus-visible')).toMatch(/box-shadow:\s*none/)
-  })
 
   it('gives the copy button a target of 44 px', () => {
     expect(rule('.cw-copy.ef-btn')).toMatch(/min-height:\s*44px/)
     expect(rule('.cw-copy.ef-btn')).toMatch(/min-width:\s*44px/)
+  })
+})
+
+describe('the focus ring', () => {
+  // Meridian 2.17 draws one brand ring on every focusable element. A ring of the site's own beside it would
+  // draw a second one, and a box-shadow: none would take Meridian's ring off a Meridian control.
+  it("is Meridian's: the site sets no outline or box shadow on focus", () => {
+    const focusRules = [...css.matchAll(/([^{}]*:focus-visible[^{}]*)\{([^}]*)\}/g)]
+    expect(focusRules.map((m) => m[1].trim())).toEqual([])
+  })
+
+  it("comes from the Meridian stylesheet the site imports, so it is not lost with the site's own rule", () => {
+    const meridian = withImports(createRequire(import.meta.url).resolve(meridianImport()))
+    expect(meridian).toMatch(/:where\(a,[^{]*button[^{]*\):focus-visible\{outline:2px solid var\(--focus-ring-color/)
+  })
+
+  it('is drawn in the accent of the site in both themes, the colour of the ring before Meridian 2.17', () => {
+    const device = /:root:not\(\[data-theme='light'\]\)\s*\{([^}]*)\}/.exec(media('(prefers-color-scheme: dark)'))?.[1] ?? ''
+    for (const dark of [rule("[data-theme='dark']"), device]) {
+      expect(dark).toMatch(/--focus-ring-color:\s*var\(--brand-300\)/)
+      expect(dark).toMatch(/--cw-accent:\s*var\(--brand-300\)/)
+    }
+    // Light: Meridian's ring colour is --brand-700, the site's accent. The first --focus-ring-color in
+    // Meridian's colours is the light theme's.
+    const colors = readFileSync(join(dirname(createRequire(import.meta.url).resolve(meridianImport())), 'tokens/colors.css'), 'utf8')
+    expect(/--focus-ring-color:\s*([^;]+);/.exec(colors)?.[1]).toBe('var(--brand-700)')
+    expect(rule(':root')).toMatch(/--cw-accent:\s*var\(--brand-700\)/)
   })
 })
 

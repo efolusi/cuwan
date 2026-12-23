@@ -1,7 +1,7 @@
 /*
  * SPDX-License-Identifier: LicenseRef-Efolusi-Reference-License
- * Copied from efolusi/efolusi at 1f9b9f802ce95589740dd1c6f91ae54112341180. Copyright (c) 2026 PT Efolusi Dunia Teknologi.
- * Licensed under the Efolusi Reference License, https://github.com/efolusi/efolusi/blob/1f9b9f802ce95589740dd1c6f91ae54112341180/LICENSE,
+ * Copied from efolusi/efolusi at dbab8599a17146f9ec6ff49d80ab1f8d98e04681. Copyright (c) 2026 PT Efolusi Dunia Teknologi.
+ * Licensed under the Efolusi Reference License, https://github.com/efolusi/efolusi/blob/dbab8599a17146f9ec6ff49d80ab1f8d98e04681/LICENSE,
  * not under the license of this repository. It may stay, unchanged, in this repository and its forks;
  * it may not be used for another product, site or service.
  */
@@ -15,25 +15,37 @@
  * LEGAL_VERSION is the version efolusi.com shows. It must equal LEGAL_TERMS_VERSION and LEGAL_PRIVACY_VERSION
  * of the my.efolusi.com API once this text is live, or accounts are not asked to accept it.
  *
+ * LEGAL_UPDATED is the day this base text last changed. A page shows the later of it and its part's own
+ * `updated` date, beside the base's version (composeLegal in app/lib/legal-compose.js, docs/legal-base.md).
+ *
+ * webAnalytics is a list item a site puts in its own section when it runs Cloudflare Web Analytics, so every
+ * site says the same about it. Checked on 2026-12-23 against Cloudflare's pages (docs/legal-base.md).
+ *
  * Inline markup: [label](href) and **strong** (app/lib/legal-inline.js). {terms} and {privacy} in a link
  * become the address where the site serves that document (app/lib/legal-compose.js).
  */
 
 export const LEGAL_VERSION = '2026-12-21';
+export const LEGAL_UPDATED = '2026-12-23';
 export const ENTITY = 'PT Efolusi Dunia Teknologi';
 export const ADDRESS = 'Bumi Cikande Indah, Blok D12 No 15, Cikande, Kab. Serang, Banten 42186, Indonesia';
 export const EMAIL = '[hi@efolusi.com](mailto:hi@efolusi.com)';
 export const SECURITY_EMAIL = '[security@efolusi.com](mailto:security@efolusi.com)';
 
-const META_LINE = `${ENTITY} · Version ${LEGAL_VERSION} · Last updated 21 December 2026`;
+const DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const metaLine = (updated) => `${ENTITY} · Version ${LEGAL_VERSION} · Last updated ${DATE.format(new Date(`${updated}T00:00:00Z`))}`;
 
 const SECURITY_REPORT = `To report a security issue, email ${SECURITY_EMAIL} privately with the details. Do not report it in a public issue or forum.`;
 
 const language =
   'This text is published in English and Indonesian. If the two differ, the Indonesian version prevails for people in Indonesia and the English version prevails for everyone else.';
 
+export const webAnalytics =
+  '**Visit statistics:** Cloudflare Web Analytics runs on the site. For each page view, a script in your browser reports to Cloudflare how long the page took to load. Cloudflare records the address of the page without the part after a question mark (the query string), the page that linked to it, and your country, browser, operating system and type of device. Web Analytics sets no cookie and keeps nothing in your browser storage. Cloudflare does not use it to follow you from one website to another. Cloudflare keeps every page view for 7 days, then only a sample of about 10 percent. Cloudflare shows us the statistics of the last six months. Legal basis: legitimate interests, to see how the site is used and how fast it loads.';
+
 export const terms = {
-  metaLine: META_LINE,
+  updated: LEGAL_UPDATED,
+  metaLine,
   contentsHead: 'Contents',
   intro: [
     `These terms are an agreement between you and ${ENTITY} ("Efolusi", "we", "us"), a company in Indonesia. They apply when you use the Efolusi software, websites and online services ("the products"), including the open-source command lines that their author publishes. How we handle personal data is set out in our [privacy notice]({privacy}), which forms part of these terms.`,
@@ -180,7 +192,8 @@ export const terms = {
 };
 
 export const privacy = {
-  metaLine: META_LINE,
+  updated: LEGAL_UPDATED,
+  metaLine,
   contentsHead: 'Contents',
   intro: [
     `This notice explains what personal data ${ENTITY} ("Efolusi", "we") collects, why, on which legal basis, who we share it with, how long we keep it, and what rights you have. We are the controller of that data. We do not sell personal data and do not use it for advertising.`

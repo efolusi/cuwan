@@ -16,6 +16,8 @@ export type LegalSection = { id: string; head: string; blocks: LegalBlock[] }
 export type LegalPart = {
   /** Where this site serves the two documents; `{lang}` becomes the language of the page. */
   links: { terms: string; privacy: string }
+  /** The day this part last changed, YYYY-MM-DD. */
+  updated: string
   /** The page's title (the layout adds "| Cuwan") and description, for the browser and for a shared link. */
   meta: { title: string; description: string }
   title: string

@@ -83,7 +83,7 @@ describe('the viewport', () => {
 
   it('paints the bar in the page colour of the installed Meridian, so a Meridian bump cannot leave it behind', () => {
     // The page is --cw-paper (src/app/globals.css): --sand-50 in light, Meridian's dark --surface-page in dark.
-    const colors = readFileSync(join(dirname(createRequire(import.meta.url).resolve('@efolusi/meridian/styles.css')), 'tokens/colors.css'), 'utf8')
+    const colors = readFileSync(join(dirname(createRequire(import.meta.url).resolve('@efolusi/meridian/base.css')), 'tokens/colors.css'), 'utf8')
     const light = /--sand-50:\s*(#[0-9A-Fa-f]{6})/.exec(colors)?.[1]
     const darkBlock = /\[data-theme="dark"\]\s*\{([^}]*)\}/.exec(colors)?.[1] ?? ''
     const dark = /--surface-page:\s*(#[0-9A-Fa-f]{6})/.exec(darkBlock)?.[1]
