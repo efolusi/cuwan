@@ -53,7 +53,7 @@ function Ladder({ t }: { t: Dictionary }) {
               <span className="bar" aria-hidden="true" />
               {i === filled - 1 ? (
                 // The level above the filled buy keeps its grid sell and gains the counter sell of the fill
-                // (PlaceGrid places a sell on every level above the price; refill adds one more, engine.go:321).
+                // (PlaceGrid places a sell on every level above the price; refill adds one more, engine.go).
                 <span className="row-new">
                   <span className="badge badge-sell st st-new">
                     <Icon name="plus" size={12} />

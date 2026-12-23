@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { createElement, type ReactElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
@@ -12,6 +12,7 @@ import EnglishPrivacy from '@/app/en/privacy/page'
 import EnglishRisk from '@/app/en/risk/page'
 import EnglishTerms from '@/app/en/terms/page'
 import GlobalNotFound from '@/app/global-not-found'
+import manifest from '@/app/manifest'
 import { BOX, LOGO } from '@/components/BrandMark'
 import IndonesianLayout from '@/app/id/layout'
 import IndonesianDocs from '@/app/id/docs/page'
@@ -92,10 +93,19 @@ describe.each(LOCALES)('the landing page (%s)', (lang: Locale) => {
     expect(hero).toMatch(/<span class="sr" role="status"><\/span>/)
   })
 
-  it('shows the install line on one line that scrolls inside its box, as a terminal shows it', () => {
-    const code = /<code tabindex="0" role="region" aria-label="[^"]+">([\s\S]*?)<\/code>/.exec(hero)?.[1] ?? ''
-    expect(code).toBe(INSTALL_COMMAND.replace(/&/g, '&amp;').replace(/'/g, '&#x27;'))
-    expect(code).not.toMatch(/<wbr|<br/)
+  it('shows the install line whole: it breaks only at a space or after a slash of the address, never inside a flag', () => {
+    const code = /<code role="region" aria-label="([^"]+)">([\s\S]*?)<\/code>/.exec(hero)
+    expect(code, 'no named install line').not.toBeNull()
+    expect(code![1]).toBe(t.home.install.regions.install)
+    // Nothing scrolls, so the line takes no keyboard stop.
+    expect(code![0]).not.toMatch(/tabindex/)
+    // Every piece sits in a word that does not break; between two pieces only a space or <wbr/>.
+    expect(code![2].replace(/<span class="cw-word">[^<]*<\/span>/g, '').replace(/<wbr\/>/g, '').trim()).toMatch(/^ *$/)
+    const pieces = [...code![2].matchAll(/<span class="cw-word">([^<]*)<\/span>/g)].map((m) => textOf(m[1]))
+    expect(pieces).toContain('--proto')
+    expect(pieces).toContain('-fsSL')
+    expect(pieces).toContain('https://')
+    expect(pieces.join('')).toBe(INSTALL_COMMAND.replace(/ /g, ''))
   })
 
   it('has one primary action on the first screen, to the download page, and collects nothing', () => {
@@ -123,7 +133,7 @@ describe.each(LOCALES)('the landing page (%s)', (lang: Locale) => {
     const rows = [...(ladder?.[2] ?? '').matchAll(/<li class="row (sell|buy)[^"]*">/g)].map((m) => m[1])
     expect(rows).toHaveLength(DEMO_BOT.levels)
     expect(rows.indexOf('buy')).toBe(rows.lastIndexOf('sell') + 1)
-    // The filled buy is the highest buy; the new sell stands one level above it (refill, engine.go:312).
+    // The filled buy is the highest buy; the new sell stands one level above it (refill, engine.go).
     const filled = (ladder?.[2] ?? '').split('<li class="row').findIndex((r) => /^ buy f\b/.test(r))
     const fresh = (ladder?.[2] ?? '').split('<li class="row').findIndex((r) => /^ sell n\b/.test(r))
     expect(fresh).toBe(filled - 1)
@@ -499,6 +509,20 @@ describe('the Cuwan mark', () => {
     expect(sha('src/app/icon.svg')).toBe('f1abb90ac96afdb0395b54980c4c8db2ea34c320409a801ee899d5217a1f945f') // favicons/cuwan/icon.svg
     expect(sha('src/app/favicon.ico')).toBe('5ba0f0ac832b4d4acbb7808f6ba662b163c764bab86654a49fa6975804d0145e') // favicons/cuwan/favicon.ico
     expect(sha('src/app/apple-icon.png')).toBe('ebd58c3a11c48968bb1c08dca6e6d93042ba6516cbfd184a29d2625fe9bd7fff') // favicons/cuwan/apple-touch-icon.png
+    expect(sha('public/icon-192.png')).toBe('d8d6c6fa8cfec50ac366cab3ff1bbbf4ea7f10ba4e367a5d24a43a9b0aa0a50e') // favicons/cuwan/icon-192.png
+    expect(sha('public/icon-512.png')).toBe('6cd9bd607e6089851cca20c293dc980c5d665834b7f939d37d509516c0c588d7') // favicons/cuwan/icon-512.png
+    expect(sha('public/icon-maskable-512.png')).toBe('617dc4123208c21183fbf50414fa915f502c1dcbfa5d608fad04d9cfcafceb2c') // favicons/cuwan/icon-maskable-512.png
+  })
+
+  it('lists the 192, 512 and maskable icons in the web manifest, each a file of the site, with the version of the set', () => {
+    const icons = manifest().icons ?? []
+    expect(icons).toEqual([
+      { src: '/icon-192.png?v=2026-12-24', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: '/icon-512.png?v=2026-12-24', sizes: '512x512', type: 'image/png', purpose: 'any' },
+      { src: '/icon-maskable-512.png?v=2026-12-24', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+    ])
+    for (const icon of icons) expect(existsSync(`public${icon.src.split('?')[0]}`), icon.src).toBe(true)
+    expect(manifest()).toMatchObject({ name: 'Cuwan', start_url: '/', theme_color: '#FCFBF9' })
   })
 
   it('draws the header and footer marks in the colours and box of brand/logos/forms.json at 2c55a3e', () => {

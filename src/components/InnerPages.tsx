@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import Link from 'next/link'
-import { BREW_COMMAND, INSTALL_COMMAND, PATHS, RELEASE_FILES, RELEASE_URL, RELEASE_VERSION, REPO_URL, SOURCE_COMMAND, type Dictionary } from '@/lib/copy'
+import { BREW_COMMAND, GUIDE_FILES, INSTALL_COMMAND, PATHS, RELEASE_FILES, RELEASE_URL, RELEASE_VERSION, REPO_URL, SOURCE_COMMAND, type Dictionary } from '@/lib/copy'
 import { Icon } from './Icon'
 import { Inline } from './Inline'
 import { Art, Quiet, ReadyBadge, SiteFooter, SiteHeader, SoonBadge, SourceLine } from './SiteChrome'
@@ -235,9 +235,9 @@ export function DocsPage({ t }: { t: Dictionary }) {
                 <h3 className="t-h3">{d.parts.cli}</h3>
                 <ul className="doc-links">
                   {row(d.parts.install, `${base}/download`, true)}
-                  {row(d.parts.commands, gh('README.md'))}
-                  {row(d.parts.security, gh('SECURITY.md'))}
-                  {row(d.parts.skill, gh('skills/cuwan/SKILL.md'))}
+                  {row(d.parts.commands, gh(GUIDE_FILES.commands))}
+                  {row(d.parts.security, gh(GUIDE_FILES.security))}
+                  {row(d.parts.skill, gh(GUIDE_FILES.skill))}
                 </ul>
               </div>
               {(

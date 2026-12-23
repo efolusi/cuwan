@@ -37,6 +37,19 @@ Each language is its own root layout (`src/app/en`, `src/app/id`), so every page
 The language switch in the header goes to the same page in the other language (`/en/risk` to `/id/risk`).
 `/` has no page: the middleware sends it to `/en` or `/id` from a stored language or the visitor's country.
 
+## Search and AI readers
+
+Every page has its own title and description, a canonical address, both languages as alternates and a place in
+`/sitemap.xml`. Each page carries JSON-LD in its served HTML (`src/lib/json-ld.ts`), in the shape every Efolusi site
+shares: the home page names the website (published by PT Efolusi Dunia Teknologi) and the command line (made, held and
+published by Sugeng Agung Suganda), with its version, systems, free price, licence and the questions the page shows;
+every other page has a breadcrumb, and the docs page a TechArticle. `/llms.txt` (`src/lib/llms.ts`) says what Cuwan is
+and lists every page with its description. Both are built from the text the pages show, and tests keep them in line.
+
+The tab icons (`src/app/favicon.ico`, `icon.svg`, `apple-icon.png`) and the icons of `/manifest.webmanifest`
+(`public/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`) are copied byte for byte from
+`brand/logos/favicons/cuwan` in efolusi/efolusi; a test pins each file's SHA-256.
+
 ## Develop
 
 Node 26.13.1 and pnpm 11.24.0 (`npm install -g pnpm@11.24.0`).

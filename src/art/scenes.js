@@ -1,7 +1,7 @@
 // The isometric pictures of the Cuwan site, drawn from the released command line (sgnd/cuwan v1.0.1).
 // The world: your computer (a desk slab with the laptop and the sealed key store), the exchange (a tower), and the
 // grid as a ladder of price levels on a rail: buy plates on the lower levels, sell plates on the upper ones, the
-// price as an ink rod below the buy that just filled, and the sell one level above it (refill, internal/live/engine.go:312).
+// price as an ink rod below the buy that just filled, and the sell one level above it (refill, internal/live/engine.go).
 // Every colour is a CSS variable of src/app/globals.css (Meridian's --illustration-* tokens and the site's green),
 // so one drawing serves light and dark. The pages call scene() while they are prerendered; nothing runs in the browser.
 //
@@ -108,7 +108,7 @@ export function scene(name, opt) {
   };
   // the grid: a rail with plates at its price levels. `levels` counts plates; `price` is the marker's slot
   // (between plate price-1 and plate price); `filled` is the buy that just filled, drawn hollow; its counter order
-  // is the sell one level up (engine.go:312, refill).
+  // is the sell one level up (engine.go, refill).
   const ladder = (id, x, y, group, o) => {
     const n = o.levels, step = o.step, z0 = o.z0;
     const rail = box(id, x, y, 0, 8, 8, z0 + step * (n - 1) + 18, PAL.ink, { group });

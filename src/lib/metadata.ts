@@ -2,6 +2,10 @@ import type { Metadata, Viewport } from 'next'
 import { PATHS, SITE_URL, copy, type Locale } from './copy'
 import { LEGAL } from './legal'
 
+/** The release of the logo files in efolusi/efolusi (brand/logos/favicons/cuwan): the `?v=` of the manifest icons, so a
+ *  browser fetches a new set when it changes. */
+export const ICON_VERSION = '2026-12-24'
+
 /** Size of the social card, the one every network accepts as a large image. */
 export const OG_SIZE = { width: 1200, height: 630 } as const
 
