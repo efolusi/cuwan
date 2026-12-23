@@ -3,9 +3,15 @@ import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import type { Metadata } from 'next'
 import { describe, expect, it } from 'vitest'
+import { metadata as englishDocs } from '@/app/en/docs/page'
+import { metadata as englishDownload } from '@/app/en/download/page'
+import { metadata as englishPricing } from '@/app/en/pricing/page'
 import { metadata as englishPrivacy } from '@/app/en/privacy/page'
 import { metadata as englishRisk } from '@/app/en/risk/page'
 import { metadata as englishTerms } from '@/app/en/terms/page'
+import { metadata as indonesianDocs } from '@/app/id/docs/page'
+import { metadata as indonesianDownload } from '@/app/id/download/page'
+import { metadata as indonesianPricing } from '@/app/id/pricing/page'
 import { metadata as indonesianPrivacy } from '@/app/id/privacy/page'
 import { metadata as indonesianRisk } from '@/app/id/risk/page'
 import { metadata as indonesianTerms } from '@/app/id/terms/page'
@@ -15,19 +21,20 @@ import { PARTS } from './legal'
 import { OG_PATHS, PAGE_KINDS, landingMetadata, pageMetadata, pagePath, siteMetadata, siteViewport } from './metadata'
 
 const PAGES: Record<Locale, Record<(typeof PAGE_KINDS)[number], Metadata>> = {
-  en: { risk: englishRisk, privacy: englishPrivacy, terms: englishTerms },
-  id: { risk: indonesianRisk, privacy: indonesianPrivacy, terms: indonesianTerms },
+  en: { download: englishDownload, docs: englishDocs, pricing: englishPricing, risk: englishRisk, privacy: englishPrivacy, terms: englishTerms },
+  id: { download: indonesianDownload, docs: indonesianDocs, pricing: indonesianPricing, risk: indonesianRisk, privacy: indonesianPrivacy, terms: indonesianTerms },
 }
 
 // A page that gives no Open Graph of its own would show the layout's, and a shared link to the
 // risk page would then name the landing page as its address, title and text. Each page gives its own.
-describe.each(LOCALES)('the metadata of the risk, privacy and terms pages (%s)', (lang) => {
+describe.each(LOCALES)('the metadata of the pages below the landing page (%s)', (lang) => {
   const landing = landingMetadata(lang)
 
   it.each(PAGE_KINDS)('%s names its own address, title and text, not the landing page\'s', (kind) => {
     const meta = PAGES[lang][kind]
-    // The risk page's title and lede come from the copy; the terms and the privacy notice name their own.
-    const doc = kind === 'risk' ? { title: copy[lang].riskPage.title, description: copy[lang].riskPage.lede } : PARTS[lang][kind].meta
+    // The pages' titles and descriptions come from copy.pageMeta; the terms and the privacy notice name their own.
+    const t = copy[lang]
+    const doc = kind === 'privacy' || kind === 'terms' ? PARTS[lang][kind].meta : t.pageMeta[kind]
     const og = meta.openGraph as { url?: string; title?: string; description?: string; images?: unknown }
     expect(og.url).toBe(`${PATHS[lang]}/${kind}`)
     expect(og.url).not.toBe(PATHS[lang])
@@ -76,15 +83,15 @@ describe('pagePath', () => {
 describe('the viewport', () => {
   it('has a browser bar colour for each theme, chosen by the device', () => {
     expect(siteViewport.themeColor).toEqual([
-      { media: '(prefers-color-scheme: light)', color: '#FAF9F6' },
+      { media: '(prefers-color-scheme: light)', color: '#FCFBF9' },
       { media: '(prefers-color-scheme: dark)', color: '#1C1814' },
     ])
   })
 
   it('paints the bar in the page colour of the installed Meridian, so a Meridian bump cannot leave it behind', () => {
-    // The page is --cw-paper (src/app/globals.css): --sand-50 in light, Meridian's dark --surface-page in dark.
+    // The page is Meridian's --surface-page (src/app/globals.css): --sand-25 in light, its dark value in dark.
     const colors = readFileSync(join(dirname(createRequire(import.meta.url).resolve('@efolusi/meridian/base.css')), 'tokens/colors.css'), 'utf8')
-    const light = /--sand-50:\s*(#[0-9A-Fa-f]{6})/.exec(colors)?.[1]
+    const light = /--sand-25:\s*(#[0-9A-Fa-f]{6})/.exec(colors)?.[1]
     const darkBlock = /\[data-theme="dark"\]\s*\{([^}]*)\}/.exec(colors)?.[1] ?? ''
     const dark = /--surface-page:\s*(#[0-9A-Fa-f]{6})/.exec(darkBlock)?.[1]
     const bar = Object.fromEntries((siteViewport.themeColor as { media: string; color: string }[]).map((t) => [t.media, t.color.toUpperCase()]))

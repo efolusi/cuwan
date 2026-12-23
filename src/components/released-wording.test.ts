@@ -1,12 +1,18 @@
 import { createElement, type ReactElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import EnglishDocs from '@/app/en/docs/page'
+import EnglishDownload from '@/app/en/download/page'
 import EnglishHome from '@/app/en/page'
+import EnglishPricing from '@/app/en/pricing/page'
 import EnglishPrivacy from '@/app/en/privacy/page'
 import EnglishRisk from '@/app/en/risk/page'
 import EnglishTerms from '@/app/en/terms/page'
 import GlobalNotFound from '@/app/global-not-found'
+import IndonesianDocs from '@/app/id/docs/page'
+import IndonesianDownload from '@/app/id/download/page'
 import IndonesianHome from '@/app/id/page'
+import IndonesianPricing from '@/app/id/pricing/page'
 import IndonesianPrivacy from '@/app/id/privacy/page'
 import IndonesianRisk from '@/app/id/risk/page'
 import IndonesianTerms from '@/app/id/terms/page'
@@ -36,8 +42,8 @@ const BANNED: Record<Locale, RegExp> = {
 const render = (Page: () => ReactElement) => renderToStaticMarkup(createElement(Page))
 
 const PAGES: Record<Locale, Record<string, () => ReactElement>> = {
-  en: { home: EnglishHome, risk: EnglishRisk, privacy: EnglishPrivacy, terms: EnglishTerms, notFound: GlobalNotFound },
-  id: { home: IndonesianHome, risk: IndonesianRisk, privacy: IndonesianPrivacy, terms: IndonesianTerms },
+  en: { home: EnglishHome, download: EnglishDownload, docs: EnglishDocs, pricing: EnglishPricing, risk: EnglishRisk, privacy: EnglishPrivacy, terms: EnglishTerms, notFound: GlobalNotFound },
+  id: { home: IndonesianHome, download: IndonesianDownload, docs: IndonesianDocs, pricing: IndonesianPricing, risk: IndonesianRisk, privacy: IndonesianPrivacy, terms: IndonesianTerms },
 }
 
 const BASE = { en: baseEn, id: baseId } as const
@@ -54,8 +60,12 @@ function baseTexts(lang: Locale): string[] {
     .sort((a, b) => b.length - a.length)
 }
 
-/** The words a person reads or hears on a page: its text and its accessible names. */
+/**
+ * The words a person reads or hears on a page: its text and its accessible names. A terminal (<pre>) is left out:
+ * it shows the command line's own output, word for word from the release ("cuwan will ask them:"), not our copy.
+ */
 function wordsOf(html: string): string {
+  html = html.replace(/<pre[\s>][\s\S]*?<\/pre>/g, '\n')
   const names = [...html.matchAll(/\s(?:aria-label|alt|title)="([^"]*)"/g)].map((m) => m[1])
   const blocks = html.replace(/<\/(?:p|h[1-6]|li|div|section|pre|nav|header|footer|main|button|figcaption)>/g, '$&\n')
   return [textOf(blocks), ...names].join('\n')

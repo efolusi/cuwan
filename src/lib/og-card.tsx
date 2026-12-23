@@ -1,11 +1,11 @@
 import { ImageResponse } from 'next/og'
-import { MARK_PATH } from '@/components/BrandMark'
+import { BOX, LOGO, MARK_PATH } from '@/components/BrandMark'
 import { copy, type Locale } from './copy'
 import { OG_SIZE } from './metadata'
 
 /**
- * The social card of one language: the mark, the name and the tagline of the
- * page (copy[lang].meta.card). The mark mirrors components/BrandMark.tsx.
+ * The social card of one language: the mark in its box, the name and the tagline of the
+ * page (copy[lang].meta.card). The mark mirrors the boxed form of components/BrandMark.tsx, in its dark colours.
  */
 export function OgCard({ lang }: { lang: Locale }) {
   return (
@@ -22,7 +22,8 @@ export function OgCard({ lang }: { lang: Locale }) {
       }}
     >
       <svg viewBox="0 0 64 64" width={220} height={220}>
-        <path d={MARK_PATH} fill="#DFB585" />
+        <rect width="64" height="64" rx={BOX.radius} fill={LOGO.box.dark} />
+        <path d={MARK_PATH} fill={LOGO.ink.dark} transform={`translate(${BOX.inset} ${BOX.inset}) scale(${BOX.scale})`} />
       </svg>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div style={{ fontSize: 132, fontWeight: 700, letterSpacing: -4, lineHeight: 1 }}>Cuwan</div>

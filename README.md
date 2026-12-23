@@ -1,12 +1,21 @@
 # Cuwan site
 
-The public product site for Cuwan: a landing page, a risk page, privacy and terms, in English (`/en`) and Indonesian (`/id`).
+The public product site for Cuwan: the home page, download, docs, pricing, a risk page, privacy and terms, in English
+(`/en`) and Indonesian (`/id`).
 It is a Next.js site built with OpenNext and served by the Cloudflare Worker `cuwan` (`wrangler.jsonc`).
 
-The landing page is one screen about the open-source command line [`cuwan`](https://github.com/sgnd/cuwan): the release
-that is out (`RELEASE_VERSION` in `src/lib/copy.ts`), its install line with a copy button, a link to that release, what trading can cost,
-and the parts not built yet under a "Coming soon" label. A test checks that the page names a part that is not built only
-under that label. The risk page describes the command line at the commit it was written from.
+The pages show the open-source command line [`cuwan`](https://github.com/sgnd/cuwan) as released
+(`RELEASE_VERSION` in `src/lib/copy.ts`): how a grid places its orders, who approves a live start, where the keys stay,
+the guards, the exchanges and computers it runs on, the install lines and the files of the release, the docs of each
+part and the free plan. A part not built yet (the paid apps, the hosted bots, Windows, Hyperliquid mainnet and the
+exchanges after Binance) carries a "Coming soon" label, and a test checks that it is named only beside that label.
+The risk page describes the command line at the commit it was written from, and the home page says next to its
+first action that trading can lose all the money put in.
+
+The isometric pictures are drawn by `src/art/scenes.js` while the pages are prerendered, from the parts of the
+released command line, in the colours of `src/app/globals.css`. `src/art/scenes.test.ts` holds the rules of their
+links and labels: on the ground, centre to centre, along the axes, under every part, never across a label, and
+labels of 11 px and more on a phone.
 
 The text lives in one typed file, `src/lib/copy.ts`. A test keeps every command and flag in the text in line with the
 command line's own command list. The site holds no keys, runs no bots and has no sign-in.
@@ -17,10 +26,12 @@ switch is hidden.
 
 Colours, type, spacing and corners come from the Meridian design system (`@efolusi/meridian`, pinned to an exact
 version in `package.json`). `src/app/globals.css` imports its tokens and base layer (`base.css`, which also draws the
-focus ring) and reads the tokens by name. The one Meridian component is the Button of the install line's copy button
-(`src/components/CopyCommand.tsx`), which imports the Button's own stylesheet and its three icons one by one, and shows
-only once JavaScript runs. A test fails when a token it reads is not in the installed version, and another when the browser
-bar colour in `src/lib/metadata.ts` no longer matches the page colour.
+focus ring) and reads the tokens by name; Cuwan's green is mixed from `--success-600`, as Meridian has no green ramp,
+and the pictures take Meridian's `--illustration-*` tokens. Icons are Meridian's, drawn on the server
+(`src/components/Icon.tsx`); the three Meridian does not have are drawn there on its grid. The copy buttons, the
+phone menu and the pause buttons of the moving pictures are small client components (`src/components/client`) that
+show only once JavaScript runs. A test fails when a token it reads is not in the installed version, and another when
+the browser bar colour in `src/lib/metadata.ts` no longer matches the page colour.
 
 Each language is its own root layout (`src/app/en`, `src/app/id`), so every page is prerendered with the right `<html lang>`.
 The language switch in the header goes to the same page in the other language (`/en/risk` to `/id/risk`).
@@ -61,6 +72,12 @@ build time (`dev` for a build outside CI). After a deploy, compare it with the c
 
 `.github/workflows/deploy.yml` deploys from a `v*` tag on `main`, with the `CLOUDFLARE_API_TOKEN` secret and the
 `CLOUDFLARE_ACCOUNT_ID` variable of the `production` environment. Every change reaches `main` through a pull request.
+
+A deploy never goes backwards. Before it deploys, the workflow reads the commit live now from `/healthz` and runs
+`scripts/check-deploy.sh` (a copy of the 2ndBrain kit's tool, pinned by its hash in `src/deploy-workflow.test.ts`),
+which refuses a tag older than that commit. An answer it cannot read stops the deploy. Only a run started by hand
+may name the live commit itself (`live_commit`, `none` before a first deploy) or put an older release live on
+purpose (`rollback`).
 
 ## License
 

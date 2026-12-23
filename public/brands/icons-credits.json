@@ -1,0 +1,86 @@
+[
+ {
+  "file": "apple.svg",
+  "icon": "logos:apple",
+  "name": "Apple",
+  "kind": "colour",
+  "source": "gilbarbara/logos@d6960edc1b7309d392c76e40d3a320df7f9ff85c",
+  "author": "Gil Barbara",
+  "licence": "CC0-1.0",
+  "url": "https://github.com/gilbarbara/logos",
+  "trademark": true,
+  "markUrl": "https://www.apple.com/"
+ },
+ {
+  "file": "binance.svg",
+  "icon": "si:binance",
+  "name": "Binance",
+  "kind": "mono",
+  "source": "simple-icons@16.30.0",
+  "author": "Simple Icons Collaborators",
+  "licence": "CC0-1.0",
+  "url": "https://github.com/simple-icons/simple-icons",
+  "trademark": true,
+  "colour": "one-colour fallback in the brand hex"
+ },
+ {
+  "file": "claude.svg",
+  "icon": "logos:claude-icon",
+  "name": "Claude",
+  "kind": "colour",
+  "source": "gilbarbara/logos@d6960edc1b7309d392c76e40d3a320df7f9ff85c",
+  "author": "Gil Barbara",
+  "licence": "CC0-1.0",
+  "url": "https://github.com/gilbarbara/logos",
+  "trademark": true,
+  "markUrl": "https://claude.ai/"
+ },
+ {
+  "file": "cursor.svg",
+  "icon": "logos:cursor-icon",
+  "name": "Cursor",
+  "kind": "colour",
+  "source": "gilbarbara/logos@d6960edc1b7309d392c76e40d3a320df7f9ff85c",
+  "author": "Gil Barbara",
+  "licence": "CC0-1.0",
+  "url": "https://github.com/gilbarbara/logos",
+  "trademark": true,
+  "markUrl": "https://cursor.com/"
+ },
+ {
+  "file": "gemini.svg",
+  "icon": "logos:google-gemini-icon",
+  "name": "Gemini",
+  "kind": "colour",
+  "source": "gilbarbara/logos@d6960edc1b7309d392c76e40d3a320df7f9ff85c",
+  "author": "Gil Barbara",
+  "licence": "CC0-1.0",
+  "url": "https://github.com/gilbarbara/logos",
+  "trademark": true,
+  "markUrl": "https://deepmind.google/technologies/gemini/"
+ },
+ {
+  "file": "openai.svg",
+  "icon": "logos:openai-icon",
+  "name": "OpenAI",
+  "kind": "colour",
+  "source": "gilbarbara/logos@d6960edc1b7309d392c76e40d3a320df7f9ff85c",
+  "author": "Gil Barbara",
+  "licence": "CC0-1.0",
+  "url": "https://github.com/gilbarbara/logos",
+  "trademark": true,
+  "markUrl": "https://openai.com/"
+ },
+ {
+  "file": "linux.svg",
+  "icon": "logos:linux-tux",
+  "name": "Linux (Tux)",
+  "kind": "colour",
+  "source": "gilbarbara/logos@d6960edc1b7309d392c76e40d3a320df7f9ff85c",
+  "author": "Gil Barbara",
+  "licence": "CC0-1.0",
+  "url": "https://github.com/gilbarbara/logos",
+  "trademark": true,
+  "markUrl": "https://www.kernel.org/"
+ }
+]

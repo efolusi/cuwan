@@ -1,0 +1,387 @@
+import type { ReactNode } from 'react'
+import Link from 'next/link'
+import { BREW_COMMAND, INSTALL_COMMAND, PATHS, RELEASE_FILES, RELEASE_URL, RELEASE_VERSION, REPO_URL, SOURCE_COMMAND, type Dictionary } from '@/lib/copy'
+import { Icon } from './Icon'
+import { Inline } from './Inline'
+import { Art, Quiet, ReadyBadge, SiteFooter, SiteHeader, SoonBadge, SourceLine } from './SiteChrome'
+
+function PageHero({ t, title, lede, art, children }: { t: Dictionary; title: string; lede: string; art: 'download' | 'docs' | 'pricing'; children?: ReactNode }) {
+  return (
+    <section className="page-hero" aria-labelledby="h1">
+      <div className="wrap split">
+        <div className="l" data-enter>
+          <h1 className="t-h1" id="h1">
+            {title}
+          </h1>
+          <p className="t-lead">{lede}</p>
+          {children}
+        </div>
+        <div className="r" data-enter-art>
+          <div className="stage">
+            <Art name={art} lang={t.lang} className="art" />
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function DownloadPage({ t }: { t: Dictionary }) {
+  const d = t.download
+  return (
+    <>
+      <SiteHeader t={t} page="/download" />
+      <main id="main" tabIndex={-1}>
+        <PageHero t={t} title={d.title} lede={d.lede} art="download">
+          <Quiet t={t} command={INSTALL_COMMAND} region="install" />
+          <SourceLine text={d.release} />
+        </PageHero>
+        <section className="sec" aria-labelledby="ways-h">
+          <div className="wrap">
+            <div className="sec-head">
+              <h2 className="t-h2" id="ways-h">
+                {d.ways.title}
+              </h2>
+            </div>
+            <div className="sec-body ways">
+              {(
+                [
+                  ['terminal', d.ways.script, INSTALL_COMMAND, t.badge.recommended, 'install'],
+                  ['package', d.ways.brew, BREW_COMMAND, t.badge.available, 'brew'],
+                  ['github', d.ways.source, SOURCE_COMMAND, t.badge.available, 'source'],
+                ] as const
+              ).map(([icon, way, command, badge, region]) => (
+                <div className="card" key={way.title}>
+                  <span className="top">
+                    <span className="disc">
+                      <Icon name={icon} size={24} />
+                    </span>
+                    <ReadyBadge word={badge} />
+                  </span>
+                  <h3 className="t-h3">{way.title}</h3>
+                  <p className="t-small">
+                    <Inline text={way.body} />
+                  </p>
+                  <Quiet t={t} command={command} region={region} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+        <section className="sec sunken" aria-labelledby="files-h">
+          <div className="wrap split">
+            <div className="l">
+              <h2 className="t-h2" id="files-h">
+                {d.files.title}
+              </h2>
+              <p className="t-lead">
+                <Inline text={d.files.lede} />
+              </p>
+              <div className="actions">
+                <a className="btn btn-secondary" href={RELEASE_URL}>
+                  <Icon name="external-link" size={18} />
+                  {d.files.open}
+                </a>
+              </div>
+            </div>
+            <div className="r">
+              <ul className="files">
+                {RELEASE_FILES.map((f) => (
+                  <li key={f}>
+                    <Icon name={f.endsWith('.sig') ? 'shield-check' : f.endsWith('.txt') ? 'file-text' : 'archive'} size={18} />
+                    <span>{f}</span>
+                  </li>
+                ))}
+                <li>
+                  <Icon name="monitor" size={18} />
+                  <span>{t.soon.windows}</span>
+                  <SoonBadge t={t} />
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+        <section className="sec" aria-labelledby="after-h">
+          <div className="wrap split">
+            <div className="l">
+              <h2 className="t-h2" id="after-h">
+                {d.after.title}
+              </h2>
+              <p className="t-lead">{d.after.lede}</p>
+              <p className="t-small after-watch">{d.watch}</p>
+            </div>
+            <div className="r">
+              <ol className="steps">
+                <li>
+                  <div>
+                    <b>{d.after.check}</b>
+                    <Quiet t={t} command="cuwan doctor" region="doctor" />
+                  </div>
+                </li>
+                <li>
+                  <div>
+                    <b>{d.after.key}</b>
+                    <Quiet t={t} command={`printf '%s' "$API_KEY:$API_SECRET" | cuwan secret set binance-main`} region="key" />
+                  </div>
+                </li>
+                <li>
+                  <div>
+                    <b>{d.after.update.title}</b>
+                    <p>
+                      <Inline text={d.after.update.body} />
+                    </p>
+                  </div>
+                </li>
+              </ol>
+            </div>
+          </div>
+        </section>
+      </main>
+      <SiteFooter t={t} />
+    </>
+  )
+}
+
+/** The README's "First commands" of v1.0.1, word for word, with its comments. */
+const FIRST: Array<[string, string]> = [
+  ['cuwan doctor                              ', "# check the store, the key store and each exchange's clock (after the first write)"],
+  [`printf '%s' "$API_KEY:$API_SECRET" | cuwan secret set binance-main`, ''],
+  ['cuwan exchange add binance --venue binance --market usdm --secret binance-main --live', ''],
+  ['cuwan exchange test binance               ', '# the key must not be able to withdraw'],
+  ['cuwan bot add btc-grid --exchange binance --symbol BTCUSDT \\\n  --lower 90000 --upper 110000 --levels 10 --order-size 0.001 --leverage 3', ''],
+  ['cuwan run start btc-grid --dry-run        ', "# the grid before the exchange's rounding, nothing sent"],
+  ['cuwan run start btc-grid                  ', '# asks you, then runs in the foreground'],
+  ['cuwan orders binance --symbol BTCUSDT     ', '# the open orders, or "no open orders on BTCUSDT"'],
+]
+
+/** The 24 commands of `cuwan --help` in v1.0.1, grouped. */
+export const COMMAND_GROUPS = [
+  ['keys', 'key', ['secret set', 'secret list', 'secret show', 'secret rm', 'exchange add', 'exchange list', 'exchange test']],
+  ['bots', 'bot', ['bot add', 'bot edit', 'bot list', 'bot show', 'bot rm']],
+  ['running', 'play', ['run start', 'run status', 'run stop', 'orders', 'positions', 'balance']],
+  ['checks', 'wrench', ['doctor', 'audit', 'schema', 'guide', 'guide install', 'version']],
+] as const
+
+export function DocsPage({ t }: { t: Dictionary }) {
+  const d = t.docs
+  const base = PATHS[t.lang]
+  const gh = (p: string) => `${REPO_URL}/blob/main/${p}`
+  const row = (text: string, href: string, internal = false) => (
+    <li>
+      {internal ? (
+        <Link href={href} prefetch={false}>
+          {text}
+          <Icon name="arrow-right" size={16} />
+        </Link>
+      ) : (
+        <a href={href}>
+          {text}
+          <Icon name="arrow-right" size={16} />
+        </a>
+      )}
+    </li>
+  )
+  return (
+    <>
+      <SiteHeader t={t} page="/docs" />
+      <main id="main" tabIndex={-1}>
+        <PageHero t={t} title={d.title} lede={d.lede} art="docs" />
+        <section className="sec" aria-labelledby="first-h">
+          <div className="wrap">
+            <div className="sec-head">
+              <h2 className="t-h2" id="first-h">
+                {d.first.title}
+              </h2>
+              <p className="t-lead">{d.first.lede}</p>
+            </div>
+            <div className="sec-body">
+              <div className="term">
+                <div className="term-bar">
+                  <span className="t">
+                    <Icon name="terminal" size={14} />
+                    {d.first.bar}
+                  </span>
+                  <span className="t">v{RELEASE_VERSION}</span>
+                </div>
+                <pre tabIndex={0} role="region" aria-label={t.home.approve.terminal}>
+                  {FIRST.map(([cmd, comment], i) => (
+                    <span key={i}>
+                      <span className="pr">$ </span>
+                      {cmd}
+                      {comment ? <span className="c">{comment}</span> : null}
+                      {'\n'}
+                    </span>
+                  ))}
+                </pre>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section className="sec sunken" aria-labelledby="parts-h">
+          <div className="wrap">
+            <div className="sec-head">
+              <h2 className="t-h2" id="parts-h">
+                {d.parts.title}
+              </h2>
+            </div>
+            <div className="sec-body docs-groups">
+              <div className="card">
+                <span className="top">
+                  <span className="disc">
+                    <Icon name="terminal" size={24} />
+                  </span>
+                  <ReadyBadge word={t.badge.available} />
+                </span>
+                <h3 className="t-h3">{d.parts.cli}</h3>
+                <ul className="doc-links">
+                  {row(d.parts.install, `${base}/download`, true)}
+                  {row(d.parts.commands, gh('README.md'))}
+                  {row(d.parts.security, gh('SECURITY.md'))}
+                  {row(d.parts.skill, gh('skills/cuwan/SKILL.md'))}
+                </ul>
+              </div>
+              {(
+                [
+                  ['layout-dashboard', t.soon.web],
+                  ['smartphone', t.soon.apps],
+                  ['cloud', t.soon.hosted],
+                ] as const
+              ).map(([icon, part]) => (
+                <div className="card" key={part.name}>
+                  <span className="top">
+                    <span className="disc disc-soon">
+                      <Icon name={icon} size={24} />
+                    </span>
+                    <SoonBadge t={t} />
+                  </span>
+                  <h3 className="t-h3">{part.name}</h3>
+                  <p className="t-small">{part.body}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+        <section className="sec" aria-labelledby="cmds-h">
+          <div className="wrap">
+            <div className="sec-head">
+              <h2 className="t-h2" id="cmds-h">
+                {d.commands.title}
+              </h2>
+              <p className="t-lead">
+                <Inline text={d.commands.lede} />
+              </p>
+            </div>
+            <div className="sec-body cmd-groups">
+              {COMMAND_GROUPS.map(([key, icon, commands]) => (
+                <div className="card" key={key}>
+                  <h3>
+                    <Icon name={icon} size={18} />
+                    {d.commands[key]}
+                  </h3>
+                  <ul>
+                    {commands.map((c) => (
+                      <li key={c}>cuwan {c}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      </main>
+      <SiteFooter t={t} />
+    </>
+  )
+}
+
+export function PricingPage({ t }: { t: Dictionary }) {
+  const p = t.pricing
+  const base = PATHS[t.lang]
+  return (
+    <>
+      <SiteHeader t={t} page="/pricing" />
+      <main id="main" tabIndex={-1}>
+        <PageHero t={t} title={p.title} lede={p.lede} art="pricing" />
+        <section className="sec" aria-labelledby="plans-h">
+          <div className="wrap">
+            <h2 className="sr" id="plans-h">
+              {p.plans}
+            </h2>
+            <div className="plans">
+              <div className="card free">
+                <div className="plan-name">
+                  <h3 className="t-h3">{p.free.name}</h3>
+                  <ReadyBadge word={t.badge.available} />
+                </div>
+                <p className="price">
+                  {p.free.price}
+                  <small>AGPL-3.0</small>
+                </p>
+                <ul className="ticks">
+                  {p.free.points.map((x) => (
+                    <li key={x}>
+                      <Icon name="circle-check" size={20} />
+                      <span>{x}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="actions">
+                  <Link className="btn btn-primary" href={`${base}/download`} prefetch={false}>
+                    <Icon name="download" size={18} />
+                    {t.home.release.cta}
+                  </Link>
+                </div>
+              </div>
+              <div className="card later">
+                <div className="plan-name">
+                  <h3 className="t-h3">{p.paid.name}</h3>
+                  <SoonBadge t={t} />
+                </div>
+                <p className="t-body">{p.paid.lede}</p>
+                <ul className="later-list">
+                  {(
+                    [
+                      ['cloud', t.soon.hosted],
+                      ['layout-dashboard', t.soon.web],
+                      ['smartphone', t.soon.apps],
+                    ] as const
+                  ).map(([icon, part]) => (
+                    <li key={part.name}>
+                      <span className="disc disc-soon">
+                        <Icon name={icon} size={24} />
+                      </span>
+                      <div>
+                        <b>{part.name}</b>
+                        <p className="t-small">{part.body}</p>
+                      </div>
+                      <SoonBadge t={t} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section className="sec sunken" aria-labelledby="lic-h">
+          <div className="wrap split">
+            <div className="l">
+              <h2 className="t-h2" id="lic-h">
+                {p.licence.title}
+              </h2>
+            </div>
+            <div className="r">
+              <p className="t-lead">{p.licence.body}</p>
+              <div className="actions">
+                <a className="btn btn-secondary" href={`${REPO_URL}/blob/main/COMMERCIAL_LICENSE.md`}>
+                  <Icon name="file-text" size={18} />
+                  {p.licence.cta}
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+      <SiteFooter t={t} />
+    </>
+  )
+}

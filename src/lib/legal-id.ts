@@ -73,7 +73,7 @@ export const privacyPart: LegalPart = {
   meta: {
     title: 'Pemberitahuan privasi',
     description:
-      'Cara PT Efolusi Dunia Teknologi menangani data pribadi untuk Cuwan: teks dasar untuk setiap produk Efolusi, serta bagian untuk baris perintah Cuwan dan situs ini.',
+      'Cara PT Efolusi Dunia Teknologi menangani data pribadi untuk Cuwan: teks dasar setiap produk Efolusi, serta bagian untuk baris perintah Cuwan dan situs ini.',
   },
   title: 'Pemberitahuan privasi Cuwan',
   scope: [

@@ -29,6 +29,8 @@ export type LegalPart = {
 
 /** One page, as composeLegal builds it from the base and a part. */
 export type LegalDocument = {
+  /** The later of the base text's day and the part's, YYYY-MM-DD. */
+  updated: string
   metaLine: string
   contentsHead: string
   intro: LegalBlock[]
