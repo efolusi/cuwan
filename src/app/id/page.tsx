@@ -1,9 +1,9 @@
-import { LandingPage } from '@/components/LandingPage'
+import { HomePage } from '@/components/HomePage'
 import { copy } from '@/lib/copy'
 import { landingMetadata } from '@/lib/metadata'
 
 export const metadata = landingMetadata('id')
 
 export default function IndonesianHome() {
-  return <LandingPage t={copy.id} />
+  return <HomePage t={copy.id} />
 }

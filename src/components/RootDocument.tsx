@@ -20,7 +20,7 @@ export function RootDocument({ lang, children }: { lang: Locale; children: React
         <script src="/theme.js"></script>
       </head>
       <body suppressHydrationWarning>
-        <a className="cw-skip" href="#main">
+        <a className="skip" href="#main">
           {copy[lang].skip}
         </a>
         {children}

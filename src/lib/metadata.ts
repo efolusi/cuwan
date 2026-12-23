@@ -41,16 +41,16 @@ export function siteMetadata(lang: Locale): Metadata {
   }
 }
 
-/** The browser bar takes the page colour of the device's theme (--cw-paper: Meridian --sand-50 in light, --surface-page in dark). */
+/** The browser bar takes the page colour of the device's theme (Meridian --surface-page in light and in dark). */
 export const siteViewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#FAF9F6' },
+    { media: '(prefers-color-scheme: light)', color: '#FCFBF9' },
     { media: '(prefers-color-scheme: dark)', color: '#1C1814' },
   ],
 }
 
-/** The pages with their own text, below the landing page of each language. */
-export const PAGE_KINDS = ['risk', 'privacy', 'terms'] as const
+/** The pages below the landing page of each language. */
+export const PAGE_KINDS = ['download', 'docs', 'pricing', 'risk', 'privacy', 'terms'] as const
 export type PageKind = (typeof PAGE_KINDS)[number]
 
 /** Where a page of one language lives. */
@@ -58,14 +58,21 @@ export function pagePath(lang: Locale, kind: PageKind): string {
   return `${PATHS[lang]}/${kind}`
 }
 
+/** The title and description of a page below the landing page. */
+function docOf(lang: Locale, kind: PageKind): { title: string; description: string } {
+  const t = copy[lang]
+  if (kind === 'privacy' || kind === 'terms') return LEGAL[lang][kind].meta
+  return t.pageMeta[kind]
+}
+
 /**
- * Metadata of the risk, privacy and terms pages: their own title, description, address and card,
+ * Metadata of the pages below the landing page: their own title, description, address and card,
  * and a canonical address and the other language as an alternate, like the landing page.
  */
 export function pageMetadata(lang: Locale, kind: PageKind): Metadata {
   const t = copy[lang]
   // The risk page's title and lede are in the copy; the terms and the privacy notice name their own (src/lib/legal.ts).
-  const doc = kind === 'risk' ? { title: t.riskPage.title, description: t.riskPage.lede } : LEGAL[lang][kind].meta
+  const doc = docOf(lang, kind)
   const url = pagePath(lang, kind)
   return {
     title: doc.title,

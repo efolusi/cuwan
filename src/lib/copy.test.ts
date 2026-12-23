@@ -150,7 +150,8 @@ describe('the landing copy', () => {
   }
   const NOT_BUILT = {
     en: /sign[ -]?in|log[ -]?in|account|\bAI[- ]draft|phone|mobile|web app|dashboard|cloud|hosted|windows/i,
-    id: /\bmasuk\b|akun|draf AI|ponsel|aplikasi web|dasbor|cloud|terhosting|windows/i,
+    // "masuk" alone is "to enter" (harga masuk, masuk lewat input); a sign-in is "masuk dengan" or "masuk ke akun".
+    id: /\bmasuk (?:dengan|ke)\b|akun|draf AI|ponsel|aplikasi web|dasbor|cloud|terhosting|windows/i,
   }
   const SOON = { en: /Coming soon/, id: /[Ss]egera hadir/ }
   const PLAN = {
@@ -158,7 +159,11 @@ describe('the landing copy', () => {
     id: /\b(akan|dibangun|direncanakan|dikembangkan|belum tersedia|rilis pertama|versi pertama|nanti)\b/i,
   }
 
-  const landing = (lang: Locale) => leaves({ home: copy[lang].home, meta: copy[lang].meta, footer: copy[lang].footer })
+  // Every page the site writes itself, but the risk page and its cards, which say "no profit" in so many words.
+  const landing = (lang: Locale) => {
+    const skip = new Set(['riskPage', 'riskCards', 'soon'])
+    return leaves(Object.fromEntries(Object.entries(copy[lang]).filter(([key]) => !skip.has(key))))
+  }
 
   it.each(LOCALES)('names no gain, return or safety of funds (%s)', (lang) => {
     expect(landing(lang).filter(([, text]) => MONEY[lang].test(text))).toEqual([])
@@ -169,10 +174,14 @@ describe('the landing copy', () => {
     const hits = landing(lang).flatMap(([key, text]) =>
       text
         .split(/(?<=[.!?])\s+/)
+        // "your own exchange account" is the reader's account at the exchange, not an account of Cuwan.
+        .map((sentence) => sentence.replace(/exchange account|akun bursa/gi, ''))
         .filter((sentence) => NOT_BUILT[lang].test(sentence) && !SOON[lang].test(sentence) && !/^Hosted|^Layanan/.test(sentence))
         .map((sentence) => `${key}: ${sentence}`),
     )
     expect(hits).toEqual([])
+    // The parts themselves (copy.soon) are drawn only beside the badge: src/components/pages.test.ts holds that.
+    expect(Object.keys(copy[lang].soon).sort()).toEqual(['apps', 'hosted', 'web', 'windows'])
     expect(copy[lang].home.later).toMatch(SOON[lang])
     expect(copy[lang].home.install.note).toMatch(SOON[lang])
   })
@@ -466,7 +475,29 @@ describe('the numbers on the page', () => {
       expect(keys, lang).toMatch(lang === 'en' ? /Cuwan uses on the Hyperliquid testnet today/ : /dipakai Cuwan di testnet Hyperliquid/)
     }
     expect(source('internal/exchangex/exchangex.go')).toContain('func TestnetOnly(venue string) bool { return venue == "hyperliquid" }')
-    expect(source('internal/cli/run.go')).toContain('if exchangex.TestnetOnly(x.Venue) && !x.Testnet {')
+    expect(source('internal/cli/run.go')).toContain('if exchangex.TestnetOnly(l.x.Venue) && !l.x.Testnet {')
+  })
+
+  it.skipIf(!have)('match the start question the home page shows', async () => {
+    // src/components/HomePage.tsx draws the question of `run start` for the README's bot from these lines.
+    const q = source('internal/cli/question.go')
+    for (const line of [
+      'return "LIVE, REAL MONEY"',
+      '"%s: start bot %q and place its grid?"',
+      'fmt.Sprintf("exchange: %q (%s %s, %s)", t.Exchange, t.Venue, t.Market, where)',
+      'fmt.Sprintf("futures, %gx leverage", t.Leverage)',
+      'fmt.Sprintf("range: %g to %g, %d levels", t.Lower, t.Upper, t.Levels)',
+      'fmt.Sprintf("%g per order", t.OrderSize)',
+      's := "most the grid can spend: " + num(total) + " quote, if every level buys"',
+      's += fmt.Sprintf(" (margin about %s at %gx)", num(total/t.Leverage), t.Leverage)',
+      'tp, sl := "none", "none"',
+      'live.OnExitPause: "pause (cancel the grid while the price is out of range, place it again when it is back)"',
+      'now := fmt.Sprintf("price now: about %g", price)',
+    ]) expect(q, line).toContain(line)
+    expect(source('internal/cli/cli.go')).toContain('return fmt.Errorf("NEEDS_PERSON: a person runs this: %s\\ncuwan will ask them:\\n%s", command, question)')
+    const { startQuestion } = await import('@/components/HomePage')
+    const shown = startQuestion()
+    expect(shown.lines).toHaveLength(9)
   })
 
   it.skipIf(!have)('match the licence the page names', () => {
@@ -501,8 +532,12 @@ describe('the numbers on the page', () => {
     expect(source('internal/live/round.go')).toContain('func roundReq(')
     expect(run.slice(run.indexOf('func dryRun'), run.indexOf('func runLoop'))).not.toContain('roundReq')
     // An agent is refused a live start, `run stop`, and the removal of a bot or a secret.
-    for (const file of ['internal/cli/run.go', 'internal/cli/bot.go', 'internal/cli/vault.go']) {
-      expect(source(file), file).toContain('confirm(f, ')
+    for (const [file, call] of [
+      ['internal/cli/run.go', 'confirm("cuwan run start "'],
+      ['internal/cli/bot.go', 'confirm("cuwan bot rm "'],
+      ['internal/cli/vault.go', 'confirm("cuwan secret rm "'],
+    ]) {
+      expect(source(file), file).toContain(call)
     }
   })
 

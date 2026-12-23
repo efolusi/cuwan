@@ -2,13 +2,19 @@ import { createElement, type ComponentType, type ReactElement, type ReactNode } 
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { CONTENT_SECURITY_POLICY as CSP } from '../next.config'
+import EnglishDocs from '@/app/en/docs/page'
+import EnglishDownload from '@/app/en/download/page'
 import EnglishHome from '@/app/en/page'
+import EnglishPricing from '@/app/en/pricing/page'
 import EnglishLayout from '@/app/en/layout'
 import EnglishPrivacy from '@/app/en/privacy/page'
 import EnglishRisk from '@/app/en/risk/page'
 import EnglishTerms from '@/app/en/terms/page'
 import GlobalNotFound from '@/app/global-not-found'
+import IndonesianDocs from '@/app/id/docs/page'
+import IndonesianDownload from '@/app/id/download/page'
 import IndonesianHome from '@/app/id/page'
+import IndonesianPricing from '@/app/id/pricing/page'
 import IndonesianLayout from '@/app/id/layout'
 import IndonesianPrivacy from '@/app/id/privacy/page'
 import IndonesianRisk from '@/app/id/risk/page'
@@ -26,10 +32,16 @@ const inside = (Layout: ComponentType<{ children: ReactNode }>, Page: () => Reac
 
 const PAGES: Array<[string, string]> = [
   ['/en', inside(EnglishLayout, EnglishHome)],
+  ['/en/download', inside(EnglishLayout, EnglishDownload)],
+  ['/en/docs', inside(EnglishLayout, EnglishDocs)],
+  ['/en/pricing', inside(EnglishLayout, EnglishPricing)],
   ['/en/risk', inside(EnglishLayout, EnglishRisk)],
   ['/en/privacy', inside(EnglishLayout, EnglishPrivacy)],
   ['/en/terms', inside(EnglishLayout, EnglishTerms)],
   ['/id', inside(IndonesianLayout, IndonesianHome)],
+  ['/id/download', inside(IndonesianLayout, IndonesianDownload)],
+  ['/id/docs', inside(IndonesianLayout, IndonesianDocs)],
+  ['/id/pricing', inside(IndonesianLayout, IndonesianPricing)],
   ['/id/risk', inside(IndonesianLayout, IndonesianRisk)],
   ['/id/privacy', inside(IndonesianLayout, IndonesianPrivacy)],
   ['/id/terms', inside(IndonesianLayout, IndonesianTerms)],
@@ -42,8 +54,8 @@ describe('the pages under the policy', () => {
     expect(violations(html, CSP)).toEqual([])
   })
 
-  it('covers all eight pages and the 404', () => {
-    expect(PAGES.map(([path]) => path)).toHaveLength(9)
+  it('covers all fourteen pages and the 404', () => {
+    expect(PAGES.map(([path]) => path)).toHaveLength(15)
   })
 
   it('has a stylesheet that loads nothing from another origin and no font or image from anywhere but the site', () => {

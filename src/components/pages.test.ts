@@ -1,19 +1,41 @@
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { createElement, type ReactElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import EnglishLayout from '@/app/en/layout'
+import EnglishDocs from '@/app/en/docs/page'
+import EnglishDownload from '@/app/en/download/page'
 import EnglishHome from '@/app/en/page'
+import EnglishPricing from '@/app/en/pricing/page'
 import EnglishPrivacy from '@/app/en/privacy/page'
 import EnglishRisk from '@/app/en/risk/page'
 import EnglishTerms from '@/app/en/terms/page'
 import GlobalNotFound from '@/app/global-not-found'
+import { BOX, LOGO } from '@/components/BrandMark'
 import IndonesianLayout from '@/app/id/layout'
+import IndonesianDocs from '@/app/id/docs/page'
+import IndonesianDownload from '@/app/id/download/page'
 import IndonesianHome from '@/app/id/page'
+import IndonesianPricing from '@/app/id/pricing/page'
 import IndonesianPrivacy from '@/app/id/privacy/page'
 import IndonesianRisk from '@/app/id/risk/page'
 import IndonesianTerms from '@/app/id/terms/page'
-import { CONTACT_EMAIL, INSTALL_COMMAND, LOCALES, PATHS, RELEASE_URL, REPO_URL, copy, type Locale } from '@/lib/copy'
+import {
+  BREW_COMMAND,
+  CONTACT_EMAIL,
+  DEMO_BOT,
+  EXCHANGES_LIVE,
+  EXCHANGES_SOON,
+  INSTALL_COMMAND,
+  LOCALES,
+  PAGE_PATHS,
+  PATHS,
+  RELEASE_URL,
+  REPO_URL,
+  copy,
+  type Locale,
+} from '@/lib/copy'
 import { landingMetadata } from '@/lib/metadata'
 import { leaves, textOf } from '@/lib/test-support'
 
@@ -21,9 +43,14 @@ const render = (Page: () => ReactElement) => renderToStaticMarkup(createElement(
 
 const HOME = { en: EnglishHome, id: IndonesianHome } as const
 const PAGES = {
-  en: { privacy: EnglishPrivacy, terms: EnglishTerms, risk: EnglishRisk },
-  id: { privacy: IndonesianPrivacy, terms: IndonesianTerms, risk: IndonesianRisk },
+  en: { privacy: EnglishPrivacy, terms: EnglishTerms, risk: EnglishRisk, download: EnglishDownload, docs: EnglishDocs, pricing: EnglishPricing },
+  id: { privacy: IndonesianPrivacy, terms: IndonesianTerms, risk: IndonesianRisk, download: IndonesianDownload, docs: IndonesianDocs, pricing: IndonesianPricing },
 } as const
+/** Every page of one language, by its path under the language. */
+const ALL = (lang: Locale): Array<[string, string]> => [
+  ['', render(HOME[lang])],
+  ...(['download', 'docs', 'pricing', 'risk', 'privacy', 'terms'] as const).map((k): [string, string] => [`/${k}`, render(PAGES[lang][k])]),
+]
 
 function anchorsOf(html: string) {
   return [...html.matchAll(/<a\s([^>]*)>([\s\S]*?)<\/a>/g)].map((m) => ({
@@ -38,97 +65,116 @@ const headerOf = (html: string) => /<header[^>]*>([\s\S]*?)<\/header>/.exec(html
 describe.each(LOCALES)('the landing page (%s)', (lang: Locale) => {
   const html = render(HOME[lang])
   const anchors = anchorsOf(html)
-  const ids = idsOf(html)
   const t = copy[lang]
   const main = /<main[^>]*>([\s\S]*?)<\/main>/.exec(html)?.[1] ?? ''
+  const hero = /<section class="hero"[\s\S]*?<\/section>/.exec(main)?.[0] ?? ''
 
-  it('names the release that is out above the headline', () => {
-    const status = main.indexOf(t.home.status)
-    expect(status).toBeGreaterThanOrEqual(0)
-    expect(status).toBeLessThan(main.indexOf('<h1'))
+  it('has one heading 1, the title, in the first section', () => {
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1)
+    expect(textOf(hero)).toContain(t.home.title)
   })
 
-  it('is one screen: one heading, no list of features, one command box, no commit', () => {
-    expect(main).not.toMatch(/<h2[\s>]/)
-    expect(main).not.toMatch(/<(ul|ol)[\s>]/)
-    expect(main.match(/<pre[\s>]/g)).toHaveLength(1)
-    expect(textOf(main)).not.toMatch(/\b[0-9a-f]{7,40}\b/)
+  it('names the release that is out on the first screen, and links no commit', () => {
+    expect(textOf(hero)).toContain(t.home.status)
+    expect(textOf(hero)).toContain(t.home.release.cta)
+    expect(textOf(main)).not.toMatch(/\b[0-9a-f]{40}\b/)
   })
 
-  it('shows the install line as typed, in one box, under its label', () => {
-    const box = /<pre[^>]*>([\s\S]*?)<\/pre>/.exec(main)?.[1] ?? ''
-    expect(textOf(box)).toBe(INSTALL_COMMAND)
-    expect(main.indexOf(t.home.install.label)).toBeLessThan(main.indexOf('<pre'))
-    expect(textOf(main)).toContain(t.home.install.note)
-  })
-
-  it('names the install box by its label, with no keyboard stop now that the line wraps and nothing scrolls', () => {
-    const box = /<pre([^>]*)>/.exec(main)?.[1] ?? ''
-    expect(box).not.toMatch(/tabindex/i)
-    expect(box).toMatch(/role="region"/)
-    const label = /aria-labelledby="([^"]+)"/.exec(box)?.[1]
-    expect(main).toMatch(new RegExp(`<p[^>]*id="${label}"[^>]*>${t.home.install.label}</p>`))
-  })
-
-  it('breaks the install line only at a space or after a slash of the address, never inside a flag', () => {
-    const code = /<code>([\s\S]*?)<\/code>/.exec(/<pre[^>]*>([\s\S]*?)<\/pre>/.exec(main)?.[1] ?? '')?.[1] ?? ''
-    // Every piece of the line sits in a word that does not break; between them only a space or <wbr/>.
-    const pieces = [...code.matchAll(/<span class="cw-word">([^<]*)<\/span>/g)].map((m) => textOf(m[1]))
-    expect(code.replace(/<span class="cw-word">[^<]*<\/span>/g, '').replace(/<wbr\/>/g, '').trim()).toMatch(/^ *$/)
-    expect(pieces).toContain('--tlsv1.2')
-    expect(pieces).toContain('-fsSL')
-    expect(pieces).toContain('https://')
-    expect(pieces.join('')).toBe(INSTALL_COMMAND.replace(/ /g, ''))
-  })
-
-  it('has a copy button for the install line, in its own language, with a status a screen reader hears', () => {
-    const box = /<div class="cw-install-box">([\s\S]*?)<\/div>/.exec(main)?.[1] ?? ''
-    expect(box).toContain('<pre')
+  it('shows the install line as typed on the first screen, with its copy button in its own language', () => {
+    const box = /<div class="quiet">([\s\S]*?)<\/div>/.exec(hero)?.[1] ?? ''
+    expect(textOf(/<code[^>]*>([\s\S]*?)<\/code>/.exec(box)?.[1] ?? '')).toBe(INSTALL_COMMAND)
     const button = /<button([^>]*)>([\s\S]*?)<\/button>/.exec(box)
-    expect(button, 'no button in the install box').not.toBeNull()
+    expect(button, 'no copy button in the install box').not.toBeNull()
     expect(button![1]).toMatch(/type="button"/)
     expect(textOf(button![2]).trim()).toBe(t.home.install.copy.label)
     // Without the script it cannot copy, so it is hidden until React runs: never a dead control.
     expect(button![1]).toMatch(/\shidden=""/)
-    // The status region is in the page from the start, empty, so the word put in it later is read out.
-    expect(box).toMatch(/<span class="cw-sr" role="status"><\/span>/)
-    expect(Object.keys(t.home.install.copy).sort()).toEqual(['done', 'doneStatus', 'failed', 'label'])
+    expect(hero).toMatch(/<span class="sr" role="status"><\/span>/)
   })
 
-  it('links the release as its one action, and collects nothing', () => {
-    const primary = anchors.filter((a) => /cw-btn--primary/.test(a.attrs))
-    expect(primary.map((a) => a.href)).toEqual([RELEASE_URL])
-    expect(RELEASE_URL.startsWith(`${REPO_URL}/releases/tag/v`)).toBe(true)
-    expect(primary[0].text).toBe(t.home.release.cta)
-    expect(textOf(main)).toContain(t.home.release.watch)
+  it('shows the install line on one line that scrolls inside its box, as a terminal shows it', () => {
+    const code = /<code tabindex="0" role="region" aria-label="[^"]+">([\s\S]*?)<\/code>/.exec(hero)?.[1] ?? ''
+    expect(code).toBe(INSTALL_COMMAND.replace(/&/g, '&amp;').replace(/'/g, '&#x27;'))
+    expect(code).not.toMatch(/<wbr|<br/)
+  })
+
+  it('has one primary action on the first screen, to the download page, and collects nothing', () => {
+    const primary = anchorsOf(hero).filter((a) => /btn-primary/.test(a.attrs))
+    expect(primary.map((a) => a.href)).toEqual([`${PATHS[lang]}/download`])
     expect(main).not.toMatch(/<form[\s>]|<input[\s>]/)
-    // The copy button is the one other control, and it is a button, not a link.
-    expect(main.match(/<button[\s>]/g)).toHaveLength(1)
   })
 
-  it('says trading can lose money next to the action, and links the risk page from there and from the footer', () => {
-    expect(textOf(main)).toContain(t.home.risk.body)
-    expect(anchors.filter((a) => a.href === `${PATHS[lang]}/risk`).length).toBeGreaterThanOrEqual(2)
+  it('says trading can lose money next to the action, and links the risk page from there, the strip and the footer', () => {
+    // The risk notice stays where it was: in the first section, under the actions.
+    expect(textOf(hero)).toContain(t.home.risk.body)
+    expect(hero.indexOf(t.home.risk.body)).toBeGreaterThan(hero.indexOf('btn-primary'))
+    expect(anchors.filter((a) => a.href === `${PATHS[lang]}/risk`).length).toBeGreaterThanOrEqual(4)
   })
 
-  it('draws the grid with a name a screen reader can read, in its own language', () => {
-    expect(main).toMatch(new RegExp(`<svg[^>]*role="img"[^>]*aria-label="${t.home.ladder.label}"`))
+  it('draws the hero picture and the keys picture with a name in its own language, and hides the phone copy', () => {
+    const named = [...main.matchAll(/<svg class="iso"[^>]*role="img"[^>]*aria-label="([^"]+)"/g)].map((m) => m[1])
+    expect(named).toHaveLength(2)
+    expect(main.match(/<svg class="iso"[^>]*aria-hidden="true"/g)).toHaveLength(2)
   })
 
-  it('keeps the header to the brand, the other language and the theme switch', () => {
-    const header = headerOf(html)
-    expect(anchorsOf(header).map((a) => a.href)).toEqual([PATHS[lang], PATHS[t.switchLang.lang]])
-    // The switch needs the script that runs it: it is hidden until that script shows it, so it is never a dead control.
-    expect(header).toMatch(/<button[^>]*type="button"[^>]*data-theme-toggle[^>]*hidden/)
-    expect(header).toContain(`aria-label="${t.nav.theme}"`)
+  it('draws the grid of the README bot: its ten levels, buys below the price and sells above it', () => {
+    const ladder = /<ol class="rows" aria-label="([^"]+)"[^>]*>([\s\S]*?)<\/ol>/.exec(main)
+    expect(ladder?.[1]).toBe(t.home.ladder.label)
+    const rows = [...(ladder?.[2] ?? '').matchAll(/<li class="row (sell|buy)[^"]*">/g)].map((m) => m[1])
+    expect(rows).toHaveLength(DEMO_BOT.levels)
+    expect(rows.indexOf('buy')).toBe(rows.lastIndexOf('sell') + 1)
+    // The filled buy is the highest buy; the new sell stands one level above it (refill, engine.go:312).
+    const filled = (ladder?.[2] ?? '').split('<li class="row').findIndex((r) => /^ buy f\b/.test(r))
+    const fresh = (ladder?.[2] ?? '').split('<li class="row').findIndex((r) => /^ sell n\b/.test(r))
+    expect(fresh).toBe(filled - 1)
   })
 
-  it('has every aria-label in its own language, from its own dictionary', () => {
+  it('shows the question of a live start as v1.0.1 asks it, without a price that could read as a live one', () => {
+    const win = /<div class="win"[\s\S]*?<div class="win-btns">/.exec(main)?.[0] ?? ''
+    const question = textOf(/<div class="win-q">([\s\S]*?)<\/div>/.exec(win)?.[1] ?? '')
+    expect(question).toContain(`LIVE, REAL MONEY: start bot "${DEMO_BOT.name}" and place its grid?`)
+    expect(question).toContain(`range: ${DEMO_BOT.lower} to ${DEMO_BOT.upper}, ${DEMO_BOT.levels} levels`)
+    expect(question).toContain('most the grid can spend: 1000 quote, if every level buys (margin about 333.33333 at 3x)')
+    // The price the exchange reports at the start is a variable, never a number.
+    expect(question).toMatch(new RegExp(`price now: about ${t.home.approve.window.price}$`))
+    expect(win).toContain(`<var>${t.home.approve.window.price}</var>`)
+    expect(textOf(main)).not.toMatch(/(?:price now|at) about \d/)
+  })
+
+  it('lists the exchanges it trades on as available, and the others only as Coming soon, with no logo of theirs', () => {
+    const where = /<section class="sec" id="where"[\s\S]*?<\/section>/.exec(main)?.[0] ?? ''
+    const items = [...where.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1])
+    for (const name of EXCHANGES_LIVE) {
+      const item = items.find((i) => textOf(i).includes(t.home.where[name === 'Binance spot' ? 'spot' : 'futures']))
+      expect(item, name).toBeDefined()
+      expect(item).toContain('badge-ready')
+    }
+    for (const name of EXCHANGES_SOON) {
+      const item = items.find((i) => textOf(i).includes(name))
+      expect(item, name).toBeDefined()
+      expect(item, name).toContain('badge-soon')
+      expect(item, name).not.toContain('badge-ready')
+      expect(item, name).not.toMatch(/<img /)
+    }
+  })
+
+  it('names every part that is not built only beside the Coming soon label', () => {
+    const text = textOf(main)
+    for (const part of [t.soon.web, t.soon.apps, t.soon.hosted]) {
+      const card = [...main.matchAll(/<a class="card"[\s\S]*?<\/a>/g)].map((m) => m[0]).find((c) => textOf(c).includes(part.name))
+      expect(card, part.name).toBeDefined()
+      expect(card).toContain('badge-soon')
+    }
+    expect(text).toContain(t.badge.soon)
+  })
+
+  it('has every aria-label in its own language, from its own dictionary or the pictures', () => {
     const own = new Set(leaves(t).map(([, text]) => text))
     const labels = [...html.matchAll(/aria-label="([^"]*)"/g)].map((m) => m[1])
-    expect(labels.length).toBeGreaterThanOrEqual(4)
-    for (const label of labels) expect(own.has(label), label).toBe(true)
+    expect(labels.length).toBeGreaterThanOrEqual(6)
+    const pictures = labels.filter((label) => !own.has(label) && label !== 'Efolusi')
+    // The two names of the pictures come from src/art/scenes.js, in the language of the page.
+    expect(pictures).toHaveLength(2)
     expect(labels).toContain(t.nav.home)
   })
 
@@ -138,38 +184,88 @@ describe.each(LOCALES)('the landing page (%s)', (lang: Locale) => {
       expect(anchor.href).not.toMatch(/my\.efolusi\.com|app\.cuwan|\/login|\/signup|\/sign-in/)
     }
   })
+})
 
-  it('links only to places that exist', () => {
-    const pages = [PATHS.en, PATHS.id, ...LOCALES.flatMap((l) => ['risk', 'privacy', 'terms'].map((p) => `${PATHS[l]}/${p}`))]
-    for (const { href } of anchors) {
+describe.each(LOCALES)('every page (%s)', (lang: Locale) => {
+  const t = copy[lang]
+  const pages = ALL(lang)
+  const known = new Map<string, Set<string>>(LOCALES.flatMap((l) => ALL(l).map(([path, html]) => [`${PATHS[l]}${path}`, idsOf(html)] as const)))
+  const outside = (href: string) =>
+    href === REPO_URL ||
+    href === RELEASE_URL ||
+    href.startsWith(`${REPO_URL}/blob/main/`) ||
+    href === 'https://github.com/efolusi/cuwan' ||
+    href === `mailto:${CONTACT_EMAIL}` ||
+    href === 'mailto:security@efolusi.com' ||
+    href === 'https://efolusi.com' ||
+    href === 'https://komando.efolusi.com'
+
+  it('has one page per path of the sitemap', () => {
+    expect(pages.map(([path]) => path)).toEqual([...PAGE_PATHS])
+  })
+
+  it.each(PAGE_PATHS)('%s links only to places that exist', (path) => {
+    const html = pages.find(([p]) => p === path)![1]
+    const own = idsOf(html)
+    for (const { href } of anchorsOf(html)) {
       const [pathPart, hash] = href.split('#')
       const ok =
-        (href.startsWith('#') && ids.has(href.slice(1))) ||
-        (pages.includes(pathPart) && (!hash || ids.has(hash))) ||
-        href === REPO_URL ||
-        href === RELEASE_URL ||
-        href === `mailto:${CONTACT_EMAIL}`
+        (href.startsWith('#') && own.has(href.slice(1))) ||
+        (known.has(pathPart) && (!hash || known.get(pathPart)!.has(hash))) ||
+        outside(href)
       expect(ok, href).toBe(true)
     }
   })
 
-  it('links the other language with its hreflang, and no backtick is left in the text', () => {
-    const other = t.switchLang.lang
-    expect(html).toContain(`href="${PATHS[other]}"`)
-    // React prints the attribute as `hrefLang`; HTML names are not case sensitive.
-    expect(html).toMatch(new RegExp(`hreflang="${other}"`, 'i'))
-    expect(html).not.toContain('`')
+  it.each(PAGE_PATHS)('%s marks its own item of the main navigation as the current page', (path) => {
+    const html = pages.find(([p]) => p === path)![1]
+    const nav = /<nav class="nav-links"[^>]*>([\s\S]*?)<\/nav>/.exec(html)?.[1] ?? ''
+    const current = anchorsOf(nav).filter((a) => /aria-current="page"/.test(a.attrs))
+    const inNav = ['', '/pricing', '/docs', '/risk', '/download'].includes(path)
+    expect(current.map((a) => a.href)).toEqual(inNav ? [`${PATHS[lang]}${path}`] : [])
   })
 
-  it('uses plain anchors for the language switch, so the click is a full page load', () => {
-    // The two languages are two root layouts, each with its own <html lang>.
-    const switchTag = /<a [^>]*hreflang="[a-z]+"[^>]*>/i.exec(html)?.[0] ?? ''
-    expect(switchTag).toContain(`href="${PATHS[t.switchLang.lang]}"`)
-    // next/link would add no attribute here, so the proof is in the source: the chrome imports Link
-    // for pages inside one language only, and the switch is an <a> to the same page in the other language.
-    const chrome = readFileSync('src/components/SiteChrome.tsx', 'utf8')
-    expect(chrome).toMatch(/const other = `\$\{PATHS\[t\.switchLang\.lang\]\}\$\{page\}`/)
-    expect(chrome).toMatch(/<a href=\{other\} hrefLang=\{t\.switchLang\.lang\}/)
+  it.each(PAGE_PATHS)('%s has one heading 1 and no heading that skips a level', (path) => {
+    const html = pages.find(([p]) => p === path)![1]
+    expect(html.match(/<h1[\s>]/g)).toHaveLength(1)
+    const levels = [...html.matchAll(/<h([1-6])[\s>]/g)].map((m) => Number(m[1]))
+    for (let i = 1; i < levels.length; i++) expect(levels[i] - levels[i - 1], `${path}: h${levels[i - 1]} then h${levels[i]}`).toBeLessThanOrEqual(1)
+  })
+
+  it.each(PAGE_PATHS)('%s puts the menu and the copy buttons behind the script, so none is a dead control', (path) => {
+    const html = pages.find(([p]) => p === path)![1]
+    for (const button of html.matchAll(/<button([^>]*)>/g)) expect(button[1], button[1]).toMatch(/\shidden=""/)
+  })
+
+  it.each(PAGE_PATHS)('%s has no button that starts or pauses motion', (path) => {
+    // Owner, 2026-12-24. Motion rests on its own within 5 s (src/app/globals-css.test.ts).
+    const html = pages.find(([p]) => p === path)![1]
+    const buttons = [...html.matchAll(/<button([^>]*)>/g)].map((m) => m[1])
+    expect(buttons.filter((b) => !/theme-btn|menu-btn|cpy/.test(b))).toEqual([])
+    expect(textOf(html)).not.toMatch(/pause the motion|play the motion|jeda gerakan|putar gerakan/i)
+  })
+
+  it('shows the download page with the three ways to install and the files of the release', () => {
+    const html = render(PAGES[lang].download)
+    const codes = [...html.matchAll(/<div class="quiet">[\s\S]*?<code[^>]*>([\s\S]*?)<\/code>/g)].map((m) => textOf(m[1]))
+    expect(codes).toContain(INSTALL_COMMAND)
+    expect(codes).toContain(BREW_COMMAND)
+    for (const file of ['cuwan_darwin_arm64.tar.gz', 'cuwan_linux_amd64.tar.gz', 'checksums.txt.sig']) expect(textOf(html)).toContain(file)
+    expect(textOf(html)).toContain(t.download.watch)
+  })
+
+  it('shows the docs page with the 24 commands of `cuwan --help` and each part of the product', () => {
+    const html = render(PAGES[lang].docs)
+    expect(html.match(/<li>cuwan [a-z ]+<\/li>/g)).toHaveLength(24)
+    for (const part of [t.soon.web, t.soon.apps, t.soon.hosted]) expect(textOf(html)).toContain(part.name)
+  })
+
+  it('shows the pricing page with the free command line and the paid plan as Coming soon, with no price for it', () => {
+    const html = render(PAGES[lang].pricing)
+    const later = /<div class="card later">([\s\S]*?)<\/ul><\/div>/.exec(html)?.[1] ?? ''
+    expect(later).toContain('badge-soon')
+    expect(textOf(later)).not.toMatch(/\d|Rp|\$|USD|IDR/)
+    expect(textOf(html)).toContain(t.pricing.free.price)
   })
 })
 
@@ -181,8 +277,17 @@ describe.each(LOCALES)('the language switch on every page (%s)', (lang: Locale) 
     expect(switchHref(render(HOME[lang]))).toBe(PATHS[other])
   })
 
-  it.each(['risk', 'privacy', 'terms'] as const)('keeps the %s page: it goes to the same page in the other language', (kind) => {
+  it.each(['download', 'docs', 'pricing', 'risk', 'privacy', 'terms'] as const)('keeps the %s page: it goes to the same page in the other language', (kind) => {
     expect(switchHref(render(PAGES[lang][kind]))).toBe(`${PATHS[other]}/${kind}`)
+  })
+})
+
+describe('the language switch', () => {
+  it('is a plain anchor to the same page in the other language, so the click is a full page load', () => {
+    // The two languages are two root layouts, each with its own <html lang>; next/link would keep the old one.
+    const chrome = readFileSync('src/components/SiteChrome.tsx', 'utf8')
+    expect(chrome).toMatch(/const other = `\$\{PATHS\[t\.switchLang\.lang\]\}\$\{page\}`/)
+    expect(chrome).toMatch(/<a className="lang" href=\{other\} hrefLang=\{t\.switchLang\.lang\}/)
   })
 })
 
@@ -288,24 +393,23 @@ describe.each(LOCALES)('the privacy and terms pages (%s)', (lang: Locale) => {
 
   it.each(LEGAL_KINDS)('%s links only to places that exist', (kind) => {
     // Every page of the site with the ids it has, so a link to another page's section is checked too.
-    const pages = new Map<string, Set<string>>(
-      LOCALES.flatMap((l) => (['risk', 'privacy', 'terms'] as const).map((k) => [`${PATHS[l]}/${k}`, idsOf(htmlOf(l, k))] as const)),
-    )
-    pages.set(PATHS.en, idsOf(render(HOME.en)))
-    pages.set(PATHS.id, idsOf(render(HOME.id)))
+    const pages = new Map<string, Set<string>>(LOCALES.flatMap((l) => ALL(l).map(([path, page]) => [`${PATHS[l]}${path}`, idsOf(page)] as const)))
     const html = htmlOf(lang, kind)
     const own = idsOf(html)
-    // The base text names its own security mailbox (legal-base-en.js, SECURITY_EMAIL).
-    const outside = [REPO_URL, 'https://github.com/efolusi/cuwan', `mailto:${CONTACT_EMAIL}`, 'mailto:security@efolusi.com']
+    // The base text names its own security mailbox (legal-base-en.js, SECURITY_EMAIL); the footer names the
+    // repository's files, efolusi.com and komando.
+    const outside = (href: string) =>
+      [REPO_URL, RELEASE_URL, 'https://github.com/efolusi/cuwan', `mailto:${CONTACT_EMAIL}`, 'mailto:security@efolusi.com', 'https://efolusi.com', 'https://komando.efolusi.com'].includes(href) ||
+      href.startsWith(`${REPO_URL}/blob/main/`)
     const anchors = anchorsOf(html)
-    // The contents list alone links every section; the header and the footer have six links.
+    // The contents list alone links every section; the header and the footer have more than six links.
     expect(anchors.length).toBeGreaterThan(SECTION_IDS[kind].before.length + SECTION_IDS[kind].after.length + 6)
     for (const { href } of anchors) {
       const [pathPart, hash] = href.split('#')
       const ok =
         (href.startsWith('#') && own.has(href.slice(1))) ||
         (pages.has(pathPart) && (!hash || pages.get(pathPart)!.has(hash))) ||
-        outside.includes(href)
+        outside(href)
       expect(ok, href).toBe(true)
     }
   })
@@ -356,5 +460,42 @@ describe.each(LOCALES)('landing metadata (%s)', (lang: Locale) => {
     expect(meta.alternates?.canonical).toBe(PATHS[lang])
     expect(meta.alternates?.languages).toEqual({ en: '/en', id: '/id', 'x-default': '/en' })
     expect(meta.description).toBe(copy[lang].meta.description)
+  })
+})
+
+describe('the Cuwan mark', () => {
+  // Plan "Product logo colours" (2026-12-23): the boxed form in the header, the tab icon and the share picture,
+  // the plain form in the footer and inside text; soft green.
+  const html = render(HOME.en)
+  const header = headerOf(html)
+  const footer = /<footer[^>]*>([\s\S]*?)<\/footer>/.exec(html)?.[1] ?? ''
+
+  it('stands in its box in the header and without it in the footer', () => {
+    expect(header).toMatch(/<svg class="mark-boxed"[^>]*><rect width="64" height="64" rx="15.36"><\/rect><path d="[^"]+" transform="translate\(9\.6 9\.6\) scale\(0\.7\)"/)
+    expect(footer).toContain('<svg class="mark-plain"')
+    expect(footer).not.toContain('mark-boxed')
+  })
+
+  it('uses the official tab icons of efolusi/efolusi brand/logos at 2c55a3e, byte for byte', () => {
+    const sha = (file: string) => createHash('sha256').update(readFileSync(file)).digest('hex')
+    expect(sha('src/app/icon.svg')).toBe('f1abb90ac96afdb0395b54980c4c8db2ea34c320409a801ee899d5217a1f945f') // favicons/cuwan/icon.svg
+    expect(sha('src/app/favicon.ico')).toBe('5ba0f0ac832b4d4acbb7808f6ba662b163c764bab86654a49fa6975804d0145e') // favicons/cuwan/favicon.ico
+    expect(sha('src/app/apple-icon.png')).toBe('ebd58c3a11c48968bb1c08dca6e6d93042ba6516cbfd184a29d2625fe9bd7fff') // favicons/cuwan/apple-touch-icon.png
+  })
+
+  it('draws the header and footer marks in the colours and box of brand/logos/forms.json at 2c55a3e', () => {
+    // forms.json: radius 0.24, scale 0.7; cuwan mark #2D753D / #8FCB9A, box #CFE6D2 + #1F5A2D / #A9D6B2 + #173D20.
+    expect(LOGO).toEqual({
+      mark: { light: '#2D753D', dark: '#8FCB9A' },
+      box: { light: '#CFE6D2', dark: '#A9D6B2' },
+      ink: { light: '#1F5A2D', dark: '#173D20' },
+    })
+    expect(BOX).toEqual({ radius: 64 * 0.24, inset: (64 * 0.3) / 2, scale: 0.7 })
+  })
+
+  it('takes its colours from the stylesheet, which switches them with the theme', () => {
+    const css = readFileSync('src/app/globals.css', 'utf8')
+    expect(css).toContain('--logo-mark:#2D753D;--logo-box:#CFE6D2;--logo-ink:#1F5A2D;')
+    expect(css.match(/--logo-mark:#8FCB9A;--logo-box:#A9D6B2;--logo-ink:#173D20;/g)).toHaveLength(2)
   })
 })

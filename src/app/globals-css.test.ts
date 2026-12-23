@@ -11,12 +11,31 @@ const css = readFileSync('src/app/globals.css', 'utf8')
 /** The declarations of the first rule whose selector is exactly `selector`. */
 function rule(selector: string): string {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  return new RegExp(`(?:^|\\n|\\})\\s*${escaped}\\s*\\{([^}]*)\\}`).exec(css)?.[1] ?? ''
+  return new RegExp(`(?:^|\\n|\\}|\\{)\\s*${escaped}\\s*\\{([^}]*)\\}`).exec(css)?.[1] ?? ''
+}
+
+/** Every block of `@media <query>`, joined. */
+function allMedia(query: string): string {
+  const out: string[] = []
+  let from = 0
+  for (;;) {
+    const start = css.indexOf(`@media ${query}{`, from)
+    if (start < 0) return out.join('\n')
+    let depth = 0
+    for (let i = css.indexOf('{', start); i < css.length; i++) {
+      if (css[i] === '{') depth++
+      if (css[i] === '}' && --depth === 0) {
+        out.push(css.slice(start, i + 1))
+        from = i + 1
+        break
+      }
+    }
+  }
 }
 
 /** The text between the braces of the first `@media <query> { ... }` block. */
 function media(query: string): string {
-  const start = css.indexOf(`@media ${query} {`)
+  const start = css.indexOf(`@media ${query}{`) >= 0 ? css.indexOf(`@media ${query}{`) : css.indexOf(`@media ${query} {`)
   expect(start, `no @media ${query} block`).toBeGreaterThanOrEqual(0)
   let depth = 0
   for (let i = css.indexOf('{', start); i < css.length; i++) {
@@ -66,7 +85,7 @@ describe('the Meridian stylesheets the site loads', () => {
     const deep = sources().flatMap(([path, text]) =>
       [...text.matchAll(/from '@efolusi\/meridian\/(?!icons\/)(\w+)\/([A-Z]\w*)\.js'/g)].map((m) => ({ path, text, css: `@efolusi/meridian/${m[1]}/${m[2]}.css` })),
     )
-    expect(deep.length).toBeGreaterThan(0)
+    // The pages draw their own controls (src/components), so the list may be empty; any import is still checked.
     expect(deep.filter(({ text, css }) => !text.includes(`import '${css}'`)).map(({ path, css }) => `${path}: ${css}`)).toEqual([])
   })
 })
@@ -89,82 +108,76 @@ describe('the Meridian tokens the site reads', () => {
 
 describe('the header', () => {
   it('is one row at every width: it never wraps', () => {
-    const header = rule('.cw-site-header')
-    expect(header).toMatch(/flex-wrap:\s*nowrap/)
-    expect(header).toMatch(/display:\s*flex/)
+    const bar = rule('.site-header .bar')
+    expect(bar).toMatch(/display:flex/)
+    expect(bar).not.toMatch(/flex-wrap:\s*wrap/)
   })
 
-  it('gives every link and the theme switch a target of 44 px', () => {
-    for (const selector of ['.cw-brand', '.cw-head-link', '.cw-theme', '.cw-foot a', '.cw-crumb a', '.cw-toc a']) {
-      expect(rule(selector), selector).toMatch(/min-height:\s*44px/)
-    }
-    expect(rule('.cw-theme')).toMatch(/min-width:\s*44px/)
-    expect(rule('.cw-foot a')).toMatch(/min-width:\s*44px/)
+  it('gives every link and button of the header a target of 44 px', () => {
+    expect(rule('.nav-links a')).toMatch(/height:44px/)
+    expect(rule('.lang')).toMatch(/height:44px/)
+    expect(rule('.lang')).toMatch(/min-width:44px/)
+    expect(rule('.icon-btn')).toMatch(/width:44px;height:44px/)
+    expect(rule('.logo')).toMatch(/height:44px/)
+  })
+
+  it('puts the menu at the left, 32 px after the wordmark, and the tools at the right', () => {
+    // Owner, 2026-12-24: every menu stands beside the logo, never in the middle.
+    const bar = rule('.site-header .bar')
+    expect(bar).toMatch(/gap:var\(--space-8\)/)
+    expect(bar).not.toMatch(/justify-content/)
+    expect(rule('.head-actions')).toMatch(/margin-inline-start:auto/)
+  })
+
+  it('stays on top of the page as it scrolls, and an anchor lands below it', () => {
+    expect(rule('.site-header')).toMatch(/position:sticky/)
+    expect(rule('html')).toMatch(/scroll-padding-top:calc\(var\(--header-h\) \+ 16px\)/)
+  })
+})
+
+describe('a touch screen', () => {
+  it('gives every list link a target of 44 px', () => {
+    expect(css).toMatch(/@media \(pointer:coarse\)\{\.foot-col a,\.toc a,\.doc-links a,\.doc-links \.soon\{min-height:44px\}\}/)
   })
 })
 
 describe('the call-to-action buttons on a phone', () => {
-  const phone = /\.cw-actions \.cw-btn\s*\{([^}]*)\}/.exec(media('(max-width: 640px)'))?.[1] ?? ''
-
-  it('are as wide as their column, so a long label wraps inside the button', () => {
-    expect(phone).toMatch(/width:\s*100%/)
-    expect(phone).not.toMatch(/white-space:\s*nowrap/)
+  it('are as wide as their column', () => {
+    expect(media('(max-width:600px)')).toMatch(/\.actions \.btn\{width:100%\}/)
   })
 })
 
-describe('the risk link', () => {
-  it('is a line of its own with a target of 44 px, right under what trading can cost', () => {
-    expect(rule('.cw-risk-link')).toMatch(/min-height:\s*44px/)
-    expect(rule('.cw-risk-link')).toMatch(/display:\s*inline-flex/)
+describe('the side list of a long page', () => {
+  it('has the same padding on both sides of each row and rounds every corner of a row on hover and when pressed', () => {
+    const row = rule('.toc a')
+    expect(row).toMatch(/padding:var\(--space-1\) var\(--space-3\)/)
+    expect(row).toMatch(/border-radius:var\(--radius-sm-minus\)/)
+    expect(row).not.toMatch(/border-inline-start|border-start-start-radius|border-end-start-radius/)
+    expect(rule('.toc a:active')).toMatch(/background:var\(--surface-sunken\)/)
   })
 })
 
-describe('a phone', () => {
-  it('shows the words and the action, and leaves the drawing out, so the page is one screen', () => {
-    // Measured at 390 x 844 with the drawing: 1.35 screens before the footer. The text carries its meaning.
-    expect(/\.cw-ladder\s*\{([^}]*)\}/.exec(media('(max-width: 640px)'))?.[1] ?? '').toMatch(/display:\s*none/)
-  })
-})
-
-describe('the install box', () => {
-  it('wraps the command, so it shows whole at every width and never hides behind a sideways scroll', () => {
-    const box = rule('.cw-install')
-    expect(box).toMatch(/white-space:\s*pre-wrap/)
-    expect(box).toMatch(/overflow-wrap:\s*anywhere/)
-    expect(box).toMatch(/min-width:\s*0/)
-    expect(box).not.toMatch(/overflow-x:\s*auto/)
-    expect(box).not.toMatch(/white-space:\s*pre\s*;/)
+describe('a command box', () => {
+  it('scrolls a long command inside the box, never the page', () => {
+    const code = rule('.quiet code')
+    expect(code).toMatch(/min-width:0/)
+    expect(code).toMatch(/overflow-x:auto/)
+    expect(rule('.split>*')).toMatch(/min-width:0/)
   })
 
   it('keeps the copy button hidden until the script runs, in its place, so nothing moves when it shows', () => {
-    // Without JavaScript the button could not copy; .ef-btn sets display, which beats the browser's [hidden].
-    // visibility (not display: none) keeps its box, so the text under it does not shift on load.
-    const hidden = rule('.cw-copy[hidden]')
-    expect(hidden).toMatch(/visibility:\s*hidden/)
-    expect(hidden).not.toMatch(/display:\s*none/)
+    expect(rule('.cpy[hidden]')).toMatch(/visibility:hidden/)
+    expect(rule('.cpy[hidden]')).toMatch(/display:inline-flex!important/)
   })
 
-  it("keeps Meridian's hover and pressed fills over the site's own fill of the copy button", () => {
-    // .cw-copy.ef-btn is outside Meridian's layer, so its background beats Meridian's :hover and :active.
-    expect(rule('.cw-copy.ef-btn:hover')).toMatch(/background:\s*var\(--surface-sunken\)/)
-    // Only where a pointer hovers: on touch a :hover stays after a tap.
-    expect(css).toMatch(/@media \(hover: hover\) \{\s*\.cw-copy\.ef-btn:hover \{/)
-    expect(rule('.cw-copy.ef-btn:active')).toMatch(/background:\s*var\(--state-pressed\)/)
-    // Both come after the fill they override.
-    expect(css.indexOf('.cw-copy.ef-btn:hover')).toBeGreaterThan(css.indexOf('.cw-copy.ef-btn {'))
-    expect(css.indexOf('.cw-copy.ef-btn:active')).toBeGreaterThan(css.indexOf('.cw-copy.ef-btn {'))
-  })
-
-
-  it('gives the copy button a target of 44 px', () => {
-    expect(rule('.cw-copy.ef-btn')).toMatch(/min-height:\s*44px/)
-    expect(rule('.cw-copy.ef-btn')).toMatch(/min-width:\s*44px/)
+  it('gives the copy button a target of 40 px inside the box and the box 56 px', () => {
+    expect(rule('.cpy')).toMatch(/height:40px/)
+    expect(rule('.quiet')).toMatch(/min-height:56px/)
   })
 })
 
 describe('the focus ring', () => {
-  // Meridian 2.17 draws one brand ring on every focusable element. A ring of the site's own beside it would
-  // draw a second one, and a box-shadow: none would take Meridian's ring off a Meridian control.
+  // Meridian draws one brand ring on every focusable element. A ring of the site's own beside it would draw a second one.
   it("is Meridian's: the site sets no outline or box shadow on focus", () => {
     const focusRules = [...css.matchAll(/([^{}]*:focus-visible[^{}]*)\{([^}]*)\}/g)]
     expect(focusRules.map((m) => m[1].trim())).toEqual([])
@@ -175,31 +188,10 @@ describe('the focus ring', () => {
     expect(meridian).toMatch(/:where\(a,[^{]*button[^{]*\):focus-visible\{outline:2px solid var\(--focus-ring-color/)
   })
 
-  it('is drawn in the accent of the site in both themes, the colour of the ring before Meridian 2.17', () => {
-    const device = /:root:not\(\[data-theme='light'\]\)\s*\{([^}]*)\}/.exec(media('(prefers-color-scheme: dark)'))?.[1] ?? ''
-    for (const dark of [rule("[data-theme='dark']"), device]) {
-      expect(dark).toMatch(/--focus-ring-color:\s*var\(--brand-300\)/)
-      expect(dark).toMatch(/--cw-accent:\s*var\(--brand-300\)/)
-    }
-    // Light: Meridian's ring colour is --brand-700, the site's accent. The first --focus-ring-color in
-    // Meridian's colours is the light theme's.
-    const colors = readFileSync(join(dirname(createRequire(import.meta.url).resolve(meridianImport())), 'tokens/colors.css'), 'utf8')
-    expect(/--focus-ring-color:\s*([^;]+);/.exec(colors)?.[1]).toBe('var(--brand-700)')
-    expect(rule(':root')).toMatch(/--cw-accent:\s*var\(--brand-700\)/)
-  })
-})
-
-describe('the footer links', () => {
-  it('are spaced by the same token padding on both sides of each word, not by a gap after a 44 px box', () => {
-    // A gap after a box with a minimum width leaves a short word (Risk) with more space after it than a
-    // long one. Padding on both sides, and no gap, makes every space between two words the same.
-    const link = rule('.cw-foot a')
-    expect(link).toMatch(/padding-inline:\s*var\(--space-\d+\)/)
-    expect(link).toMatch(/justify-content:\s*center/)
-    expect(rule('.cw-foot')).toMatch(/column-gap:\s*0\s*;/)
-    // The row starts at the text edge of the column: the first word's padding is taken back.
-    const pad = /padding-inline:\s*var\((--space-\d+)\)/.exec(link)?.[1]
-    expect(rule('.cw-foot')).toContain(`margin-inline: calc(-1 * var(${pad}))`)
+  it("is drawn in Cuwan's green, which follows the theme, and in a light green on the dark band and on code", () => {
+    expect(rule(':root')).toMatch(/--focus-ring-color:var\(--success-600\)/)
+    expect(rule('.band')).toMatch(/--focus-ring-color:var\(--band-accent\)/)
+    expect(rule('.quiet,.term')).toMatch(/--focus-ring-color:var\(--code-green\)/)
   })
 })
 
@@ -211,23 +203,51 @@ describe('inline code', () => {
 
 describe('the colour scheme', () => {
   it('follows the theme the page shows, so scrollbars and form controls match it', () => {
-    expect(rule('html')).toMatch(/color-scheme:\s*light\s*;/)
-    expect(rule("[data-theme='dark']")).toMatch(/color-scheme:\s*dark\s*;/)
+    expect(rule(':root')).toMatch(/color-scheme:light;/)
+    expect(rule("[data-theme='dark']")).toMatch(/color-scheme:dark;/)
   })
 
   it('is dark on a dark device when no script set the theme, as Meridian is', () => {
-    // Meridian 2.x reads the device's theme when <html> has no data-theme (no JavaScript). The site's own
-    // colours follow the same rule, or a light accent and fill would sit on Meridian's dark page.
-    const device = /:root:not\(\[data-theme='light'\]\)\s*\{([^}]*)\}/.exec(media('(prefers-color-scheme: dark)'))?.[1] ?? ''
-    expect(device).toMatch(/color-scheme:\s*dark\s*;/)
-    const names = (block: string) => [...block.matchAll(/(--cw-[\w-]+)\s*:/g)].map((m) => m[1]).sort()
+    const device = /:root:not\(\[data-theme='light'\]\)\{([^}]*)\}/.exec(media('(prefers-color-scheme: dark)'))?.[1] ?? ''
+    expect(device).toMatch(/color-scheme:dark;/)
+    const names = (block: string) => [...block.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]).sort()
     expect(names(device)).toEqual(names(rule("[data-theme='dark']")))
-    expect(names(device).length).toBeGreaterThan(0)
+    expect(names(device).length).toBeGreaterThan(5)
   })
 
-  it('animates the drawing of the grid only when the reader has not asked for less motion', () => {
-    const motion = media('(prefers-reduced-motion: no-preference)')
+  it('animates only when the reader has not asked for less motion', () => {
+    const motion = allMedia('(prefers-reduced-motion:no-preference)')
     expect(motion).toMatch(/animation:/)
-    expect(css.replace(motion, '')).not.toMatch(/animation:/)
+    let rest = css
+    for (const block of motion.split('\n@media')) rest = rest.replace(block.startsWith('@media') ? block : '@media' + block, '')
+    expect(rest).not.toMatch(/animation:/)
+  })
+
+  it('runs no motion forever: every animation is one run of 5 s at most', () => {
+    // Owner, 2026-12-24: no button starts or pauses motion; motion comes to rest within 5 s on its finished frame.
+    expect(css).not.toMatch(/infinite/)
+    const runs = [...css.matchAll(/animation:\s*[\w-]+\s+([\d.]+)(ms|s)\b/g)].map((m) => Number(m[1]) * (m[2] === 's' ? 1000 : 1))
+    expect(runs.length).toBeGreaterThan(5)
+    for (const ms of runs) expect(ms).toBeLessThanOrEqual(5000)
+    expect(css).not.toMatch(/animation-iteration-count/)
+  })
+
+  it('ends the grid on its finished frame, which reduced motion and a page without script show from the start', () => {
+    // The finished frame is plain CSS, outside every motion block: the filled buy, the new sell, the price below them.
+    let rest = css
+    for (const block of allMedia('(prefers-reduced-motion:no-preference)').split('\n@media')) rest = rest.replace(block.startsWith('@media') ? block : '@media' + block, '')
+    expect(rest).toContain('.ladder .row.f .st-filled{opacity:1}')
+    expect(rest).toContain('.ladder .row.n .st-new{opacity:1}')
+    expect(rest).toContain('.ladder .price-line{top:calc(var(--rest) * 40px - 2px)}')
+    // and the one run ends there: the last frame of each keyframe is that state
+    expect(css).toMatch(/@keyframes price\{[^}]*\}50%,100%\{top:calc\(var\(--rest\) \* 40px - 2px\)\}\}/)
+    expect(css).toMatch(/@keyframes l-filled\{[^}]*\}45%,100%\{opacity:1\}\}/)
+    expect(css).toMatch(/@keyframes l-n-new\{[^}]*\}60%,100%\{opacity:1\}\}/)
+    // every run holds its last frame
+    for (const m of css.matchAll(/\.js \[data-(?:ladder|motion)\][^{]*\{animation:([^;}]+)/g)) expect(m[1]).toMatch(/\bboth$/)
+  })
+
+  it('keeps the heading of a page still from the first frame: the entrance moves the parts around it', () => {
+    expect(css).toMatch(/\.m-enter \[data-enter\]>\*:not\(h1\)\{animation:rise/)
   })
 })
