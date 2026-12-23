@@ -43,12 +43,12 @@ const PAGES: Record<Locale, Record<string, () => ReactElement>> = {
 const BASE = { en: baseEn, id: baseId } as const
 
 /**
- * Each sentence of the base text as the page shows it, longest first, so a longer one goes before a part of it.
+ * Each sentence of the base text (including its Web Analytics item, whose "sample" is Cloudflare's data sampling) as the page shows it, longest first, so a longer one goes before a part of it.
  * Only whole sentences and list items are taken out: a short value such as a heading could match inside a word.
  */
 function baseTexts(lang: Locale): string[] {
-  const { terms, privacy } = BASE[lang]
-  return leaves({ terms, privacy })
+  const { terms, privacy, webAnalytics } = BASE[lang]
+  return leaves({ terms, privacy, webAnalytics })
     .map(([, value]) => parseInline(value, lang).map((part: { text: string }) => part.text).join(''))
     .filter((text) => /\s/.test(text) && /[.!?;:]$/.test(text))
     .sort((a, b) => b.length - a.length)
