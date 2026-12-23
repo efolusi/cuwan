@@ -1,6 +1,6 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { dirname, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 // The unit suite has no browser, so it cannot measure a button or a header. The fit was measured in
@@ -43,6 +43,33 @@ function meridianImport(): string {
 function defined(text: string): Set<string> {
   return new Set([...text.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]))
 }
+
+describe('the Meridian stylesheets the site loads', () => {
+  // Meridian 2.18 split its stylesheet: base.css is the tokens and the base layer, and each component has a
+  // stylesheet of its own. styles.css still works but brings every component's CSS into every page (341 kB
+  // against 45 kB on a legal page), and a component whose stylesheet no file imports draws unstyled.
+  it('imports base.css, not the whole styles.css', () => {
+    expect(meridianImport()).toBe('@efolusi/meridian/base.css')
+  })
+
+  /** Every .ts and .tsx file under src, as [path, text]. */
+  function sources(dir = 'src'): [string, string][] {
+    return readdirSync(dir, { withFileTypes: true }).flatMap((entry): [string, string][] => {
+      const path = join(dir, entry.name)
+      if (entry.isDirectory()) return sources(path)
+      return /\.tsx?$/.test(entry.name) ? [[path, readFileSync(path, 'utf8')]] : []
+    })
+  }
+
+  it('imports the stylesheet of every Meridian component a file imports, in that file', () => {
+    // Icons have no stylesheet of their own (icons/Icon.js, icons/<name>.js).
+    const deep = sources().flatMap(([path, text]) =>
+      [...text.matchAll(/from '@efolusi\/meridian\/(?!icons\/)(\w+)\/([A-Z]\w*)\.js'/g)].map((m) => ({ path, text, css: `@efolusi/meridian/${m[1]}/${m[2]}.css` })),
+    )
+    expect(deep.length).toBeGreaterThan(0)
+    expect(deep.filter(({ text, css }) => !text.includes(`import '${css}'`)).map(({ path, css }) => `${path}: ${css}`)).toEqual([])
+  })
+})
 
 describe('the Meridian tokens the site reads', () => {
   // Meridian renames and removes tokens between versions without an alias. A token that is gone makes
@@ -154,7 +181,10 @@ describe('the focus ring', () => {
       expect(dark).toMatch(/--focus-ring-color:\s*var\(--brand-300\)/)
       expect(dark).toMatch(/--cw-accent:\s*var\(--brand-300\)/)
     }
-    // Light: Meridian's ring colour is --brand-700, the site's accent.
+    // Light: Meridian's ring colour is --brand-700, the site's accent. The first --focus-ring-color in
+    // Meridian's colours is the light theme's.
+    const colors = readFileSync(join(dirname(createRequire(import.meta.url).resolve(meridianImport())), 'tokens/colors.css'), 'utf8')
+    expect(/--focus-ring-color:\s*([^;]+);/.exec(colors)?.[1]).toBe('var(--brand-700)')
     expect(rule(':root')).toMatch(/--cw-accent:\s*var\(--brand-700\)/)
   })
 })

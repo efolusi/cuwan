@@ -106,7 +106,7 @@ export const privacyPart: LegalPart = {
         'Situs ini tidak punya formulir, jadi tidak mengumpulkan apa pun yang Anda ketik. Tautan ke GitHub membawa Anda ke GitHub, yang menangani kunjungan Anda menurut kebijakan privasinya sendiri.',
         'Lama penyimpanan:',
         { ul: ['Cookie `lang`: satu tahun.', 'Pilihan tema: sampai Anda menghapus penyimpanan peramban Anda.'] },
-        'Penyedia layanan untuk cuwan.efolusi.com: Cloudflare (penyajian, perlindungan, log permintaan, dan statistik kunjungan).',
+        'Penyedia layanan untuk cuwan.efolusi.com: Cloudflare (pengiriman, perlindungan, log permintaan, dan statistik kunjungan).',
       ],
     },
   ],

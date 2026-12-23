@@ -74,10 +74,10 @@ describe.each(LOCALES)("Cuwan's part of the terms and the privacy notice (%s)", 
     )
   })
 
-  // The same list of Cloudflare's jobs as efolusi.com's provider line, which ends with the visit statistics.
+  // Like efolusi.com's provider line, this one ends Cloudflare's jobs with the visit statistics.
   const PROVIDER = {
     en: 'Service provider for cuwan.efolusi.com: Cloudflare (delivery, protection, request logs and visit statistics).',
-    id: 'Penyedia layanan untuk cuwan.efolusi.com: Cloudflare (penyajian, perlindungan, log permintaan, dan statistik kunjungan).',
+    id: 'Penyedia layanan untuk cuwan.efolusi.com: Cloudflare (pengiriman, perlindungan, log permintaan, dan statistik kunjungan).',
   }
   it('names the visit statistics among the jobs of Cloudflare, as efolusi.com does', () => {
     expect(partText(lang, 'privacy')).toContain(PROVIDER[lang])
