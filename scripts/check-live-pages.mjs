@@ -10,13 +10,15 @@
 // location, and until then a request may still be answered by the version before, also at 100% of traffic
 // (developers.cloudflare.com/workers/versions-and-deployments/version-skew/). Seen on a sister site: one
 // /healthz named the new commit while plain reads of a page still came from the build before.
-// So the check reads /healthz and every page ROUNDS times, INTERVAL_MS apart (about 3 minutes), without a query
+// So the check reads /healthz, every page and every release file ROUNDS times, INTERVAL_MS apart (about 3 minutes), without a query
 // string, and logs every wrong answer. An old page, an error or a failed request in the first rounds is the
 // deployment still on its way. Any wrong answer in the last SETTLED rounds fails the check: the old build is still
 // served at the end. A page a Cloudflare cache answered fails at once, and every page must carry the cache rule of
 // src/lib/page-cache.ts.
 import { pathToFileURL } from "node:url"
 
+/** The files that change with a release: RELEASE_FILES of src/lib/page-cache.ts, held to it by the same test. */
+export const RELEASE_FILES = ["/llms.txt", "/sitemap.xml", "/robots.txt", "/manifest.webmanifest"]
 /** Every page of the site in both languages; src/live-pages-check.test.ts holds it to the site's own list. */
 export const PAGES = [
   "/en", "/id", "/en/download", "/id/download", "/en/docs", "/id/docs", "/en/pricing", "/id/pricing",
@@ -67,8 +69,11 @@ async function judge(fetchFn, site, path, sha) {
   const cached = (response.headers.get("cf-cache-status") ?? "").toUpperCase()
   if (CACHED.includes(cached)) throw new CachedError(`${path} was answered by a Cloudflare cache: cf-cache-status: ${cached}`)
   if (response.status !== 200) return `answered ${response.status}`
-  const release = releaseOf(body)
-  if (release !== sha) return release ? `is the page of build ${release}` : "carries no release marker"
+  // A release file is no page and carries no marker: only its answer and its cache rule are read.
+  if (!RELEASE_FILES.includes(path)) {
+    const release = releaseOf(body)
+    if (release !== sha) return release ? `is the page of build ${release}` : "carries no release marker"
+  }
   const rule = response.headers.get("cache-control") ?? ""
   return PAGE_CACHE_RULE.test(rule) ? "" : `lacks the page cache rule: cache-control: ${rule}`
 }
@@ -92,7 +97,7 @@ export async function checkLivePages({
   const late = []
   let early = 0
   for (let round = 1; round <= rounds; round++) {
-    for (const path of ["/healthz", ...PAGES]) {
+    for (const path of ["/healthz", ...PAGES, ...RELEASE_FILES]) {
       const problem = await judge(fetchFn, site, path, sha)
       if (!problem) continue
       log(`round ${round} of ${rounds}: ${path} ${problem}`)

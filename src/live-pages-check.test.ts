@@ -2,11 +2,11 @@ import { spawnSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
-import { PAGE_CACHE_CONTROL } from "@/lib/page-cache"
+import { PAGE_CACHE_CONTROL, RELEASE_FILES as WORKER_FILES } from "@/lib/page-cache"
 import { PATHS } from "@/lib/copy"
 import { PAGE_KINDS, pagePath, siteMetadata } from "@/lib/metadata"
 // @ts-ignore -- a plain Node script; its types come from its JSDoc.
-import { checkLivePages, releaseMeta, PAGE_CACHE_RULE, PAGES, ROUNDS, SETTLED, INTERVAL_MS } from "../scripts/check-live-pages.mjs"
+import { checkLivePages, releaseMeta, PAGE_CACHE_RULE, PAGES, RELEASE_FILES, ROUNDS, SETTLED, INTERVAL_MS } from "../scripts/check-live-pages.mjs"
 
 /**
  * The check after a deploy, against a stand-in site: the test says which build (by its release commit) answers each
@@ -59,10 +59,10 @@ async function run(answer: (round: number, path: string) => Answer, rounds = 6, 
 }
 
 describe("the check after a deploy", () => {
-  it("passes when every read is of the new build, and reads /healthz and every page each round", async () => {
+  it("passes when every read is of the new build, and reads /healthz, every page and every release file each round", async () => {
     const { result, lines, sleeps, urls } = await run(() => ({}))
     await expect(result).resolves.toBeUndefined()
-    expect(urls).toHaveLength(6 * (1 + PAGES.length))
+    expect(urls).toHaveLength(6 * (1 + PAGES.length + RELEASE_FILES.length))
     expect(urls.every((u) => !u.includes("?"))).toBe(true)
     expect(sleeps).toEqual([7, 7, 7, 7, 7])
     expect(lines.at(-1)).toContain("0 wrong answers before")
@@ -95,6 +95,13 @@ describe("the check after a deploy", () => {
     expect(early.lines.some((l) => l.includes("/en failed: fetch failed (ECONNRESET)"))).toBe(true)
     const late = await run((round, path) => (round === 6 && path === "/id" ? { status: 503 } : {}))
     await expect(late.result).rejects.toThrow("round 6: /id answered 503")
+  })
+
+  it("fails when a release file at the end leaves with a shared-cache lifetime, or is not there", async () => {
+    const kept = await run((round, path) => (round === 6 && path === "/llms.txt" ? { cacheControl: "s-maxage=31536000" } : {}))
+    await expect(kept.result).rejects.toThrow("round 6: /llms.txt lacks the page cache rule: cache-control: s-maxage=31536000")
+    const gone = await run((round, path) => (round === 6 && path === "/sitemap.xml" ? { status: 404 } : {}))
+    await expect(gone.result).rejects.toThrow("round 6: /sitemap.xml answered 404")
   })
 
   it("fails at once on a page a Cloudflare cache answered", async () => {
@@ -150,6 +157,10 @@ describe("what the check reads", () => {
   it("is every page of the site, in both languages", () => {
     const site = (["en", "id"] as const).flatMap((lang) => [PATHS[lang], ...PAGE_KINDS.map((kind) => pagePath(lang, kind))])
     expect([...PAGES].sort()).toEqual(site.sort())
+  })
+
+  it("is every file the Worker gives the page cache rule", () => {
+    expect(RELEASE_FILES).toEqual(WORKER_FILES)
   })
 
   it("is the release marker the pages of both languages carry", () => {

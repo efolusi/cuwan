@@ -13,16 +13,25 @@
 export const PAGE_CACHE_CONTROL = 'public, max-age=0, must-revalidate'
 
 /** Files that are no page but change with a release, so they leave with the same rule. */
-const RELEASE_FILES = ['/llms.txt', '/sitemap.xml', '/robots.txt', '/manifest.webmanifest']
+export const RELEASE_FILES = ['/llms.txt', '/sitemap.xml', '/robots.txt', '/manifest.webmanifest']
 
 /**
- * A page (HTML, or the RSC payload a link prefetches) and the files of RELEASE_FILES leave with PAGE_CACHE_CONTROL;
- * anything else as it is.
+ * The addresses whose every answer takes the page rule: the pages (a path without a file extension, but not the
+ * health route, which says `no-store` itself), the files of RELEASE_FILES and the share pictures under /og/, whose
+ * names stay the same when the picture changes. The path decides, not the content type: a 304 Not Modified names
+ * none and OpenNext sends it with `s-maxage=31536000`, and a cache that revalidates takes the rule of the 304.
+ */
+const takesPageRule = (path: string) =>
+  RELEASE_FILES.includes(path) || path.startsWith('/og/') || (path !== '/healthz' && !/\.[^/]*$/.test(path))
+
+/**
+ * An answer for an address of takesPageRule, and a page or RSC payload at any other (the 404 of a path with a dot),
+ * leaves with PAGE_CACHE_CONTROL; anything else as it is.
  */
 export function withPageCache(response: Response, path: string): Response {
   const type = response.headers.get('content-type') ?? ''
   const page = type.startsWith('text/html') || type.startsWith('text/x-component')
-  if (!page && !RELEASE_FILES.includes(path)) return response
+  if (!page && !takesPageRule(path)) return response
   const headers = new Headers(response.headers)
   headers.set('Cache-Control', PAGE_CACHE_CONTROL)
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers })
