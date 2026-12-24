@@ -1,0 +1,52 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { GET } from '../app/healthz/route'
+import { PAGE_CACHE_CONTROL, withPageCache } from './page-cache'
+
+/** What OpenNext puts on a prerendered page. */
+const OPENNEXT_RULE = 's-maxage=31536000, stale-while-revalidate=2592000'
+const ASSET_RULE = 'public, max-age=31536000, immutable'
+
+const answer = (type: string, rule: string, status = 200) =>
+  new Response('body', { status, headers: { 'content-type': type, 'cache-control': rule, etag: '"e1"' } })
+
+describe('the cache rule on the way out of the Worker', () => {
+  it.each([
+    ['an HTML page', 'text/html; charset=utf-8', 200],
+    ['an RSC request', 'text/x-component', 200],
+    ['the 404 page', 'text/html; charset=utf-8', 404],
+  ])('lets no cache keep %s', async (_name, type, status) => {
+    const out = withPageCache(answer(type, OPENNEXT_RULE, status))
+    expect(out.headers.get('cache-control')).toBe('public, max-age=0, must-revalidate')
+    expect(out.headers.get('etag')).toBe('"e1"')
+    expect(out.status).toBe(status)
+    expect(await out.text()).toBe('body')
+  })
+
+  it('leaves a static asset with the long cache it came with', () => {
+    for (const type of ['application/javascript; charset=utf-8', 'text/css; charset=utf-8', 'font/woff2']) {
+      const asset = answer(type, ASSET_RULE)
+      expect(withPageCache(asset), type).toBe(asset)
+      expect(asset.headers.get('cache-control'), type).toBe(ASSET_RULE)
+    }
+  })
+
+  it('leaves /healthz as the route answers it, never stored', () => {
+    const health = GET()
+    expect(withPageCache(health)).toBe(health)
+    expect(health.headers.get('cache-control')).toBe('no-store')
+  })
+
+  it('says the same in the constant the check after a deploy reads for', () => {
+    expect(PAGE_CACHE_CONTROL).toBe('public, max-age=0, must-revalidate')
+  })
+})
+
+describe('the Worker', () => {
+  it('is the file wrangler.jsonc names, and it passes every answer through the rule', () => {
+    expect(readFileSync('wrangler.jsonc', 'utf8')).toMatch(/"main":\s*"worker\.ts"/)
+    const worker = readFileSync('worker.ts', 'utf8')
+    expect(worker).toContain("import handler from './.open-next/worker.js'")
+    expect(worker).toContain('return withPageCache(await handler.fetch(request, env, ctx))')
+  })
+})

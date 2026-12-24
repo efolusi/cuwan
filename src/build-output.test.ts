@@ -3,6 +3,8 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { CONTENT_SECURITY_POLICY as CSP, SECURITY_HEADERS } from '../next.config'
 import { cssViolations, parsePolicy, violations } from '@/lib/csp-test-support'
+// @ts-ignore -- a plain Node script; its types come from its JSDoc.
+import { releaseOf } from '../scripts/check-live-pages.mjs'
 
 /**
  * Checks a real build, not the source: `pnpm run check:build` points CUWAN_BUILD_DIR at the output of
@@ -72,6 +74,10 @@ describe.skipIf(!DIR)('the build output', () => {
     const html = pageHtml(route)
     expect(html.length).toBeGreaterThan(1000)
     expect(violations(html, CSP)).toEqual([])
+  })
+
+  it.each(PAGES)('%s names the release the check after a deploy reads', (route) => {
+    expect(releaseOf(pageHtml(route))).toMatch(/^([0-9a-f]{40}|dev)$/)
   })
 
   it.each(PAGES)('%s has inline scripts that are Next\'s page data and nothing else', (route) => {

@@ -92,6 +92,11 @@ which refuses a tag older than that commit. An answer it cannot read stops the d
 may name the live commit itself (`live_commit`, `none` before a first deploy) or put an older release live on
 purpose (`rollback`).
 
+Pages (HTML and the RSC payload) leave the Worker with `public, max-age=0, must-revalidate` (`worker.ts`,
+`src/lib/page-cache.ts`); every other answer, and the files under `/_next/static`, are left as they are. Every page names its commit in
+`<meta name="release">`. After a deploy, `scripts/check-live-pages.mjs` reads `/healthz` and every page for about
+3 minutes and fails when one is still of an older build, lacks the cache rule, or came from a Cloudflare cache.
+
 ## License
 
 The site is under the Efolusi Reference License in `LICENSE`.
