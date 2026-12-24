@@ -12,10 +12,17 @@
  */
 export const PAGE_CACHE_CONTROL = 'public, max-age=0, must-revalidate'
 
-/** A page (HTML, or the RSC payload a link prefetches) leaves with PAGE_CACHE_CONTROL; anything else as it is. */
-export function withPageCache(response: Response): Response {
+/** Files that are no page but change with a release, so they leave with the same rule. */
+const RELEASE_FILES = ['/llms.txt', '/sitemap.xml', '/robots.txt', '/manifest.webmanifest']
+
+/**
+ * A page (HTML, or the RSC payload a link prefetches) and the files of RELEASE_FILES leave with PAGE_CACHE_CONTROL;
+ * anything else as it is.
+ */
+export function withPageCache(response: Response, path: string): Response {
   const type = response.headers.get('content-type') ?? ''
-  if (!type.startsWith('text/html') && !type.startsWith('text/x-component')) return response
+  const page = type.startsWith('text/html') || type.startsWith('text/x-component')
+  if (!page && !RELEASE_FILES.includes(path)) return response
   const headers = new Headers(response.headers)
   headers.set('Cache-Control', PAGE_CACHE_CONTROL)
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers })

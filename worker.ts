@@ -1,5 +1,5 @@
 /**
- * The Worker: OpenNext's, with one change on the way out. Every page leaves with the cache rule of
+ * The Worker: OpenNext's, with one change on the way out. Every page, and every file that changes with a release, leaves with the cache rule of
  * src/lib/page-cache.ts, so no cache keeps an old page. wrangler.jsonc names this file as `main`;
  * `opennextjs-cloudflare build` writes .open-next/worker.js before wrangler bundles this one.
  */
@@ -16,6 +16,6 @@ type Context = { waitUntil(promise: Promise<unknown>): void; passThroughOnExcept
 // for bindings this site does not declare; export them again here if wrangler.jsonc ever does.
 export default {
   async fetch(request: Request, env: Env, ctx: Context): Promise<Response> {
-    return withPageCache(await handler.fetch(request, env, ctx))
+    return withPageCache(await handler.fetch(request, env, ctx), new URL(request.url).pathname)
   },
 }
