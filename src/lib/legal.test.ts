@@ -163,7 +163,7 @@ describe.each(LOCALES)("Cuwan's part promises nothing that is not there (%s)", (
   it('the scans can fail', () => {
     const claims = {
       en: ['Sign in with your Efolusi account to sync your bots.', 'Cuwan helps you earn steady profits.', 'Returns are guaranteed.', 'We can run Cuwan for you on our servers.'],
-      id: ['Masuk dengan akun Efolusi untuk menyinkronkan bot.', 'Cuwan membantu Anda meraih keuntungan.', 'Hasilnya dijamin.', 'Kami dapat menjalankan Cuwan untuk Anda di peladen kami.'],
+      id: ['Masuk dengan akun Efolusi untuk menyinkronkan bot.', 'Cuwan membantu Anda meraih keuntungan.', 'Hasilnya dijamin.', 'Kami dapat menjalankan Cuwan untuk Anda di server kami.'],
     }
     const honest = {
       en: ['Cuwan has no account to sign in to.', 'It makes no promise of profit.', 'We do not run Cuwan for anyone.'],

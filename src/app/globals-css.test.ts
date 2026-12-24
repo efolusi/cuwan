@@ -170,10 +170,14 @@ describe('the side list of a long page', () => {
 })
 
 describe('a command box', () => {
-  it('scrolls a long command inside the box, never the page', () => {
+  it('wraps a long command inside the box, which grows, and never scrolls it or the page', () => {
     const code = rule('.quiet code')
     expect(code).toMatch(/min-width:0/)
-    expect(code).toMatch(/overflow-x:auto/)
+    expect(code).not.toMatch(/overflow|text-overflow/)
+    // set, not left out: `li code` would give a box inside a list item its nowrap
+    expect(code).toMatch(/white-space:normal/)
+    expect(rule('.quiet')).toMatch(/flex-wrap:wrap/)
+    expect(rule('.quiet')).not.toMatch(/(?:^|;)height:/)
     expect(rule('.split>*')).toMatch(/min-width:0/)
   })
 

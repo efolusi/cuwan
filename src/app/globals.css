@@ -173,10 +173,13 @@ p code,li code,td code,.t-small code{font-size:.9em;padding:1px 6px;border-radiu
 .band .badge-soon{background:var(--band-raised);border-color:var(--band-edge);color:var(--band-muted)}
 
 /* the quiet command line: one command, its copy button */
-.quiet{display:flex;align-items:center;gap:var(--space-3);min-height:56px;padding:var(--space-2) var(--space-2) var(--space-2) var(--space-4);border-radius:var(--radius-md-minus);background:var(--surface-code);color:var(--text-code);border:1px solid var(--border-code);max-width:100%}
-.quiet .p{color:var(--code-ink-muted);user-select:none}
-.quiet code{flex:1;min-width:0;font-size:var(--text-md);line-height:1.5;overflow-x:auto;white-space:nowrap;scrollbar-width:none;background:none;border:0;padding:0;color:inherit;border-radius:0}
-.quiet code::-webkit-scrollbar{display:none}
+.quiet{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--space-3);min-height:56px;padding:var(--space-2) var(--space-2) var(--space-2) var(--space-4);border-radius:var(--radius-md-minus);background:var(--surface-code);color:var(--text-code);border:1px solid var(--border-code);max-width:100%}
+.quiet .p{color:var(--code-ink-muted);user-select:none;font-size:var(--text-md);line-height:1.5}
+/* the first line sits in the middle of the 40px copy button beside it, and the next lines follow under it */
+.quiet .p,.quiet code{padding-block:calc((40px - 1.5em) / 2)}
+/* white-space:normal: a box inside a list item would take `li code`'s nowrap; each word keeps its own (.cw-word) */
+.quiet code{flex:1 1 18rem;min-width:0;white-space:normal;font-size:var(--text-md);line-height:1.5;background:none;border:0;padding-inline:0;color:inherit;border-radius:0}
+.quiet .cpy{margin-inline-start:auto}
 .cpy{position:relative;flex-shrink:0;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 var(--space-3);border-radius:var(--radius-sm);border:1px solid var(--code-edge);background:var(--code-raised);color:var(--text-code);font:var(--weight-semibold) var(--text-sm)/1 var(--font-sans);cursor:pointer;transition:transform var(--dur-fast) var(--ease-enter),border-color var(--dur-fast)}
 .cpy svg{width:16px;height:16px}
 .cpy:active{transform:scale(.96)}

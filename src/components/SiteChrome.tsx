@@ -5,7 +5,7 @@ import { BrandMark } from './BrandMark'
 import { CopyButton } from './client/CopyButton'
 import { MenuToggle } from './client/MenuToggle'
 import { Icon } from './Icon'
-import { Inline } from './Inline'
+import { Inline, Words } from './Inline'
 
 export type { PagePath }
 
@@ -168,10 +168,10 @@ export function Quiet({ t, command, label, region }: { t: Dictionary; command: s
       <span className="p" aria-hidden="true">
         $
       </span>
-      {/* One line that scrolls inside the box, as a terminal shows it; the button copies it as typed. A box that
-          scrolls takes the keyboard focus, so it is a named region and Meridian draws its ring. */}
-      <code tabIndex={0} role="region" aria-label={t.home.install.regions[region]}>
-        {command}
+      {/* The command shows whole at every width: it wraps at a space or after a slash of an address, never inside
+          a flag, and the box grows. Nothing scrolls, so it takes no keyboard stop; the button copies it as typed. */}
+      <code role="region" aria-label={t.home.install.regions[region]}>
+        <Words line={command} />
       </code>
       <CopyButton
         text={command}

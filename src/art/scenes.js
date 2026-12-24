@@ -1,7 +1,7 @@
 // The isometric pictures of the Cuwan site, drawn from the released command line (sgnd/cuwan v1.0.1).
 // The world: your computer (a desk slab with the laptop and the sealed key store), the exchange (a tower), and the
 // grid as a ladder of price levels on a rail: buy plates on the lower levels, sell plates on the upper ones, the
-// price as an ink rod below the buy that just filled, and the sell one level above it (refill, internal/live/engine.go:312).
+// price as an ink rod below the buy that just filled, and the sell one level above it (refill, internal/live/engine.go).
 // Every colour is a CSS variable of src/app/globals.css (Meridian's --illustration-* tokens and the site's green),
 // so one drawing serves light and dark. The pages call scene() while they are prerendered; nothing runs in the browser.
 //
@@ -108,7 +108,7 @@ export function scene(name, opt) {
   };
   // the grid: a rail with plates at its price levels. `levels` counts plates; `price` is the marker's slot
   // (between plate price-1 and plate price); `filled` is the buy that just filled, drawn hollow; its counter order
-  // is the sell one level up (engine.go:312, refill).
+  // is the sell one level up (engine.go, refill).
   const ladder = (id, x, y, group, o) => {
     const n = o.levels, step = o.step, z0 = o.z0;
     const rail = box(id, x, y, 0, 8, 8, z0 + step * (n - 1) + 18, PAL.ink, { group });
@@ -311,7 +311,7 @@ export const ALT = {
   hero: { en: 'Your computer, with the laptop asking before a live start and the sealed key store, linked to Binance, where the grid stands: buy orders below the price, sell orders above it, and a new sell one level above the buy that filled.', id: 'Komputer Anda, dengan laptop yang bertanya sebelum mulai live dan penyimpanan kunci yang tersegel, terhubung ke Binance, tempat grid berdiri: order beli di bawah harga, order jual di atasnya, dan order jual baru satu level di atas order beli yang terisi.' },
   keys: { en: 'Your computer holds cuwan, the encrypted store in ~/.cuwan and the keychain that seals it; only the link to the Binance API leaves it.', id: 'Komputer Anda memegang cuwan, penyimpanan terenkripsi di ~/.cuwan, dan rantai kunci yang menyegelnya; hanya sambungan ke API Binance yang keluar darinya.' },
   download: { en: 'One release archive with its signed checksums, linked to a Mac and a Linux machine.', id: 'Satu arsip rilis dengan checksum bertanda tangan, terhubung ke Mac dan mesin Linux.' },
-  docs: { en: 'The terminal printing cuwan --help, the README, and the SKILL.md file for AI agents.', id: 'Terminal yang mencetak cuwan --help, README, dan berkas SKILL.md untuk agen AI.' },
+  docs: { en: 'The terminal printing cuwan --help, the README, and the SKILL.md file for AI agents.', id: 'Terminal yang mencetak cuwan --help, README, dan file SKILL.md untuk agen AI.' },
   pricing: { en: 'The free command line on your computer, linked to the places of the hosted bots and the iPhone and iPad app, both Coming soon.', id: 'Baris perintah gratis di komputer Anda, terhubung ke tempat bot terhosting dan aplikasi iPhone dan iPad, keduanya segera hadir.' },
 };
 

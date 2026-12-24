@@ -48,6 +48,8 @@ export const PATHS: Record<Locale, string> = { en: '/en', id: '/id' }
 
 /** The Homebrew line of the command line's README: the formula in sgnd/tap installs the release archive. */
 export const BREW_COMMAND = 'brew install sgnd/tap/cuwan'
+/** The guides of the command line that the docs page and /llms.txt link to, in its repository. */
+export const GUIDE_FILES = { commands: 'README.md', security: 'SECURITY.md', skill: 'skills/cuwan/SKILL.md' } as const
 /** The source build of the README. */
 export const SOURCE_COMMAND = 'git clone https://github.com/sgnd/cuwan.git && cd cuwan && make build'
 /** The files of every release (the assets of the v1.0.1 release on GitHub). */
@@ -299,7 +301,7 @@ export const copy: Record<Locale, Dictionary> = {
           },
         ],
         cardTitle: 'btc-grid on BTCUSDT, 10 levels',
-        foot: 'The levels of the README\'s bot, as `run.go` spaces them; the refill is `refill` in `internal/live/engine.go:312`, v1.0.1.',
+        foot: 'The levels of the README\'s bot, as `run.go` spaces them; the refill is `refill` in `internal/live/engine.go`, v1.0.1.',
       },
       ladder: {
         label: 'The ten price levels of btc-grid, from 110,000 down to 90,000: sell orders above the price, buy orders below it. The buy at 98,889 filled, and one level up, at 101,111, a new sell joins the sell that stands there.',
@@ -323,7 +325,7 @@ export const copy: Record<Locale, Dictionary> = {
           price: 'price',
         },
         terminal: 'terminal',
-        foot: 'The question and the window: `internal/cli/question.go` and `internal/cli/window.go:36`, v1.0.1. The last line names the price the exchange reports at the start.',
+        foot: 'The question and the window: `internal/cli/question.go` and `internal/cli/window.go`, v1.0.1. The last line names the price the exchange reports at the start.',
       },
       keys: {
         title: 'Your keys stay on your computer',
@@ -661,7 +663,7 @@ export const copy: Record<Locale, Dictionary> = {
           },
         ],
         cardTitle: 'btc-grid di BTCUSDT, 10 level',
-        foot: 'Level bot dari README, dengan jarak seperti di `run.go`; pengisian ulang adalah `refill` di `internal/live/engine.go:312`, v1.0.1.',
+        foot: 'Level bot dari README, dengan jarak seperti di `run.go`; pengisian ulang adalah `refill` di `internal/live/engine.go`, v1.0.1.',
       },
       ladder: {
         label: 'Sepuluh level harga btc-grid, dari 110.000 turun ke 90.000: order jual di atas harga, order beli di bawahnya. Order beli di 98.889 terisi, dan satu level di atasnya, di 101.111, order jual baru ditambahkan di samping order jual yang sudah ada.',
@@ -685,15 +687,15 @@ export const copy: Record<Locale, Dictionary> = {
           price: 'harga',
         },
         terminal: 'terminal',
-        foot: 'Pertanyaan dan jendelanya: `internal/cli/question.go` dan `internal/cli/window.go:36`, v1.0.1. Baris terakhir menyebut harga yang dilaporkan bursa saat bot dimulai.',
+        foot: 'Pertanyaan dan jendelanya: `internal/cli/question.go` dan `internal/cli/window.go`, v1.0.1. Baris terakhir menyebut harga yang dilaporkan bursa saat bot dimulai.',
       },
       keys: {
         title: 'Kunci Anda tetap di komputer Anda',
-        lede: 'Layanan bot grid terhosting menjalankan bot di peladen mereka dan memegang kunci bursa Anda. Cuwan berjalan di mesin Anda dan hanya berbicara dengan host API milik bursa.',
+        lede: 'Layanan bot grid terhosting menjalankan bot di server mereka dan memegang kunci bursa Anda. Cuwan berjalan di mesin Anda dan hanya berbicara dengan host API milik bursa.',
         points: [
           {
-            title: 'Satu berkas terenkripsi',
-            body: 'Kunci tersimpan dalam satu berkas di `~/.cuwan`, disegel dengan kunci yang dipegang rantai kunci macOS atau Secret Service Linux.',
+            title: 'Satu file terenkripsi',
+            body: 'Kunci tersimpan dalam satu file di `~/.cuwan`, disegel dengan kunci yang dipegang rantai kunci macOS atau Secret Service Linux.',
           },
           { title: 'Tidak pernah dicetak', body: 'Kunci masuk lewat input standar. Keluaran menampilkan `[secret:NAME]` dan `[hidden]`, tidak pernah nilainya.' },
           {
@@ -778,14 +780,14 @@ export const copy: Record<Locale, Dictionary> = {
       },
     },
     soon: {
-      web: { name: 'Aplikasi web', body: 'Bot, order, dan posisi Anda di peramban.' },
+      web: { name: 'Aplikasi web', body: 'Bot, order, dan posisi Anda di browser.' },
       apps: { name: 'Aplikasi iPhone dan iPad', body: 'Bot Anda di ponsel.' },
       hosted: { name: 'Bot terhosting', body: 'Bot yang tetap berjalan saat komputer Anda mati.' },
       windows: 'Windows',
     },
     download: {
       title: 'Unduh Cuwan 1.0.1',
-      lede: 'Satu berkas untuk macOS dan Linux, di amd64 dan arm64. Skrip pemasangan memeriksa tanda tangan rilis dan checksum arsip sebelum memasang apa pun.',
+      lede: 'Satu file untuk macOS dan Linux, di amd64 dan arm64. Skrip pemasangan memeriksa tanda tangan rilis dan checksum arsip sebelum memasang apa pun.',
       release: 'Rilis v1.0.1, dengan checksum bertanda tangan',
       ways: {
         title: 'Tiga cara memasang',
@@ -797,18 +799,18 @@ export const copy: Record<Locale, Dictionary> = {
         source: { title: 'Dari kode sumber', body: 'Bangun sendiri dengan Go; seluruh baris perintah sekitar 5.300 baris, cukup kecil untuk dibaca dalam satu sore.' },
       },
       files: {
-        title: 'Berkas rilis',
+        title: 'File rilis',
         lede: 'Setiap rilis membawa satu arsip per sistem dan checksum bertanda tangannya. Untuk memeriksa unduhan secara manual, ikuti `SECURITY.md`.',
         open: 'Buka rilis di GitHub',
       },
       after: {
         title: 'Setelah pemasangan',
-        lede: 'Periksa map, penyimpanan kunci, dan jam tiap bursa lebih dulu. Lalu tambahkan kunci yang tidak bisa menarik dana.',
+        lede: 'Periksa folder, penyimpanan kunci, dan jam tiap bursa lebih dulu. Lalu tambahkan kunci yang tidak bisa menarik dana.',
         check: 'Periksa komputer ini',
         key: 'Simpan kunci bursa Anda',
         update: {
           title: 'Perbarui atau hapus',
-          body: 'Jalankan baris pemasangan lagi untuk rilis terbaru, atau `brew upgrade cuwan`. Untuk menghapus Cuwan, hapus berkas `cuwan`; bot dan kunci Anda tetap di `~/.cuwan` sampai map itu dihapus, dan kunci yang menyegelnya tetap di rantai kunci macOS atau Secret Service Linux sampai Anda menghapusnya di sana.',
+          body: 'Jalankan baris pemasangan lagi untuk rilis terbaru, atau `brew upgrade cuwan`. Untuk menghapus Cuwan, hapus file `cuwan`; bot dan kunci Anda tetap di `~/.cuwan` sampai folder itu dihapus, dan kunci yang menyegelnya tetap di rantai kunci macOS atau Secret Service Linux sampai Anda menghapusnya di sana.',
         },
       },
       watch: 'Untuk tahu saat versi baru keluar, pilih Watch, lalu Custom, lalu Releases di GitHub. Situs ini tidak meminta email.',
@@ -836,7 +838,7 @@ export const copy: Record<Locale, Dictionary> = {
     },
     pricing: {
       title: 'Baris perintahnya gratis',
-      lede: 'Setiap grid, pengaman, dan pemeriksaan berjalan di baris perintah gratis, tanpa pendaftaran. Paket berbayar, segera hadir, menambahkan yang membutuhkan peladen atau ponsel.',
+      lede: 'Setiap grid, pengaman, dan pemeriksaan berjalan di baris perintah gratis, tanpa pendaftaran. Paket berbayar, segera hadir, menambahkan yang membutuhkan server atau ponsel.',
       plans: 'Paket',
       free: {
         name: 'Baris perintah',
@@ -932,7 +934,7 @@ export const copy: Record<Locale, Dictionary> = {
         },
         {
           title: 'Tempat kunci disimpan',
-          body: 'Kunci dibaca dari input standar, tampil sebagai `[hidden]` di keluaran, dan disimpan dalam satu berkas terenkripsi di `~/.cuwan`, disegel dengan kunci yang dipegang rantai kunci macOS atau Secret Service Linux. Peladen yang dihubungi Cuwan hanya host API milik bursa, dan situs ini tidak pernah melihat kunci. Siapa pun yang bisa bertindak sebagai pengguna di komputer itu juga bisa memakainya: di Linux, program apa pun yang berjalan sebagai pengguna bisa membaca kunci penyimpanan selama Secret Service tidak terkunci.',
+          body: 'Kunci dibaca dari input standar, tampil sebagai `[hidden]` di keluaran, dan disimpan dalam satu file terenkripsi di `~/.cuwan`, disegel dengan kunci yang dipegang rantai kunci macOS atau Secret Service Linux. Server yang dihubungi Cuwan hanya host API milik bursa, dan situs ini tidak pernah melihat kunci. Siapa pun yang bisa bertindak sebagai pengguna di komputer itu juga bisa memakainya: di Linux, program apa pun yang berjalan sebagai pengguna bisa membaca kunci penyimpanan selama Secret Service tidak terkunci.',
         },
         {
           title: 'Saat bursa atau jaringan gagal',

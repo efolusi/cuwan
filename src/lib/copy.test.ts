@@ -699,19 +699,29 @@ describe('what a dry run and a live start do', () => {
   })
 })
 
+describe('the source lines of the pages', () => {
+  it('name a file of the command line, never a line number, which goes stale with the next change of that file', () => {
+    for (const lang of LOCALES) for (const [path, text] of own(lang)) expect(text, `${lang} ${path}`).not.toMatch(/\.go:\d+/)
+  })
+})
+
 describe('the Indonesian words of the shared word list', () => {
   const id = () => own('id').map(([, text]) => text)
 
-  it('use map, peladen and rantai kunci, one verb for placing an order, and no "baru testnet" or "hanya testnet"', () => {
+  it('use file, folder, browser, server and rantai kunci, one verb for placing an order, and no "baru testnet" or "hanya testnet"', () => {
     const all = id().join('\n')
-    expect(all).not.toMatch(/\bfolder\b/i)
-    expect(all).not.toMatch(/\bserver\b/i)
+    // Legal text (cuwan's own part and the shared base) changes only in a new legal version, with the
+    // owner's yes, so the word check covers the page copy only.
+    const pages = own('id').filter(([path]) => !path.startsWith('legal')).map(([, text]) => text).join('\n')
+    expect(pages).not.toMatch(/\b(?:berkas|map|peramban)\b/i)
+    // "server", as efolusi.com, the shared legal text and the other product sites write it.
+    expect(all).not.toMatch(/peladen/i)
     expect(all).not.toMatch(/keychain/i)
     expect(all).not.toMatch(/keyring/i)
     expect(all).not.toMatch(/baru testnet/i)
     expect(all).not.toMatch(/(?:memasang|dipasang|pasang) order|order (?:yang )?(?:akan )?dipasang/i)
     expect(all).toContain('rantai kunci macOS')
-    expect(all).toContain('Peladen')
+    expect(all).toContain('Server yang dihubungi Cuwan')
     expect(all).not.toMatch(/hanya testnet/i)
     expect(all).toContain('Hyperliquid mainnet: segera hadir')
   })
