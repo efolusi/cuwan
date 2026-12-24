@@ -5,4 +5,4 @@ allowBuilds:
   sharp: true
   workerd: true
 minimumReleaseAgeExclude:
-  - '@efolusi/meridian@2.18.0'
+  - '@efolusi/meridian@2.19.0'

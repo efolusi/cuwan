@@ -2,7 +2,7 @@
 import { SVGS } from '@efolusi/meridian/icons/_svg.js'
 
 /**
- * Glyphs Meridian 2.18.0 does not have, drawn on its 24 px grid with its 2 px stroke.
+ * Glyphs Meridian 2.19.0 does not have, drawn on its 24 px grid with its 2 px stroke.
  * A Meridian gap: when Meridian adds one, its glyph replaces the one here.
  */
 const EXTRA: Record<string, string> = {

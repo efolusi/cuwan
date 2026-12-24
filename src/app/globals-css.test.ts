@@ -80,6 +80,12 @@ describe('the Meridian stylesheets the site loads', () => {
     })
   }
 
+  // A reset outside every layer beats every layered rule, so it would take the padding of each Meridian component.
+  it('keeps the reset of margin and padding in a layer under Meridian', () => {
+    const resets = [...css.matchAll(/^(.*)\*\{[^}]*\bpadding:0\b[^}]*\}/gm)].map((m) => m[1])
+    expect(resets).toEqual(['@layer base{'])
+  })
+
   it('imports the stylesheet of every Meridian component a file imports, in that file', () => {
     // Icons have no stylesheet of their own (icons/Icon.js, icons/<name>.js).
     const deep = sources().flatMap(([path, text]) =>

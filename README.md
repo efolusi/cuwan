@@ -28,9 +28,11 @@ Colours, type, spacing and corners come from the Meridian design system (`@efolu
 version in `package.json`). `src/app/globals.css` imports its tokens and base layer (`base.css`, which also draws the
 focus ring) and reads the tokens by name; Cuwan's green is mixed from `--success-600`, as Meridian has no green ramp,
 and the pictures take Meridian's `--illustration-*` tokens. Icons are Meridian's, drawn on the server
-(`src/components/Icon.tsx`); the three Meridian does not have are drawn there on its grid. The copy buttons, the
-phone menu and the pause buttons of the moving pictures are small client components (`src/components/client`) that
-show only once JavaScript runs. A test fails when a token it reads is not in the installed version, and another when
+(`src/components/Icon.tsx`); the three Meridian does not have are drawn there on its grid. The table of the two plans
+on the pricing page is Meridian's `FeatureMatrix`: a phone shows one plan at a time, also without JavaScript. The
+reset of margin and padding sits in the `base` layer, under Meridian's, so its components keep their spacing. The copy
+buttons, the phone menu and the pause buttons of the moving pictures are small client components
+(`src/components/client`) that show only once JavaScript runs. A test fails when a token it reads is not in the installed version, and another when
 the browser bar colour in `src/lib/metadata.ts` no longer matches the page colour.
 
 Each language is its own root layout (`src/app/en`, `src/app/id`), so every page is prerendered with the right `<html lang>`.

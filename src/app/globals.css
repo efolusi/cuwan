@@ -1,5 +1,5 @@
 /*
- * The Cuwan site: one system for every page, from Meridian 2.18.0 tokens only. The one hex value is the mark's own
+ * The Cuwan site: one system for every page, from Meridian 2.19.0 tokens only. The one hex value is the mark's own
  * soft green (--logo-*), which the brand fixes and Meridian does not hold.
  * Cuwan's accent is Meridian's success green, the colour of a buy that filled; sell orders take the copper of the
  * brand ramp, so a grid reads green below the price and copper above it, never red: red stays for loss and danger.
@@ -112,7 +112,8 @@
 }}
 
 /* ---------------------------------------------------------------- base */
-*{box-sizing:border-box;margin:0;padding:0}
+/* In the base layer, which is under Meridian's: outside every layer the reset would take each Meridian component's padding. */
+@layer base{*{box-sizing:border-box;margin:0;padding:0}}
 [hidden]{display:none!important}
 /* A control that waits for the script keeps its box, so nothing moves when it shows. */
 .cpy[hidden]{display:inline-flex!important;visibility:hidden}
@@ -508,6 +509,10 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--text-md)}
 .plans{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gap)}
 .plans .free{grid-column:span 5}.plans .later{grid-column:span 7}
 .plan-name{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)}
+/* the table of the plans is Meridian's FeatureMatrix, with the site's green for the chosen plan and its soon badge */
+.sec.compare{padding-top:0}
+.compare .ef-matrix{--accent-subtle:var(--cw-subtle);--accent-subtle-border:var(--cw-subtle-edge);--accent-subtle-fg:var(--cw-ink)}
+.compare .ef-badge--soon{height:24px;padding:0 10px;border-color:var(--soon-edge);background:var(--soon-bg);color:var(--soon-ink)}
 .price{font:700 var(--text-6xl)/1 var(--font-display);letter-spacing:var(--tracking-display);margin-top:var(--space-6)}
 .price small{font:var(--weight-medium) var(--text-lg)/1 var(--font-sans);letter-spacing:0;color:var(--text-muted);margin-inline-start:var(--space-2)}
 .ticks{list-style:none;display:grid;gap:var(--space-3);margin-top:var(--space-6)}

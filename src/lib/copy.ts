@@ -202,6 +202,8 @@ export type Dictionary = {
     plans: string
     free: { name: string; price: string; points: string[] }
     paid: { name: string; lede: string }
+    /** The table of the two plans: its heading, which also names it, and the heading of its first group of rows (the second is the badge's Coming soon). */
+    compare: { title: string; computer: string }
     licence: { title: string; body: string; cta: string }
   }
   /** The title and description of each page for search engines and AI answers: a title of 60 characters at most
@@ -490,6 +492,7 @@ export const copy: Record<Locale, Dictionary> = {
         ],
       },
       paid: { name: 'Paid plan', lede: 'Coming soon: a bot that keeps running while your computer is off, and your bots on the web and the phone.' },
+      compare: { title: 'Compare the plans', computer: 'On your computer' },
       licence: {
         title: 'Building Cuwan into your product?',
         body: "Cuwan is free for any purpose, at home or at work. If you change it and give it to others, or let them use it over a network, you share your version's source under AGPL-3.0. A commercial licence is there for a closed-source product.",
@@ -852,6 +855,7 @@ export const copy: Record<Locale, Dictionary> = {
         ],
       },
       paid: { name: 'Paket berbayar', lede: 'Segera hadir: bot yang tetap berjalan saat komputer Anda mati, serta bot Anda di web dan ponsel.' },
+      compare: { title: 'Bandingkan paket', computer: 'Di komputer Anda' },
       licence: {
         title: 'Membangun Cuwan ke dalam produk Anda?',
         body: 'Cuwan gratis untuk tujuan apa pun, di rumah atau di kantor. Jika Anda mengubahnya dan memberikannya kepada orang lain, atau membiarkan mereka memakainya lewat jaringan, Anda membagikan kode versi Anda dengan lisensi AGPL-3.0. Lisensi komersial tersedia untuk produk sumber tertutup.',

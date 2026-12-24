@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import Link from 'next/link'
+import '@efolusi/meridian/marketing/FeatureMatrix.css'
+import { FeatureMatrix } from '@efolusi/meridian/marketing/FeatureMatrix.js'
 import { BREW_COMMAND, GUIDE_FILES, INSTALL_COMMAND, PATHS, RELEASE_FILES, RELEASE_URL, RELEASE_VERSION, REPO_URL, SOURCE_COMMAND, type Dictionary } from '@/lib/copy'
 import { Icon } from './Icon'
 import { Inline } from './Inline'
@@ -294,6 +296,38 @@ export function DocsPage({ t }: { t: Dictionary }) {
   )
 }
 
+/**
+ * The two plans side by side. Its rows are the points and parts of the two cards above, in the same words: what the
+ * free command line does today comes with both, and each part of the paid plan reads Coming soon.
+ */
+function PlanMatrix({ t }: { t: Dictionary }) {
+  const p = t.pricing
+  return (
+    <FeatureMatrix
+      lang={t.lang}
+      label={p.compare.title}
+      plans={[
+        { id: 'free', name: p.free.name, note: p.free.price },
+        { id: 'paid', name: p.paid.name, note: t.badge.soon },
+      ]}
+      groups={[
+        { id: 'computer', label: p.compare.computer },
+        { id: 'soon', label: t.badge.soon },
+      ]}
+      features={[
+        ...p.free.points.map((point) => ({ id: point, name: point, group: 'computer', values: { free: true, paid: true } })),
+        ...[t.soon.hosted, t.soon.web, t.soon.apps].map((part) => ({
+          id: part.name,
+          name: part.name,
+          note: part.body,
+          group: 'soon',
+          values: { free: false, paid: 'soon' },
+        })),
+      ]}
+    />
+  )
+}
+
 export function PricingPage({ t }: { t: Dictionary }) {
   const p = t.pricing
   const base = PATHS[t.lang]
@@ -359,6 +393,18 @@ export function PricingPage({ t }: { t: Dictionary }) {
                   ))}
                 </ul>
               </div>
+            </div>
+          </div>
+        </section>
+        <section className="sec compare" aria-labelledby="compare-h">
+          <div className="wrap">
+            <div className="sec-head">
+              <h2 className="t-h2" id="compare-h">
+                {p.compare.title}
+              </h2>
+            </div>
+            <div className="sec-body">
+              <PlanMatrix t={t} />
             </div>
           </div>
         </section>
