@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { GET } from '../app/healthz/route'
-import { PAGE_CACHE_CONTROL, withPageCache } from './page-cache'
+import nextConfig from '../../next.config'
+import { PAGE_CACHE_CONTROL, STATIC_CACHE_CONTROL, withPageCache } from './page-cache'
 
 /** What OpenNext puts on a prerendered page. */
 const OPENNEXT_RULE = 's-maxage=31536000, stale-while-revalidate=2592000'
@@ -80,6 +81,19 @@ describe('the cache rule on the way out of the Worker', () => {
 
   it('says the same in the constant the check after a deploy reads for', () => {
     expect(PAGE_CACHE_CONTROL).toBe('public, max-age=0, must-revalidate')
+  })
+})
+
+describe('public/_headers, the rules of the static assets', () => {
+  const rules = () => readFileSync('public/_headers', 'utf8').split('\n').filter((line) => line.trim() && !line.startsWith('#'))
+
+  it('gives a year to the files under /_next/static and names no other path', () => {
+    expect(STATIC_CACHE_CONTROL).toBe('public, max-age=31536000, immutable')
+    expect(rules()).toEqual(['/_next/static/*', `  Cache-Control: ${STATIC_CACHE_CONTROL}`])
+  })
+
+  it('leaves the build id to Next, new on each build, as the files under it have fixed names', () => {
+    expect(nextConfig.generateBuildId).toBeUndefined()
   })
 })
 

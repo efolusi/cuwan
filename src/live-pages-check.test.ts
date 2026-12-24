@@ -2,11 +2,11 @@ import { spawnSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
-import { PAGE_CACHE_CONTROL, RELEASE_FILES as WORKER_FILES } from "@/lib/page-cache"
+import { PAGE_CACHE_CONTROL, RELEASE_FILES as WORKER_FILES, STATIC_CACHE_CONTROL } from "@/lib/page-cache"
 import { PATHS } from "@/lib/copy"
 import { PAGE_KINDS, pagePath, siteMetadata } from "@/lib/metadata"
 // @ts-ignore -- a plain Node script; its types come from its JSDoc.
-import { checkLivePages, releaseMeta, PAGE_CACHE_RULE, PAGES, RELEASE_FILES, ROUNDS, SETTLED, INTERVAL_MS } from "../scripts/check-live-pages.mjs"
+import { checkLivePages, releaseMeta, PAGE_CACHE_RULE, PAGES, RELEASE_FILES, ROUNDS, SETTLED, INTERVAL_MS, STATIC_CACHE_RULE } from "../scripts/check-live-pages.mjs"
 
 /**
  * The check after a deploy, against a stand-in site: the test says which build (by its release commit) answers each
@@ -15,12 +15,13 @@ import { checkLivePages, releaseMeta, PAGE_CACHE_RULE, PAGES, RELEASE_FILES, ROU
 const SITE = "https://site.invalid"
 const SHA = "0123456789abcdef0123456789abcdef01234567"
 const OLD = "f".repeat(40)
+const STATIC = "/_next/static/chunks/main-app-6bc450cd98e72890.js"
 const WORKFLOW = readFileSync(join(process.cwd(), ".github/workflows/deploy.yml"), "utf8")
 
-type Answer = { release?: string; status?: number; cacheControl?: string; cfCache?: string; fail?: boolean; noMeta?: boolean }
+type Answer = { release?: string; status?: number; cacheControl?: string; cfCache?: string; fail?: boolean; noMeta?: boolean; noScript?: boolean }
 
 const page = (a: Answer) =>
-  new Response(`<!DOCTYPE html><html lang="en"><head>${a.noMeta ? "" : releaseMeta(a.release ?? SHA)}</head><body>page</body></html>`, {
+  new Response(`<!DOCTYPE html><html lang="en"><head>${a.noMeta ? "" : releaseMeta(a.release ?? SHA)}</head><body>${a.noScript ? "" : `<script src="${STATIC}" async=""></script>`}</body></html>`, {
     status: a.status ?? 200,
     headers: {
       "content-type": "text/html; charset=utf-8",
@@ -43,6 +44,9 @@ async function run(answer: (round: number, path: string) => Answer, rounds = 6, 
     const a = answer(round, path)
     if (a.fail) throw new TypeError("fetch failed", { cause: { code: "ECONNRESET" } })
     if (path === "/healthz") return Response.json({ ok: true, release: a.release ?? SHA })
+    if (path === STATIC) {
+      return new Response("x", { status: a.status ?? 200, headers: { "cache-control": a.cacheControl ?? STATIC_CACHE_CONTROL, ...(a.cfCache ? { "cf-cache-status": a.cfCache } : {}) } })
+    }
     return page(a)
   }
   const result = checkLivePages({
@@ -59,10 +63,11 @@ async function run(answer: (round: number, path: string) => Answer, rounds = 6, 
 }
 
 describe("the check after a deploy", () => {
-  it("passes when every read is of the new build, and reads /healthz, every page and every release file each round", async () => {
+  it("passes when every read is of the new build, and reads /healthz, every page, every release file and a static file each round", async () => {
     const { result, lines, sleeps, urls } = await run(() => ({}))
     await expect(result).resolves.toBeUndefined()
-    expect(urls).toHaveLength(6 * (1 + PAGES.length + RELEASE_FILES.length))
+    expect(urls).toHaveLength(6 * (2 + PAGES.length + RELEASE_FILES.length))
+    expect(urls.filter((u) => u === `${SITE}${STATIC}`)).toHaveLength(6)
     expect(urls.every((u) => !u.includes("?"))).toBe(true)
     expect(sleeps).toEqual([7, 7, 7, 7, 7])
     expect(lines.at(-1)).toContain("0 wrong answers before")
@@ -115,12 +120,33 @@ describe("the check after a deploy", () => {
     await expect(result).rejects.toThrow("lacks the page cache rule: cache-control: s-maxage=31536000")
   })
 
+  it("fails when the /_next/static file of /en at the end leaves with max-age=0, the assets default", async () => {
+    const { result } = await run((round, path) => (round === 6 && path === STATIC ? { cacheControl: PAGE_CACHE_CONTROL } : {}))
+    await expect(result).rejects.toThrow(`round 6: ${STATIC} lacks the static cache rule: cache-control: ${PAGE_CACHE_CONTROL}`)
+  })
+
+  it("fails when that static file is not there at the end", async () => {
+    const { result } = await run((round, path) => (round === 6 && path === STATIC ? { status: 404 } : {}))
+    await expect(result).rejects.toThrow(`round 6: ${STATIC} answered 404`)
+  })
+
+  it("takes a static file a Cloudflare cache answered: its name is its content", async () => {
+    const { result } = await run((_round, path) => (path === STATIC ? { cfCache: "HIT" } : {}))
+    await expect(result).resolves.toBeUndefined()
+  })
+
+  it("fails when /en at the end names no /_next/static file to read", async () => {
+    const { result } = await run((round, path) => (round === 6 && path === "/en" ? { noScript: true } : {}))
+    await expect(result).rejects.toThrow("round 6: /en names no /_next/static file")
+  })
+
   it("reads for about three minutes and judges the last rounds, and wants the rule the Worker sets", () => {
     expect(ROUNDS * INTERVAL_MS).toBeGreaterThanOrEqual(170_000)
     expect(ROUNDS * INTERVAL_MS).toBeLessThanOrEqual(200_000)
     expect(SETTLED).toBeGreaterThanOrEqual(3)
     expect(SETTLED).toBeLessThan(ROUNDS / 2)
     expect(PAGE_CACHE_RULE.test(PAGE_CACHE_CONTROL)).toBe(true)
+    expect(STATIC_CACHE_RULE.test(STATIC_CACHE_CONTROL)).toBe(true)
   })
 
   it("reads the release marker whatever the attribute order or quotes", async () => {
