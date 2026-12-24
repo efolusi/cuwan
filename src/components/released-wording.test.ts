@@ -120,8 +120,8 @@ describe('the scan can fail', () => {
     ],
   }
   const kept = {
-    en: ['Windows: Coming soon.', 'Coming soon: paid apps for the phone and the web.', 'Say a bot holds a long entered at 100.'],
-    id: ['Windows: segera hadir.', 'Segera hadir: aplikasi ponsel dan web berbayar.', 'Jika bot memegang posisi long dengan harga masuk 100, pengaman menutupnya pada 96,2.', 'Bot berhenti segera setelah harga keluar dari rentangnya.'],
+    en: ['Windows: Coming soon.', 'Coming soon: free apps for the phone and the web.', 'Say a bot holds a long entered at 100.'],
+    id: ['Windows: segera hadir.', 'Segera hadir: aplikasi ponsel dan web gratis.', 'Jika bot memegang posisi long dengan harga masuk 100, pengaman menutupnya pada 96,2.', 'Bot berhenti segera setelah harga keluar dari rentangnya.'],
   }
 
   it.each(LOCALES)('finds each kind of sample or plan wording (%s)', (lang) => {

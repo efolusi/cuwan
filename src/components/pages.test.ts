@@ -43,6 +43,8 @@ import { leaves, textOf } from '@/lib/test-support'
 const render = (Page: () => ReactElement) => renderToStaticMarkup(createElement(Page))
 
 const HOME = { en: EnglishHome, id: IndonesianHome } as const
+/** The row of the plans' table whose paid cell is not "included": how a hosted bot's keys are kept is not designed. */
+const KEYS = { en: 'Keys sealed on your computer', id: 'Kunci tersegel di komputer Anda' } as const
 const PAGES = {
   en: { privacy: EnglishPrivacy, terms: EnglishTerms, risk: EnglishRisk, download: EnglishDownload, docs: EnglishDocs, pricing: EnglishPricing },
   id: { privacy: IndonesianPrivacy, terms: IndonesianTerms, risk: IndonesianRisk, download: IndonesianDownload, docs: IndonesianDocs, pricing: IndonesianPricing },
@@ -288,6 +290,17 @@ describe.each(LOCALES)('every page (%s)', (lang: Locale) => {
     for (const part of [t.soon.web, t.soon.apps, t.soon.hosted]) expect(textOf(html)).toContain(part.name)
   })
 
+  it('puts the web and phone apps under the free plan and hosted bots and sync under the paid one, all Coming soon', () => {
+    const html = render(PAGES[lang].pricing)
+    const free = /<div class="card free">([\s\S]*?)<div class="card later">/.exec(html)?.[1] ?? ''
+    const later = /<div class="card later">([\s\S]*?)<\/ul><\/div>/.exec(html)?.[1] ?? ''
+    const names = (card: string) => [...card.matchAll(/<b>([\s\S]*?)<\/b>/g)].map((m) => textOf(m[1]))
+    expect(names(free)).toEqual([t.soon.web, t.soon.apps].map((part) => textOf(part.name)))
+    expect(names(later)).toEqual([t.soon.hosted, t.soon.sync].map((part) => textOf(part.name)))
+    expect(free.match(/badge-soon/g)).toHaveLength(2)
+    expect(later.match(/badge-soon/g)).toHaveLength(3)
+  })
+
   it('shows the pricing page with the free command line and the paid plan as Coming soon, with no price for it', () => {
     const html = render(PAGES[lang].pricing)
     const later = /<div class="card later">([\s\S]*?)<\/ul><\/div>/.exec(html)?.[1] ?? ''
@@ -311,9 +324,11 @@ describe.each(LOCALES)('every page (%s)', (lang: Locale) => {
       ...[...m[2].matchAll(/<td data-plan="\d" data-value="(\w+)"/g)].map((v) => v[1]),
     ])
     expect(rows).toEqual([
-      ...t.pricing.free.points.map((point) => [textOf(point), 'yes', 'yes']),
-      ...[t.soon.hosted, t.soon.web, t.soon.apps].map((part) => [textOf(part.name), 'no', 'soon']),
+      ...t.pricing.free.points.map((point) => [textOf(point), 'yes', textOf(point) === KEYS[lang] ? 'soon' : 'yes']),
+      ...[t.soon.web, t.soon.apps].map((part) => [textOf(part.name), 'soon', 'soon']),
+      ...[t.soon.hosted, t.soon.sync].map((part) => [textOf(part.name), 'no', 'soon']),
     ])
+    expect(rows.filter((row) => row[0] === KEYS[lang])).toHaveLength(1)
   })
 
   it('offers one plan at a time with a switch of two radio buttons, the command line first', () => {

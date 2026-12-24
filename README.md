@@ -7,7 +7,7 @@ It is a Next.js site built with OpenNext and served by the Cloudflare Worker `cu
 The pages show the open-source command line [`cuwan`](https://github.com/sgnd/cuwan) as released
 (`RELEASE_VERSION` in `src/lib/copy.ts`): how a grid places its orders, who approves a live start, where the keys stay,
 the guards, the exchanges and computers it runs on, the install lines and the files of the release, the docs of each
-part and the free plan. A part not built yet (the paid apps, the hosted bots, Windows, Hyperliquid mainnet and the
+part and the free plan. A part not built yet (the free web and phone apps, the paid hosted bots and sync, Windows, Hyperliquid mainnet and the
 exchanges after Binance) carries a "Coming soon" label, and a test checks that it is named only beside that label.
 The risk page describes the command line at the commit it was written from, and the home page says next to its
 first action that trading can lose all the money put in.
