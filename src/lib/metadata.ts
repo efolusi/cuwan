@@ -30,6 +30,8 @@ export function siteMetadata(lang: Locale): Metadata {
   const { meta, ogLocale } = copy[lang]
   return {
     metadataBase: new URL(SITE_URL),
+    // The commit of this build, the one /healthz reports: scripts/check-live-pages.mjs reads it off each live page.
+    other: { release: process.env.RELEASE_SHA || 'dev' },
     title: { default: 'Cuwan', template: '%s | Cuwan' },
     description: meta.description,
     openGraph: {
