@@ -694,8 +694,8 @@ export const copy: Record<Locale, Dictionary> = {
         lede: 'Layanan bot grid terhosting menjalankan bot di server mereka dan memegang kunci bursa Anda. Cuwan berjalan di mesin Anda dan hanya berbicara dengan host API milik bursa.',
         points: [
           {
-            title: 'Satu berkas terenkripsi',
-            body: 'Kunci tersimpan dalam satu berkas di `~/.cuwan`, disegel dengan kunci yang dipegang rantai kunci macOS atau Secret Service Linux.',
+            title: 'Satu file terenkripsi',
+            body: 'Kunci tersimpan dalam satu file di `~/.cuwan`, disegel dengan kunci yang dipegang rantai kunci macOS atau Secret Service Linux.',
           },
           { title: 'Tidak pernah dicetak', body: 'Kunci masuk lewat input standar. Keluaran menampilkan `[secret:NAME]` dan `[hidden]`, tidak pernah nilainya.' },
           {
@@ -780,14 +780,14 @@ export const copy: Record<Locale, Dictionary> = {
       },
     },
     soon: {
-      web: { name: 'Aplikasi web', body: 'Bot, order, dan posisi Anda di peramban.' },
+      web: { name: 'Aplikasi web', body: 'Bot, order, dan posisi Anda di browser.' },
       apps: { name: 'Aplikasi iPhone dan iPad', body: 'Bot Anda di ponsel.' },
       hosted: { name: 'Bot terhosting', body: 'Bot yang tetap berjalan saat komputer Anda mati.' },
       windows: 'Windows',
     },
     download: {
       title: 'Unduh Cuwan 1.0.1',
-      lede: 'Satu berkas untuk macOS dan Linux, di amd64 dan arm64. Skrip pemasangan memeriksa tanda tangan rilis dan checksum arsip sebelum memasang apa pun.',
+      lede: 'Satu file untuk macOS dan Linux, di amd64 dan arm64. Skrip pemasangan memeriksa tanda tangan rilis dan checksum arsip sebelum memasang apa pun.',
       release: 'Rilis v1.0.1, dengan checksum bertanda tangan',
       ways: {
         title: 'Tiga cara memasang',
@@ -799,18 +799,18 @@ export const copy: Record<Locale, Dictionary> = {
         source: { title: 'Dari kode sumber', body: 'Bangun sendiri dengan Go; seluruh baris perintah sekitar 5.300 baris, cukup kecil untuk dibaca dalam satu sore.' },
       },
       files: {
-        title: 'Berkas rilis',
+        title: 'File rilis',
         lede: 'Setiap rilis membawa satu arsip per sistem dan checksum bertanda tangannya. Untuk memeriksa unduhan secara manual, ikuti `SECURITY.md`.',
         open: 'Buka rilis di GitHub',
       },
       after: {
         title: 'Setelah pemasangan',
-        lede: 'Periksa map, penyimpanan kunci, dan jam tiap bursa lebih dulu. Lalu tambahkan kunci yang tidak bisa menarik dana.',
+        lede: 'Periksa folder, penyimpanan kunci, dan jam tiap bursa lebih dulu. Lalu tambahkan kunci yang tidak bisa menarik dana.',
         check: 'Periksa komputer ini',
         key: 'Simpan kunci bursa Anda',
         update: {
           title: 'Perbarui atau hapus',
-          body: 'Jalankan baris pemasangan lagi untuk rilis terbaru, atau `brew upgrade cuwan`. Untuk menghapus Cuwan, hapus berkas `cuwan`; bot dan kunci Anda tetap di `~/.cuwan` sampai map itu dihapus, dan kunci yang menyegelnya tetap di rantai kunci macOS atau Secret Service Linux sampai Anda menghapusnya di sana.',
+          body: 'Jalankan baris pemasangan lagi untuk rilis terbaru, atau `brew upgrade cuwan`. Untuk menghapus Cuwan, hapus file `cuwan`; bot dan kunci Anda tetap di `~/.cuwan` sampai folder itu dihapus, dan kunci yang menyegelnya tetap di rantai kunci macOS atau Secret Service Linux sampai Anda menghapusnya di sana.',
         },
       },
       watch: 'Untuk tahu saat versi baru keluar, pilih Watch, lalu Custom, lalu Releases di GitHub. Situs ini tidak meminta email.',
@@ -934,7 +934,7 @@ export const copy: Record<Locale, Dictionary> = {
         },
         {
           title: 'Tempat kunci disimpan',
-          body: 'Kunci dibaca dari input standar, tampil sebagai `[hidden]` di keluaran, dan disimpan dalam satu berkas terenkripsi di `~/.cuwan`, disegel dengan kunci yang dipegang rantai kunci macOS atau Secret Service Linux. Server yang dihubungi Cuwan hanya host API milik bursa, dan situs ini tidak pernah melihat kunci. Siapa pun yang bisa bertindak sebagai pengguna di komputer itu juga bisa memakainya: di Linux, program apa pun yang berjalan sebagai pengguna bisa membaca kunci penyimpanan selama Secret Service tidak terkunci.',
+          body: 'Kunci dibaca dari input standar, tampil sebagai `[hidden]` di keluaran, dan disimpan dalam satu file terenkripsi di `~/.cuwan`, disegel dengan kunci yang dipegang rantai kunci macOS atau Secret Service Linux. Server yang dihubungi Cuwan hanya host API milik bursa, dan situs ini tidak pernah melihat kunci. Siapa pun yang bisa bertindak sebagai pengguna di komputer itu juga bisa memakainya: di Linux, program apa pun yang berjalan sebagai pengguna bisa membaca kunci penyimpanan selama Secret Service tidak terkunci.',
         },
         {
           title: 'Saat bursa atau jaringan gagal',

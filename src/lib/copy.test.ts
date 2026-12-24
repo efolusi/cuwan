@@ -13,6 +13,7 @@ import {
   type Locale,
 } from './copy'
 import { PARTS } from './legal'
+import { webAnalytics } from './legal-base-id.js'
 import { leaves } from './test-support'
 
 /** The sections of the risk page by name, so a new section does not shift the index in every test. */
@@ -708,9 +709,10 @@ describe('the source lines of the pages', () => {
 describe('the Indonesian words of the shared word list', () => {
   const id = () => own('id').map(([, text]) => text)
 
-  it('use map, server and rantai kunci, one verb for placing an order, and no "baru testnet" or "hanya testnet"', () => {
+  it('use file, folder, browser, server and rantai kunci, one verb for placing an order, and no "baru testnet" or "hanya testnet"', () => {
     const all = id().join('\n')
-    expect(all).not.toMatch(/\bfolder\b/i)
+    // The visit-statistics paragraph is the shared legal base's text, which changes only in efolusi/efolusi.
+    expect(all.replace(webAnalytics, '')).not.toMatch(/\b(?:berkas|map|peramban)\b/i)
     // "server", as efolusi.com, the shared legal text and the other product sites write it.
     expect(all).not.toMatch(/peladen/i)
     expect(all).not.toMatch(/keychain/i)

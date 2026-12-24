@@ -311,7 +311,7 @@ export const ALT = {
   hero: { en: 'Your computer, with the laptop asking before a live start and the sealed key store, linked to Binance, where the grid stands: buy orders below the price, sell orders above it, and a new sell one level above the buy that filled.', id: 'Komputer Anda, dengan laptop yang bertanya sebelum mulai live dan penyimpanan kunci yang tersegel, terhubung ke Binance, tempat grid berdiri: order beli di bawah harga, order jual di atasnya, dan order jual baru satu level di atas order beli yang terisi.' },
   keys: { en: 'Your computer holds cuwan, the encrypted store in ~/.cuwan and the keychain that seals it; only the link to the Binance API leaves it.', id: 'Komputer Anda memegang cuwan, penyimpanan terenkripsi di ~/.cuwan, dan rantai kunci yang menyegelnya; hanya sambungan ke API Binance yang keluar darinya.' },
   download: { en: 'One release archive with its signed checksums, linked to a Mac and a Linux machine.', id: 'Satu arsip rilis dengan checksum bertanda tangan, terhubung ke Mac dan mesin Linux.' },
-  docs: { en: 'The terminal printing cuwan --help, the README, and the SKILL.md file for AI agents.', id: 'Terminal yang mencetak cuwan --help, README, dan berkas SKILL.md untuk agen AI.' },
+  docs: { en: 'The terminal printing cuwan --help, the README, and the SKILL.md file for AI agents.', id: 'Terminal yang mencetak cuwan --help, README, dan file SKILL.md untuk agen AI.' },
   pricing: { en: 'The free command line on your computer, linked to the places of the hosted bots and the iPhone and iPad app, both Coming soon.', id: 'Baris perintah gratis di komputer Anda, terhubung ke tempat bot terhosting dan aplikasi iPhone dan iPad, keduanya segera hadir.' },
 };
 
