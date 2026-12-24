@@ -511,6 +511,7 @@ describe('the Cuwan mark', () => {
     expect(sha('src/app/apple-icon.png')).toBe('ebd58c3a11c48968bb1c08dca6e6d93042ba6516cbfd184a29d2625fe9bd7fff') // favicons/cuwan/apple-touch-icon.png
     expect(sha('public/icon-192.png')).toBe('d8d6c6fa8cfec50ac366cab3ff1bbbf4ea7f10ba4e367a5d24a43a9b0aa0a50e') // favicons/cuwan/icon-192.png
     expect(sha('public/icon-512.png')).toBe('6cd9bd607e6089851cca20c293dc980c5d665834b7f939d37d509516c0c588d7') // favicons/cuwan/icon-512.png
+    expect(sha('public/apple-touch-icon.png')).toBe('ebd58c3a11c48968bb1c08dca6e6d93042ba6516cbfd184a29d2625fe9bd7fff') // the default path browsers ask for, same file
     expect(sha('public/icon-maskable-512.png')).toBe('617dc4123208c21183fbf50414fa915f502c1dcbfa5d608fad04d9cfcafceb2c') // favicons/cuwan/icon-maskable-512.png
   })
 
