@@ -35,7 +35,7 @@ export function llmsTxt(): string {
     `- Version of the command line: ${RELEASE_VERSION} (${RELEASE_URL})`,
     `- Systems: ${OPERATING_SYSTEMS}, amd64 and arm64; Windows: Coming soon`,
     `- Exchanges: ${EXCHANGES_LIVE.join(', ')}; ${EXCHANGES_SOON.join(', ')}: Coming soon`,
-    '- Price: the command line is free; the paid plan with hosted bots and apps for the web and the phone: Coming soon',
+    '- Price: the command line is free; the web app and the iPhone and iPad app are free for bots on your own computer: Coming soon; the paid plan with hosted bots and sync: Coming soon',
     `- Licence: AGPL-3.0 (${LICENSE_URL})`,
     `- Source: ${REPO_URL}`,
     `- Contact: ${CONTACT_EMAIL}`,

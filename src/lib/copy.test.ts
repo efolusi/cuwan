@@ -139,7 +139,7 @@ describe('the commands on the page', () => {
 })
 
 // The landing page shows the released command line. What it shows as working is true of that release;
-// a part that is not built yet (the paid apps, the hosted service, a Windows build) is named only under
+// a part that is not built yet (the apps, the hosted service, a Windows build) is named only under
 // its "Coming soon" label. No sentence about the product is a plan ("will", "being built", "planned").
 // No part names a gain, a return or safety of funds. The risk page and the legal pages say "no profit"
 // and "not advice" in so many words, so they are not scanned here.
@@ -181,7 +181,7 @@ describe('the landing copy', () => {
     )
     expect(hits).toEqual([])
     // The parts themselves (copy.soon) are drawn only beside the badge: src/components/pages.test.ts holds that.
-    expect(Object.keys(copy[lang].soon).sort()).toEqual(['apps', 'hosted', 'web', 'windows'])
+    expect(Object.keys(copy[lang].soon).sort()).toEqual(['apps', 'hosted', 'sync', 'web', 'windows'])
     expect(copy[lang].home.later).toMatch(SOON[lang])
     expect(copy[lang].home.install.note).toMatch(SOON[lang])
   })

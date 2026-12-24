@@ -298,8 +298,11 @@ export function DocsPage({ t }: { t: Dictionary }) {
 
 /**
  * The two plans side by side. Its rows are the points and parts of the two cards above, in the same words: what the
- * free command line does today comes with both, and each part of the paid plan reads Coming soon.
+ * free command line does today comes with both, but for where a hosted bot's keys are kept, which is not designed yet.
+ * The web and phone apps come with both, and hosted bots and sync with the paid plan; none is built yet.
  */
+/** The place of "Keys sealed on your computer" among the free points. */
+const KEYS_POINT = 2
 function PlanMatrix({ t }: { t: Dictionary }) {
   const p = t.pricing
   return (
@@ -315,16 +318,36 @@ function PlanMatrix({ t }: { t: Dictionary }) {
         { id: 'soon', label: t.badge.soon },
       ]}
       features={[
-        ...p.free.points.map((point) => ({ id: point, name: point, group: 'computer', values: { free: true, paid: true } })),
-        ...[t.soon.hosted, t.soon.web, t.soon.apps].map((part) => ({
+        ...p.free.points.map((point, i) => ({ id: point, name: point, group: 'computer', values: { free: true, paid: i === KEYS_POINT ? 'soon' : true } })),
+        ...[t.soon.web, t.soon.apps, t.soon.hosted, t.soon.sync].map((part) => ({
           id: part.name,
           name: part.name,
           note: part.body,
           group: 'soon',
-          values: { free: false, paid: 'soon' },
+          values: { free: part === t.soon.web || part === t.soon.apps ? 'soon' : false, paid: 'soon' },
         })),
       ]}
     />
+  )
+}
+
+/** The parts of a plan that are not built yet, each with its badge. */
+function LaterList({ t, parts }: { t: Dictionary; parts: Array<[string, { name: string; body: string }]> }) {
+  return (
+    <ul className="later-list">
+      {parts.map(([icon, part]) => (
+        <li key={part.name}>
+          <span className="disc disc-soon">
+            <Icon name={icon} size={24} />
+          </span>
+          <div>
+            <b>{part.name}</b>
+            <p className="t-small">{part.body}</p>
+          </div>
+          <SoonBadge t={t} />
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -359,6 +382,13 @@ export function PricingPage({ t }: { t: Dictionary }) {
                     </li>
                   ))}
                 </ul>
+                <LaterList
+                  t={t}
+                  parts={[
+                    ['layout-dashboard', t.soon.web],
+                    ['smartphone', t.soon.apps],
+                  ]}
+                />
                 <div className="actions">
                   <Link className="btn btn-primary" href={`${base}/download`} prefetch={false}>
                     <Icon name="download" size={18} />
@@ -372,26 +402,13 @@ export function PricingPage({ t }: { t: Dictionary }) {
                   <SoonBadge t={t} />
                 </div>
                 <p className="t-body">{p.paid.lede}</p>
-                <ul className="later-list">
-                  {(
-                    [
-                      ['cloud', t.soon.hosted],
-                      ['layout-dashboard', t.soon.web],
-                      ['smartphone', t.soon.apps],
-                    ] as const
-                  ).map(([icon, part]) => (
-                    <li key={part.name}>
-                      <span className="disc disc-soon">
-                        <Icon name={icon} size={24} />
-                      </span>
-                      <div>
-                        <b>{part.name}</b>
-                        <p className="t-small">{part.body}</p>
-                      </div>
-                      <SoonBadge t={t} />
-                    </li>
-                  ))}
-                </ul>
+                <LaterList
+                  t={t}
+                  parts={[
+                    ['cloud', t.soon.hosted],
+                    ['refresh-cw', t.soon.sync],
+                  ]}
+                />
               </div>
             </div>
           </div>
