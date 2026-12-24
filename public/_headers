@@ -1,0 +1,5 @@
+# Read by Workers static assets (OpenNext copies public/ into .open-next/assets); not served as a file.
+# Files under /_next/static carry a hash or the build id in their names, so a browser keeps them a year
+# (STATIC_CACHE_CONTROL in src/lib/page-cache.ts). No other path belongs here: its name does not change.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable

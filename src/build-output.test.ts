@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, relative, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { CONTENT_SECURITY_POLICY as CSP, SECURITY_HEADERS } from '../next.config'
 import { cssViolations, parsePolicy, violations } from '@/lib/csp-test-support'
@@ -86,6 +86,21 @@ describe.skipIf(!DIR)('the build output', () => {
     const scripts = [...pageHtml(route).matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1])
     expect(scripts.length).toBeGreaterThan(0)
     for (const body of scripts) expect(body.slice(0, 60)).toMatch(/^\(?self\.__next_f(=self\.__next_f\|\|\[\]\))?\.push\(/)
+  })
+
+  it('has only files under static/ whose names carry a hash or the build id, as they are cached for a year', () => {
+    const staticDir = join(dir, worker ? 'assets/_next/static' : 'static')
+    const files = (readdirSync(staticDir, { recursive: true, withFileTypes: true }))
+      .filter((entry) => entry.isFile())
+      .map((entry) => relative(staticDir, join(entry.parentPath, entry.name)).split(sep).join('/'))
+    expect(files.length).toBeGreaterThan(10)
+    const hashed = /(^|[-.])([0-9a-f]{16}\.(js|css)|[0-9a-f]{8}\.woff2)$|\/[0-9a-f]{16}\.css$/
+    expect(files.filter((file) => !file.startsWith(`${buildId()}/`) && !hashed.test(file))).toEqual([])
+  })
+
+  // Only the Worker build holds the files the assets serve; CI builds with `next build` alone.
+  it.runIf(worker)('gives the assets the _headers of public/', () => {
+    expect(readFileSync(join(dir, 'assets/_headers'), 'utf8')).toBe(readFileSync('public/_headers', 'utf8'))
   })
 
   it('has stylesheets that load only the five fonts of the site, from the site', () => {

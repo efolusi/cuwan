@@ -14,7 +14,8 @@
 // string, and logs every wrong answer. An old page, an error or a failed request in the first rounds is the
 // deployment still on its way. Any wrong answer in the last SETTLED rounds fails the check: the old build is still
 // served at the end. A page a Cloudflare cache answered fails at once, and every page must carry the cache rule of
-// src/lib/page-cache.ts.
+// src/lib/page-cache.ts. The first /_next/static file the page /en names must carry the year-long rule of
+// public/_headers.
 import { pathToFileURL } from "node:url"
 
 /** The files that change with a release: RELEASE_FILES of src/lib/page-cache.ts, held to it by the same test. */
@@ -25,6 +26,9 @@ export const PAGES = [
   "/en/risk", "/id/risk", "/en/privacy", "/id/privacy", "/en/terms", "/id/terms",
 ]
 export const PAGE_CACHE_RULE = /^public, max-age=0, must-revalidate$/i
+export const STATIC_CACHE_RULE = /^public, max-age=31536000, immutable$/i
+/** A file under /_next/static that a page names. */
+const STATIC_FILE = /\/_next\/static\/[\w./-]+\.(?:js|css)/
 /** Cf-Cache-Status values that mean a Cloudflare cache answered instead of the Worker. */
 export const CACHED = ["HIT", "STALE", "UPDATING", "REVALIDATED"]
 /** 20 rounds, 9 s apart: about 3 minutes. */
@@ -51,8 +55,13 @@ export function releaseOf(body) {
 
 class CachedError extends Error {}
 
-/** What is wrong with one answer, as a phrase that follows the path; '' when nothing is. */
+/** What is wrong with one answer, as a phrase that follows the path ('' when nothing is), and its body. */
 async function judge(fetchFn, site, path, sha) {
+  const result = await read(fetchFn, site, path, sha)
+  return typeof result === "string" ? { problem: result, body: "" } : result
+}
+
+async function read(fetchFn, site, path, sha) {
   let response
   let body
   try {
@@ -66,6 +75,12 @@ async function judge(fetchFn, site, path, sha) {
     if (!response.ok) return `answered ${response.status}`
     return body.includes(`"release":"${sha}"`) ? "" : `answered ${body.slice(0, 120)}`
   }
+  const rule = response.headers.get("cache-control") ?? ""
+  // A static file is the same in every cache, so a Cloudflare cache may answer it.
+  if (path.startsWith("/_next/static/")) {
+    if (response.status !== 200) return `answered ${response.status}`
+    return STATIC_CACHE_RULE.test(rule) ? "" : `lacks the static cache rule: cache-control: ${rule}`
+  }
   const cached = (response.headers.get("cf-cache-status") ?? "").toUpperCase()
   if (CACHED.includes(cached)) throw new CachedError(`${path} was answered by a Cloudflare cache: cf-cache-status: ${cached}`)
   if (response.status !== 200) return `answered ${response.status}`
@@ -74,8 +89,8 @@ async function judge(fetchFn, site, path, sha) {
     const release = releaseOf(body)
     if (release !== sha) return release ? `is the page of build ${release}` : "carries no release marker"
   }
-  const rule = response.headers.get("cache-control") ?? ""
-  return PAGE_CACHE_RULE.test(rule) ? "" : `lacks the page cache rule: cache-control: ${rule}`
+  if (!PAGE_CACHE_RULE.test(rule)) return `lacks the page cache rule: cache-control: ${rule}`
+  return { problem: "", body }
 }
 
 /**
@@ -97,12 +112,23 @@ export async function checkLivePages({
   const late = []
   let early = 0
   for (let round = 1; round <= rounds; round++) {
-    for (const path of ["/healthz", ...PAGES, ...RELEASE_FILES]) {
-      const problem = await judge(fetchFn, site, path, sha)
-      if (!problem) continue
+    let staticFile = ""
+    const note = (path, problem) => {
       log(`round ${round} of ${rounds}: ${path} ${problem}`)
       if (round > rounds - settled) late.push(`round ${round}: ${path} ${problem}`)
       else early++
+    }
+    for (const path of ["/healthz", ...PAGES, ...RELEASE_FILES]) {
+      const { problem, body } = await judge(fetchFn, site, path, sha)
+      if (path === PAGES[0] && !problem) {
+        staticFile = STATIC_FILE.exec(body)?.[0] ?? ""
+        if (!staticFile) note(path, "names no /_next/static file")
+      }
+      if (problem) note(path, problem)
+    }
+    if (staticFile) {
+      const { problem } = await judge(fetchFn, site, staticFile, sha)
+      if (problem) note(staticFile, problem)
     }
     if (round < rounds) await sleep(intervalMs)
   }
