@@ -36,8 +36,12 @@ jobs:
           path: cuwan-cli
           persist-credentials: false
       - run: pnpm test
+        timeout-minutes: 10
         env:
           CUWAN_CLI_DIR: ${{ github.workspace }}/cuwan-cli
+      # The same run as the deploy job's test step: no CUWAN_CLI_DIR, so it must end there too.
+      - run: pnpm test
+        timeout-minutes: 10
       - run: pnpm lint
       - run: pnpm run build
       # Reads the build just made: the security headers are in its routes manifest, every page it wrote
