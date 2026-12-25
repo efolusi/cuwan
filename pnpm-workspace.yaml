@@ -4,5 +4,6 @@ allowBuilds:
   esbuild: true
   sharp: true
   workerd: true
+minimumReleaseAge: 20160
 minimumReleaseAgeExclude:
-  - '@efolusi/meridian@2.18.0'
+  - '@efolusi/*'
