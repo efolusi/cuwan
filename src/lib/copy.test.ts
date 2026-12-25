@@ -541,9 +541,9 @@ describe('the numbers on the page', () => {
     }
   })
 
-  // Only the CI workflow checks the command line out. The Deploy workflow runs the same tests
-  // on a commit that CI has already passed, and has no checkout, so it is not asked for one.
-  it.runIf(process.env.GITHUB_WORKFLOW === 'CI')('has the command line checked out in CI, so the tests above do not skip', () => {
+  // Only the CI step that checks the command line out sets CUWAN_REQUIRE_CLI. The Deploy workflow
+  // and CI's deploy-like step run the same tests with no checkout, so they are not asked for one.
+  it.runIf(process.env.CUWAN_REQUIRE_CLI === '1')('has the command line checked out in CI, so the tests above do not skip', () => {
     expect(have, `CUWAN_CLI_DIR=${dir}`).toBe(true)
   })
 })
