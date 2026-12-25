@@ -10,7 +10,6 @@ minimumReleaseAgeExclude:
 overrides:
   postcss: '>=8.5.23'
   cross-spawn@7: '^7.1.1'
-  tinypool: '>=2.1.2'
   minimatch@>=7: '^11.0.8'
   glob@13: '14.0.6'
   terser: '>=5.51.3'
