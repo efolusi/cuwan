@@ -203,7 +203,7 @@ export type Dictionary = {
     free: { name: string; price: string; points: string[] }
     paid: { name: string; lede: string }
     /** The table of the two plans: its heading, which also names it, and the headings of its two groups of rows. */
-    compare: { title: string; computer: string; apps: string; hostedKey: string }
+    compare: { title: string; computer: string; apps: string }
     licence: { title: string; body: string; cta: string }
   }
   /** The title and description of each page for search engines and AI answers: a title of 60 characters at most
@@ -493,7 +493,7 @@ export const copy: Record<Locale, Dictionary> = {
         ],
       },
       paid: { name: 'Paid plan', lede: 'Coming soon: a bot that keeps running while your computer is off, and your bots and history on all your devices.' },
-      compare: { title: 'Compare the plans', computer: 'On your computer', apps: 'Apps and services', hostedKey: 'Hosted bots: not designed yet' },
+      compare: { title: 'Compare the plans', computer: 'On your computer', apps: 'Apps and services' },
       licence: {
         title: 'Building Cuwan into your product?',
         body: "Cuwan is free for any purpose, at home or at work. If you change it and give it to others, or let them use it over a network, you share your version's source under AGPL-3.0. A commercial licence is there for a closed-source product.",
@@ -857,7 +857,7 @@ export const copy: Record<Locale, Dictionary> = {
         ],
       },
       paid: { name: 'Paket berbayar', lede: 'Segera hadir: bot yang tetap berjalan saat komputer Anda mati, serta bot dan riwayat Anda di semua perangkat.' },
-      compare: { title: 'Bandingkan paket', computer: 'Di komputer Anda', apps: 'Aplikasi dan layanan', hostedKey: 'Bot terhosting: belum dirancang' },
+      compare: { title: 'Bandingkan paket', computer: 'Di komputer Anda', apps: 'Aplikasi dan layanan' },
       licence: {
         title: 'Membangun Cuwan ke dalam produk Anda?',
         body: 'Cuwan gratis untuk tujuan apa pun, di rumah atau di kantor. Jika Anda mengubahnya dan memberikannya kepada orang lain, atau membiarkan mereka memakainya lewat jaringan, Anda membagikan kode versi Anda dengan lisensi AGPL-3.0. Lisensi komersial tersedia untuk produk sumber tertutup.',

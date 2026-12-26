@@ -43,8 +43,6 @@ import { leaves, textOf } from '@/lib/test-support'
 const render = (Page: () => ReactElement) => renderToStaticMarkup(createElement(Page))
 
 const HOME = { en: EnglishHome, id: IndonesianHome } as const
-/** The row of the plans' table whose paid cell is words: how a hosted bot's exchange key is kept is not designed yet. */
-const KEYS = { en: 'Keys sealed on your computer', id: 'Kunci tersegel di komputer Anda' } as const
 const PAGES = {
   en: { privacy: EnglishPrivacy, terms: EnglishTerms, risk: EnglishRisk, download: EnglishDownload, docs: EnglishDocs, pricing: EnglishPricing },
   id: { privacy: IndonesianPrivacy, terms: IndonesianTerms, risk: IndonesianRisk, download: IndonesianDownload, docs: IndonesianDocs, pricing: IndonesianPricing },
@@ -324,12 +322,10 @@ describe.each(LOCALES)('every page (%s)', (lang: Locale) => {
       ...[...m[2].matchAll(/<td data-plan="\d" data-value="(\w+)"/g)].map((v) => v[1]),
     ])
     expect(rows).toEqual([
-      ...t.pricing.free.points.map((point) => [textOf(point), 'yes', textOf(point) === KEYS[lang] ? 'text' : 'yes']),
+      ...t.pricing.free.points.map((point) => [textOf(point), 'yes', 'yes']),
       ...[t.soon.web, t.soon.apps].map((part) => [textOf(part.name), 'soon', 'soon']),
       ...[t.soon.hosted, t.soon.sync].map((part) => [textOf(part.name), 'no', 'soon']),
     ])
-    expect(rows.filter((row) => row[0] === KEYS[lang])).toHaveLength(1)
-    expect(textOf(table)).toContain(t.pricing.compare.hostedKey)
   })
 
   it('offers one plan at a time with a switch of two radio buttons, the command line first', () => {

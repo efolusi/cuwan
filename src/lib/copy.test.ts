@@ -173,9 +173,7 @@ describe('the landing copy', () => {
 
   it.each(LOCALES)('names a part that is not built only under its Coming soon label (%s)', (lang) => {
     // The hosted-service sentence of the lede is about other services, not about Cuwan.
-    // The keys cell of the plans' table says that hosted bots are not designed yet, under a column that reads
-    // Coming soon: its words are pinned in src/components/pages.test.ts.
-    const hits = landing(lang).filter(([key]) => key !== 'pricing.compare.hostedKey').flatMap(([key, text]) =>
+    const hits = landing(lang).flatMap(([key, text]) =>
       text
         .split(/(?<=[.!?])\s+/)
         // "your own exchange account" is the reader's account at the exchange, not an account of Cuwan.
