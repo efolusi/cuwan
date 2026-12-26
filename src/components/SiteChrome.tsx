@@ -93,9 +93,7 @@ export function SiteHeader({ t, page }: { t: Dictionary; page: PagePath }) {
           <NavLinks t={t} page={page} />
         </nav>
         <Tools t={t} page={page} place="bar" />
-        <MenuToggle controls="mnav" open={t.nav.menu.open} close={t.nav.menu.close}>
-          <Icon name="menu" size={20} />
-        </MenuToggle>
+        <MenuToggle controls="mnav" open={t.nav.menu.open} close={t.nav.menu.close} closedIcon={<Icon name="menu" size={20} />} openIcon={<Icon name="x" size={20} />} />
       </div>
       <div className="mnav" id="mnav" hidden>
         <div className="wrap">

@@ -171,6 +171,18 @@ describe('the header', () => {
     expect(css).toContain('@media (min-width:860px){.mnav{display:none!important}}')
   })
 
+  it('marks the current nav link with a light rounded ground only, no underline', () => {
+    expect(rule('.nav-links a[aria-current]')).toBe('color:var(--text-primary);font-weight:var(--weight-semibold);background:var(--surface-sunken)')
+    expect(rule('.nav-links a')).toMatch(/border-radius:var\(--radius-md\)/)
+    expect(css).not.toContain('.nav-links a[aria-current]::after')
+  })
+
+  it('gives the menu button the tools\' edge, and an X while the menu is open', () => {
+    expect(rule('.menu-btn')).toMatch(/border:1px solid var\(--border-control\);border-radius:var\(--radius-md\)/)
+    expect(css).toContain('.menu-btn[aria-expanded="true"] .when-open{display:block}')
+    expect(css).toContain('.menu-btn[aria-expanded="true"] .when-closed{display:none}')
+  })
+
   it('draws the theme a press goes to: the moon on a light page, the sun on a dark one', () => {
     expect(rule('.theme-btn .sun')).toBe('display:none')
     expect(rule('.theme-btn[data-mode="dark"] .sun')).toBe('display:block')

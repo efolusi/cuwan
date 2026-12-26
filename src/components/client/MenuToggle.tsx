@@ -6,9 +6,10 @@ import { useEffect, useRef, useState } from 'react'
 /**
  * The menu button of a phone: it shows and hides the panel named by `controls`, which the server renders
  * hidden. Escape closes the panel and gives the focus back to the button. Its name says what a press does
- * (open or close). Before the script runs, a press does nothing yet; the footer keeps every link.
+ * (open or close) and its icon shows what a press does (the menu icon, an X while open). Opening moves the focus
+ * to the first link; its ring shows only after a keyboard open (:focus-visible). Before the script runs, a press does nothing yet; the footer keeps every link.
  */
-export function MenuToggle({ controls, open: openLabel, close: closeLabel, children }: { controls: string; open: string; close: string; children: ReactNode }) {
+export function MenuToggle({ controls, open: openLabel, close: closeLabel, closedIcon, openIcon }: { controls: string; open: string; close: string; closedIcon: ReactNode; openIcon: ReactNode }) {
   const [open, setOpen] = useState(false)
   const button = useRef<HTMLButtonElement>(null)
 
@@ -16,6 +17,7 @@ export function MenuToggle({ controls, open: openLabel, close: closeLabel, child
     const panel = document.getElementById(controls)
     if (panel) panel.hidden = !open
     if (!open) return
+    panel?.querySelector<HTMLElement>('a')?.focus()
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setOpen(false)
@@ -36,7 +38,8 @@ export function MenuToggle({ controls, open: openLabel, close: closeLabel, child
       aria-controls={controls}
       onClick={() => setOpen((o) => !o)}
     >
-      {children}
+      <span className="when-closed">{closedIcon}</span>
+      <span className="when-open">{openIcon}</span>
     </button>
   )
 }

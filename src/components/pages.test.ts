@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { glyph } from './Icon'
 import { existsSync, readFileSync } from 'node:fs'
 import { createElement, type ReactElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -285,10 +286,21 @@ describe.each(LOCALES)('every page (%s)', (lang: Locale) => {
     for (const control of headerOf(html).matchAll(/<(?:a|button)\b([^>]*)>/g)) expect(control[1]).not.toMatch(/\shidden=""|aria-hidden/)
   })
 
-  it.each(PAGE_PATHS)('%s starts with a skip link to its main content', (path) => {
+  it.each(PAGE_PATHS)('%s has the one main content the skip link goes to (the link itself: root-layout.test.ts)', (path) => {
     const html = pages.find(([p]) => p === path)![1]
-    expect(html).toMatch(/<main id="main"/)
+    expect(html.match(/<main id="main"/g)).toHaveLength(1)
     expect(copy[lang].skip).toBe(lang === 'en' ? 'Skip to content' : 'Lewati ke konten')
+  })
+
+  it.each(PAGE_PATHS)('%s draws the menu button closed: the menu icon shown, the X kept for the open state', (path) => {
+    const html = pages.find(([p]) => p === path)![1]
+    const button = /<button[^>]*class="icon-btn menu-btn"[\s\S]*?<\/button>/.exec(html)?.[0] ?? ''
+    expect(button).toContain(`aria-label="${lang === 'en' ? 'Open menu' : 'Buka menu'}"`)
+    expect(button).toContain('aria-expanded="false"')
+    const closed = /<span class="when-closed">([\s\S]*?)<\/span>/.exec(button)?.[1] ?? ''
+    const open = /<span class="when-open">([\s\S]*?)<\/span>/.exec(button)?.[1] ?? ''
+    expect(closed).toContain(glyph('menu'))
+    expect(open).toContain(glyph('x'))
   })
 
   it.each(PAGE_PATHS)('%s has one Download control in the header bar and the menu each, and GitHub as the icon alone', (path) => {
