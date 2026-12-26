@@ -15,7 +15,7 @@ import type { LegalDocument, LegalPart } from './legal'
 
 const LINKS = { terms: '/{lang}/terms', privacy: '/{lang}/privacy' }
 // The day this part last changed. A page shows the later of it and the base's own date.
-const UPDATED = '2026-12-23'
+const UPDATED = '2026-12-26'
 
 export const termsPart: LegalPart = {
   links: LINKS,

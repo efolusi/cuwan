@@ -1,7 +1,7 @@
 /*
  * SPDX-License-Identifier: LicenseRef-Efolusi-Reference-License
- * Copied from efolusi/efolusi at dbab8599a17146f9ec6ff49d80ab1f8d98e04681. Copyright (c) 2026 PT Efolusi Dunia Teknologi.
- * Licensed under the Efolusi Reference License, https://github.com/efolusi/efolusi/blob/dbab8599a17146f9ec6ff49d80ab1f8d98e04681/LICENSE,
+ * Copied from efolusi/efolusi at 757b67f113ea8c9454e91df41cc30185e06aad7c. Copyright (c) 2026 PT Efolusi Dunia Teknologi.
+ * Licensed under the Efolusi Reference License, https://github.com/efolusi/efolusi/blob/757b67f113ea8c9454e91df41cc30185e06aad7c/LICENSE,
  * not under the license of this repository. It may stay, unchanged, in this repository and its forks;
  * it may not be used for another product, site or service.
  */
@@ -25,8 +25,8 @@
  * become the address where the site serves that document (app/lib/legal-compose.js).
  */
 
-export const LEGAL_VERSION = '2026-12-21';
-export const LEGAL_UPDATED = '2026-12-23';
+export const LEGAL_VERSION = '2026-12-25';
+export const LEGAL_UPDATED = '2026-12-25';
 export const ENTITY = 'PT Efolusi Dunia Teknologi';
 export const ADDRESS = 'Bumi Cikande Indah, Blok D12 No 15, Cikande, Kab. Serang, Banten 42186, Indonesia';
 export const EMAIL = '[hi@efolusi.com](mailto:hi@efolusi.com)';
@@ -74,6 +74,7 @@ export const terms = {
       blocks: [
         'Where the source code of a product is published under an open-source licence, the product part names that licence, and it governs how you may use, copy, change and share that code. Nothing in these terms limits the rights an open-source licence gives you.',
         `The open-source command lines are published by Sugeng Agung Suganda, who holds the copyright in them, apart from code by others that they include. The apps, the online services and the websites are made by ${ENTITY}, which holds the rights in them, runs the online services and uses the command lines with his permission.`,
+        `The Efolusi name and the owl belong to ${ENTITY}.`,
         'Where a product runs or includes a program made by someone else, that program comes under its own licence.'
       ]
     },
