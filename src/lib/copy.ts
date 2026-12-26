@@ -122,8 +122,6 @@ export type Dictionary = {
     terms: string
     theme: string
     menu: string
-    downloadLong: string
-    source: string
   }
   /** The other language: its short word on the button, its name, and what a screen reader hears (the short word first). */
   switchLang: { label: string; short: string; name: string; lang: Locale }
@@ -253,8 +251,6 @@ export const copy: Record<Locale, Dictionary> = {
       terms: 'Terms',
       theme: 'Dark theme',
       menu: 'Menu',
-      downloadLong: 'Download Cuwan',
-      source: 'Source on GitHub',
     },
     switchLang: { label: 'Bahasa Indonesia', short: 'ID', name: 'ID, Bahasa Indonesia', lang: 'id' },
     badge: { available: 'Available', recommended: 'Recommended', soon: 'Coming soon' },
@@ -612,13 +608,11 @@ export const copy: Record<Locale, Dictionary> = {
       docs: 'Dokumentasi',
       risk: 'Risiko',
       download: 'Unduh',
-      github: 'GitHub',
+      github: 'Kode sumber di GitHub',
       privacy: 'Privasi',
       terms: 'Ketentuan',
       theme: 'Tema gelap',
       menu: 'Menu',
-      downloadLong: 'Unduh Cuwan',
-      source: 'Kode di GitHub',
     },
     switchLang: { label: 'English', short: 'EN', name: 'EN, English', lang: 'en' },
     badge: { available: 'Tersedia', recommended: 'Disarankan', soon: 'Segera hadir' },

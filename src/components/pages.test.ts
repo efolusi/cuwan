@@ -249,8 +249,28 @@ describe.each(LOCALES)('every page (%s)', (lang: Locale) => {
     const html = pages.find(([p]) => p === path)![1]
     const nav = /<nav class="nav-links"[^>]*>([\s\S]*?)<\/nav>/.exec(html)?.[1] ?? ''
     const current = anchorsOf(nav).filter((a) => /aria-current="page"/.test(a.attrs))
-    const inNav = ['', '/pricing', '/docs', '/risk', '/download'].includes(path)
+    const inNav = ['', '/pricing', '/docs', '/risk'].includes(path)
     expect(current.map((a) => a.href)).toEqual(inNav ? [`${PATHS[lang]}${path}`] : [])
+  })
+
+  it.each(PAGE_PATHS)('%s has one Download control in the header bar and the menu each, and GitHub as the icon alone', (path) => {
+    // Owner, 2026-12-26: one Download button, no Download link in the navigation; "github di navbar icon aja".
+    const html = pages.find(([p]) => p === path)![1]
+    const header = headerOf(html)
+    const bar = header.split('<div class="mnav"')[0]
+    const menu = header.slice(bar.length)
+    const download = (part: string) => anchorsOf(part).filter((a) => a.href === `${PATHS[lang]}/download`)
+    for (const part of [bar, menu]) {
+      expect(download(part)).toHaveLength(1)
+      expect(download(part)[0].attrs).toMatch(/btn-primary/)
+      expect(download(part)[0].text).toBe(t.nav.download)
+    }
+    const gh = anchorsOf(bar).filter((a) => /github\.com/.test(a.href))
+    expect(gh).toHaveLength(1)
+    expect(gh[0].attrs).toMatch(/class="icon-btn gh"/)
+    expect(gh[0].text).toBe('')
+    for (const name of ['aria-label', 'title', 'data-tip']) expect(gh[0].attrs).toContain(`${name}="${t.nav.github}"`)
+    expect(anchorsOf(menu).filter((a) => /github\.com/.test(a.href))).toHaveLength(0)
   })
 
   it.each(PAGE_PATHS)('%s has no moving strip of words (ticker)', (path) => {

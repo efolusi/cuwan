@@ -214,7 +214,9 @@ describe('the focus ring', () => {
   // Meridian draws one brand ring on every focusable element. A ring of the site's own beside it would draw a second one.
   it("is Meridian's: the site sets no outline or box shadow on focus", () => {
     const focusRules = [...css.matchAll(/([^{}]*:focus-visible[^{}]*)\{([^}]*)\}/g)]
-    expect(focusRules.map((m) => m[1].trim())).toEqual([])
+    // The one rule on focus is the name of an icon-only control ([data-tip]), shown beside it: no ring.
+    expect(focusRules.map((m) => m[1].trim())).toEqual(['[data-tip]:focus-visible::after'])
+    for (const [, sel, body] of focusRules) expect(body, sel).not.toMatch(/outline|box-shadow/)
   })
 
   it("comes from the Meridian stylesheet the site imports, so it is not lost with the site's own rule", () => {

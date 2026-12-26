@@ -72,6 +72,16 @@ async function picture(name, selector) {
 
 // ---------------------------------------------------------------- measurements, run in the page
 const M = {
+  // rule 7: the GitHub box equals the theme box; one Download control shows in the header
+  header: () => {
+    const shown = (e) => e && getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0 && !e.closest('[hidden]')
+    const box = (e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return { w: r.width, h: r.height, radius: parseFloat(s.borderTopLeftRadius), border: parseFloat(s.borderTopWidth), icon: Math.max(0, ...[...e.querySelectorAll('svg')].map((v) => v.getBoundingClientRect().width)) } }
+    const gh = document.querySelector('.site-header .gh'), th = document.querySelector('.site-header .theme-btn')
+    const tools = [...document.querySelectorAll('.site-header .head-actions > *')].filter(shown)
+    const gaps = tools.slice(1).map((e, i) => e.getBoundingClientRect().left - tools[i].getBoundingClientRect().right)
+    const downloads = [...document.querySelectorAll('.site-header a[href$="/download"]:not([hreflang])')].filter(shown)
+    return { gh: shown(gh) ? box(gh) : null, theme: shown(th) ? box(th) : null, gaps, downloads: downloads.map((a) => ({ text: a.textContent.trim(), primary: a.classList.contains('btn-primary') })), ghText: gh?.textContent.trim(), ghName: gh?.getAttribute('aria-label'), ghTitle: gh?.getAttribute('title') }
+  },
   // rule 1: each link's dashed ends meet the edges of its parts, as the generator wrote them, in screen px
   links: () => [...document.querySelectorAll('svg.iso path.iso-link')].filter((p) => p.getClientRects().length && getComputedStyle(p.closest('.d,.p') ?? p).display !== 'none').map((p) => {
     p.ownerSVGElement.scrollIntoView({ block: 'center' })
@@ -183,6 +193,19 @@ const M = {
 for (const width of WIDTHS) for (const theme of THEMES) for (const path of PAGES) {
   await open(path, width, theme)
   const tag = `${path} ${width} ${theme}`
+  if (path === '/en/download') {
+    await evaluate(() => { const t = document.querySelector('.site-header .theme-btn'); return !!t })
+  }
+  const h = await evaluate(M.header)
+  if (h.gh && h.theme) {
+    for (const k of ['w', 'h', 'radius', 'border', 'icon']) check(Math.abs(h.gh[k] - h.theme[k]) <= TOL, `${tag} rule 7 GitHub ${k} ${h.gh[k]} vs theme ${h.theme[k]}`)
+    check(h.gh.w >= 44 && h.gh.h >= 44, `${tag} rule 7 GitHub target ${h.gh.w}x${h.gh.h} >= 44`)
+  } else check(false, `${tag} rule 7 GitHub or theme box not shown`)
+  check(h.gaps.length > 0 && Math.max(...h.gaps) - Math.min(...h.gaps) <= TOL, `${tag} rule 7 tool gaps ${h.gaps.map((g) => g.toFixed(1)).join(' ')}`)
+  check(h.ghText === '' && h.ghName === h.ghTitle && !!h.ghName, `${tag} rule 7 GitHub icon alone, name "${h.ghName}"`)
+  const dlWord = path.startsWith('/id') ? 'Unduh' : 'Download'
+  check(width < 961 ? h.downloads.length === 0 : h.downloads.length === 1 && h.downloads[0].text === dlWord && h.downloads[0].primary, `${tag} rule 7 visible header Download: ${JSON.stringify(h.downloads)}`)
+
   for (const k of await evaluate(M.links)) {
     check(k.startCover <= TOL && k.startClear <= TOL && k.endCover <= TOL && k.endClear <= TOL, `${tag} rule 1 link ${k.link} ends: start ${k.startCover}/${k.startClear} px, end ${k.endCover}/${k.endClear} px from the part edge`)
     check(k.startPhase <= TOL && k.endPhase <= TOL, `${tag} rule 1 link ${k.link} dash meets each edge (${k.startPhase.toFixed(2)}, ${k.endPhase.toFixed(2)} px): no stub`)

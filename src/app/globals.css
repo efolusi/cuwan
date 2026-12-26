@@ -162,6 +162,9 @@ p code,li code,td code,.t-small code{font-size:.9em;padding:1px 6px;border-radiu
 .icon-btn{width:44px;height:44px;border-radius:var(--radius-md-minus);border:1px solid var(--border-default);background:var(--surface-card);color:var(--text-secondary);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:transform var(--dur-fast) var(--ease-enter),color var(--dur-fast),border-color var(--dur-fast)}
 .icon-btn:active{transform:scale(.96)}
 @media (hover:hover){.icon-btn:hover{color:var(--text-primary);border-color:var(--border-hover)}}
+/* a name for a control that shows only an icon: title gives it on hover, this on keyboard focus */
+[data-tip]{position:relative}
+[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;top:calc(100% + var(--space-2));inset-inline-end:0;z-index:20;white-space:nowrap;padding:var(--space-1) var(--space-2);border-radius:var(--radius-sm);background:var(--text-primary);color:var(--surface-card);font:var(--weight-medium) var(--text-xs)/1.4 var(--font-sans);pointer-events:none}
 .theme-btn .moon{display:none}.theme-btn[aria-pressed="true"] .moon{display:block}.theme-btn[aria-pressed="true"] .sun{display:none}
 
 /* badges: Meridian Badge, always a glyph and a word */
@@ -239,9 +242,8 @@ a.card{display:block;transition:transform var(--dur-base) var(--ease-enter),box-
 .mnav nav{display:flex;flex-direction:column}
 .mnav nav a{height:52px;display:flex;align-items:center;gap:var(--space-3);font:var(--weight-semibold) var(--text-xl)/1 var(--font-display);border-bottom:1px solid var(--border-default)}
 .mnav nav a[aria-current]{color:var(--cw-ink)}
-.mnav-actions{display:grid;gap:var(--space-3);margin-top:var(--space-6)}
+.mnav-actions{margin-top:var(--space-6)}
 .mnav-actions .btn{width:100%}
-.mnav-row{display:flex;gap:var(--space-2);margin-top:var(--space-3)}
 
 /* ---------------------------------------------------------------- sections */
 .sec{padding-block:var(--sec)}
@@ -573,11 +575,10 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--text-md)}
 /* ---------------------------------------------------------------- narrower */
 @media (max-width:1100px){
   .nav-links a{padding:0 var(--space-2)}
-  .head-actions .gh{display:none}
 }
 @media (max-width:960px){
   :root{--sec:96px;--head-gap:40px}
-  .nav-links,.head-actions .hide-m{display:none}
+  .nav-links,.head-actions .dl{display:none}
   .menu-btn{display:inline-flex}
   .menu-btn[hidden]{display:inline-flex!important;visibility:hidden}
   .t-display{font-size:var(--text-6xl)}

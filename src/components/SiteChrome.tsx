@@ -16,7 +16,6 @@ function navItems(t: Dictionary): Array<[PagePath, string]> {
     ['/pricing', t.nav.pricing],
     ['/docs', t.nav.docs],
     ['/risk', t.nav.risk],
-    ['/download', t.nav.download],
   ]
 }
 
@@ -31,7 +30,8 @@ function NavLinks({ t, page }: { t: Dictionary; page: PagePath }) {
 
 /**
  * The header of every page: the brand, the main navigation, the other language (which keeps the page: /en/risk
- * goes to /id/risk), the theme switch, GitHub and Download. On a phone the navigation moves into a menu.
+ * goes to /id/risk), the theme switch, GitHub and the one Download button (the navigation carries no Download link). On a phone
+ * the navigation and the Download button move into a menu; the other tools stay in the bar.
  */
 export function SiteHeader({ t, page }: { t: Dictionary; page: PagePath }) {
   const base = PATHS[t.lang]
@@ -61,11 +61,13 @@ export function SiteHeader({ t, page }: { t: Dictionary; page: PagePath }) {
               <Icon name="moon" size={18} />
             </span>
           </button>
-          <a className="btn btn-m btn-secondary gh hide-m" href={REPO_URL}>
-            <Icon name="github" size={16} />
-            {t.nav.github}
+          {/* The icon alone, in the theme switch's box. title shows its name on hover; data-tip on keyboard focus. */}
+          <a className="icon-btn gh" href={REPO_URL} aria-label={t.nav.github} title={t.nav.github} data-tip={t.nav.github}>
+            <Icon name="github" size={18} />
           </a>
-          <Link className="btn btn-m btn-primary hide-m" href={`${base}/download`} prefetch={false}>
+          {/* The one Download control of the header (the navigation has no Download link). Below 960 px the bar has no
+              room for it, so it hides there and the menu shows it instead: one visible at every width. */}
+          <Link className="btn btn-m btn-primary dl" href={`${base}/download`} prefetch={false} aria-current={page === '/download' ? 'page' : undefined}>
             <Icon name="download" size={16} />
             {t.nav.download}
           </Link>
@@ -80,14 +82,10 @@ export function SiteHeader({ t, page }: { t: Dictionary; page: PagePath }) {
             <NavLinks t={t} page={page} />
           </nav>
           <div className="mnav-actions">
-            <Link className="btn btn-primary" href={`${base}/download`} prefetch={false}>
+            <Link className="btn btn-primary dl" href={`${base}/download`} prefetch={false} aria-current={page === '/download' ? 'page' : undefined}>
               <Icon name="download" size={18} />
-              {t.nav.downloadLong}
+              {t.nav.download}
             </Link>
-            <a className="btn btn-secondary" href={REPO_URL}>
-              <Icon name="github" size={18} />
-              {t.nav.source}
-            </a>
           </div>
         </div>
       </div>
