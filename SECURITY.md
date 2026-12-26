@@ -2,9 +2,10 @@
 
 ## Report a problem
 
-If you find a security problem in this site, its Worker or its headers, email
-**security@efolusi.com** with the page, the steps to reproduce it and what it
-lets someone do. Please do not open a public issue.
+If you find a security problem in this site, its Worker or its headers,
+[report it privately](https://github.com/efolusi/cuwan/security/advisories/new)
+with the page, the steps to reproduce it and what it lets someone do. Please
+do not open a public issue.
 
 A security problem in the Cuwan command line itself goes to
 [sgnd/cuwan](https://github.com/sgnd/cuwan/security/advisories/new), as its
