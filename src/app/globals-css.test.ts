@@ -86,6 +86,10 @@ describe('the Meridian stylesheets the site loads', () => {
     expect(resets).toEqual(['@layer base{'])
   })
 
+  it('lets the table of the plans show every row, without the height cap of the component', () => {
+    expect(css).toMatch(/^\.compare \.ef-matrix__scroll\{max-height:none\}$/m)
+  })
+
   it('imports the stylesheet of every Meridian component a file imports, in that file', () => {
     // Icons have no stylesheet of their own (icons/Icon.js, icons/<name>.js).
     const deep = sources().flatMap(([path, text]) =>

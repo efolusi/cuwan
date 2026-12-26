@@ -1,3 +1,5 @@
+// @ts-ignore -- a plain script; its types come from its JSDoc.
+import { ALT } from '@/art/scenes.js'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -184,6 +186,11 @@ describe('the landing copy', () => {
     expect(Object.keys(copy[lang].soon).sort()).toEqual(['apps', 'hosted', 'sync', 'web', 'windows'])
     expect(copy[lang].home.later).toMatch(SOON[lang])
     expect(copy[lang].home.install.note).toMatch(SOON[lang])
+  })
+
+  it('says "command line" in Indonesian too', () => {
+    const texts = [...leaves(copy.id).map(([, text]) => text), ...Object.values(ALT).map((alt) => alt.id)]
+    expect(texts.filter((text) => /baris perintah/i.test(text))).toEqual([])
   })
 
   it.each(LOCALES)('writes nothing about the product as a plan (%s)', (lang) => {

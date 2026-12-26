@@ -312,7 +312,7 @@ export const ALT = {
   keys: { en: 'Your computer holds cuwan, the encrypted store in ~/.cuwan and the keychain that seals it; only the link to the Binance API leaves it.', id: 'Komputer Anda memegang cuwan, penyimpanan terenkripsi di ~/.cuwan, dan rantai kunci yang menyegelnya; hanya sambungan ke API Binance yang keluar darinya.' },
   download: { en: 'One release archive with its signed checksums, linked to a Mac and a Linux machine.', id: 'Satu arsip rilis dengan checksum bertanda tangan, terhubung ke Mac dan mesin Linux.' },
   docs: { en: 'The terminal printing cuwan --help, the README, and the SKILL.md file for AI agents.', id: 'Terminal yang mencetak cuwan --help, README, dan file SKILL.md untuk agen AI.' },
-  pricing: { en: 'The free command line on your computer with the iPhone and iPad app beside it, linked to the place of the hosted bots. The app and the hosted bots are Coming soon.', id: 'Baris perintah gratis di komputer Anda dengan aplikasi iPhone dan iPad di sampingnya, terhubung ke tempat bot terhosting. Aplikasi dan bot terhosting segera hadir.' },
+  pricing: { en: 'The free command line on your computer with the iPhone and iPad app beside it, linked to the place of the hosted bots. The app and the hosted bots are Coming soon.', id: 'Command line gratis di komputer Anda dengan aplikasi iPhone dan iPad di sampingnya, terhubung ke tempat bot terhosting. Aplikasi dan bot terhosting segera hadir.' },
 };
 
 

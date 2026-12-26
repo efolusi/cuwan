@@ -773,7 +773,7 @@ export const copy: Record<Locale, Dictionary> = {
           },
           {
             title: 'Apa yang ditambahkan paket berbayar?',
-            body: 'Bot yang tetap berjalan saat komputer Anda mati, serta bot dan riwayat Anda di semua perangkat: segera hadir. Aplikasi web serta aplikasi iPhone dan iPad gratis untuk bot di komputer Anda sendiri: segera hadir. Baris perintah tetap gratis dan lengkap.',
+            body: 'Bot yang tetap berjalan saat komputer Anda mati, serta bot dan riwayat Anda di semua perangkat: segera hadir. Aplikasi web serta aplikasi iPhone dan iPad gratis untuk bot di komputer Anda sendiri: segera hadir. Command line tetap gratis dan lengkap.',
           },
         ],
       },
@@ -801,7 +801,7 @@ export const copy: Record<Locale, Dictionary> = {
           body: 'Memasang ke `/usr/local/bin` jika Anda bisa menulis di sana, jika tidak ke `~/.local/bin`, dan tidak pernah menjalankan `sudo`. Skrip ini membutuhkan OpenSSL 3 atau perl, serta `sha256sum` atau `shasum`.',
         },
         brew: { title: 'Homebrew', body: 'Formula di `sgnd/tap` mengambil arsip v1.0.1 untuk Mac atau mesin Linux Anda. Perbarui dengan `brew upgrade cuwan`.' },
-        source: { title: 'Dari kode sumber', body: 'Bangun sendiri dengan Go; seluruh baris perintah sekitar 5.300 baris, cukup kecil untuk dibaca dalam satu sore.' },
+        source: { title: 'Dari kode sumber', body: 'Bangun sendiri dengan Go; seluruh command line sekitar 5.300 baris, cukup kecil untuk dibaca dalam satu sore.' },
       },
       files: {
         title: 'File rilis',
@@ -826,7 +826,7 @@ export const copy: Record<Locale, Dictionary> = {
       first: { title: 'Perintah pertama', lede: 'Dari pemasangan baru sampai bot yang bertanya kepada Anda sebelum dimulai.', bar: 'README, First commands' },
       parts: {
         title: 'Dokumentasi per bagian',
-        cli: 'Baris perintah',
+        cli: 'Command line',
         install: 'Pemasangan',
         commands: 'Perintah dan jalan pertama',
         security: 'Yang mengakhiri loop live',
@@ -842,11 +842,11 @@ export const copy: Record<Locale, Dictionary> = {
       },
     },
     pricing: {
-      title: 'Baris perintahnya gratis',
-      lede: 'Setiap grid, pengaman, dan pemeriksaan berjalan di baris perintah gratis, tanpa pendaftaran. Paket berbayar, segera hadir, menambahkan bot yang tetap berjalan saat komputer Anda mati, serta sinkronisasi.',
+      title: 'Command line gratis',
+      lede: 'Setiap grid, pengaman, dan pemeriksaan berjalan di command line gratis, tanpa pendaftaran. Paket berbayar, segera hadir, menambahkan bot yang tetap berjalan saat komputer Anda mati, serta sinkronisasi.',
       plans: 'Paket',
       free: {
-        name: 'Baris perintah',
+        name: 'Command line',
         price: 'Gratis',
         points: [
           'Bot grid di Binance spot dan futures USD-M',
@@ -874,8 +874,8 @@ export const copy: Record<Locale, Dictionary> = {
         description: 'Mulai dengan Cuwan: pasang, jalankan perintah pertama dari doctor sampai simulasi, baca 24 perintah v1.0.1, dan tambahkan skill untuk agen AI Anda.',
       },
       pricing: {
-        title: 'Harga: baris perintahnya gratis',
-        description: 'Baris perintah Cuwan gratis dan open source (AGPL-3.0), tanpa pendaftaran. Aplikasi web dan ponsel gratis: segera hadir. Bot terhosting berbayar: segera hadir.',
+        title: 'Harga: command line gratis',
+        description: 'Command line Cuwan gratis dan open source (AGPL-3.0), tanpa pendaftaran. Aplikasi web dan ponsel gratis: segera hadir. Bot terhosting berbayar: segera hadir.',
       },
       risk: {
         title: 'Risiko: yang bisa hilang dengan bot grid',
@@ -898,7 +898,7 @@ export const copy: Record<Locale, Dictionary> = {
       agents: 'Untuk agen AI',
       security: 'Keamanan',
       legal: 'Legal',
-      note: '© 2026 PT Efolusi Dunia Teknologi. Baris perintah Cuwan adalah perangkat lunak bebas dengan lisensi AGPL-3.0. Cuwan adalah perangkat lunak, bukan nasihat investasi. Nama dan logo produk adalah merek dagang pemiliknya.',
+      note: '© 2026 PT Efolusi Dunia Teknologi. Command line Cuwan adalah perangkat lunak bebas dengan lisensi AGPL-3.0. Cuwan adalah perangkat lunak, bukan nasihat investasi. Nama dan logo produk adalah merek dagang pemiliknya.',
       star: 'Bintangi di GitHub',
     },
     notFound: {
@@ -908,7 +908,7 @@ export const copy: Record<Locale, Dictionary> = {
     },
     riskPage: {
       title: 'Risiko',
-      lede: `Cuwan adalah perangkat lunak yang menempatkan order di bursa. Baca halaman ini sebelum menjalankannya dengan uang sungguhan. Isinya ditulis dari kode baris perintah pada commit ${CHECKED_COMMIT}.`,
+      lede: `Cuwan adalah perangkat lunak yang menempatkan order di bursa. Baca halaman ini sebelum menjalankannya dengan uang sungguhan. Isinya ditulis dari kode command line pada commit ${CHECKED_COMMIT}.`,
       sections: [
         {
           title: 'Apa itu Cuwan, dan apa yang bukan',

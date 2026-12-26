@@ -71,8 +71,8 @@ export function DownloadPage({ t }: { t: Dictionary }) {
           </div>
         </section>
         <section className="sec sunken" aria-labelledby="files-h">
-          <div className="wrap split">
-            <div className="l">
+          <div className="wrap">
+            <div className="sec-head">
               <h2 className="t-h2" id="files-h">
                 {d.files.title}
               </h2>
@@ -86,7 +86,7 @@ export function DownloadPage({ t }: { t: Dictionary }) {
                 </a>
               </div>
             </div>
-            <div className="r">
+            <div className="sec-body">
               <ul className="files">
                 {RELEASE_FILES.map((f) => (
                   <li key={f}>
@@ -104,15 +104,15 @@ export function DownloadPage({ t }: { t: Dictionary }) {
           </div>
         </section>
         <section className="sec" aria-labelledby="after-h">
-          <div className="wrap split">
-            <div className="l">
+          <div className="wrap">
+            <div className="sec-head">
               <h2 className="t-h2" id="after-h">
                 {d.after.title}
               </h2>
               <p className="t-lead">{d.after.lede}</p>
               <p className="t-small after-watch">{d.watch}</p>
             </div>
-            <div className="r">
+            <div className="sec-body">
               <ol className="steps">
                 <li>
                   <div>
