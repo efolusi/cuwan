@@ -145,7 +145,7 @@ export function SiteFooter({ t }: { t: Dictionary }) {
           <nav className="foot-col" aria-label="Efolusi">
             <b>Efolusi</b>
             <a href="https://efolusi.com">efolusi.com</a>
-            <a href="https://komando.efolusi.com">komando</a>
+            <a href="https://komando.efolusi.com">Komando</a>
             <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
           </nav>
         </div>

@@ -90,6 +90,14 @@ describe('the Meridian stylesheets the site loads', () => {
     expect(css).toMatch(/^\.compare \.ef-matrix__scroll\{max-height:none\}$/m)
   })
 
+  it('keeps a button under its paragraph in the right column of a split section', () => {
+    expect(css).toMatch(/^\.sec-head \.actions,\.split>\.r>p\+\.actions\{margin-top:var\(--space-6\)\}$/m)
+  })
+
+  it('ends the card of the paid plan at its content, not at the height of the free one', () => {
+    expect(css).toMatch(/\.plans \.later\{grid-column:span 7;align-self:start\}/)
+  })
+
   it('imports the stylesheet of every Meridian component a file imports, in that file', () => {
     // Icons have no stylesheet of their own (icons/Icon.js, icons/<name>.js).
     const deep = sources().flatMap(([path, text]) =>

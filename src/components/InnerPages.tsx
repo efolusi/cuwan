@@ -298,7 +298,7 @@ export function DocsPage({ t }: { t: Dictionary }) {
 
 /**
  * The two plans side by side. Its rows are the points and parts of the two cards above, in the same words: what the
- * free command line does today comes with both, but for where a hosted bot's keys are kept, which is not designed yet.
+ * free command line does today comes with both. A hosted bot's exchange key cannot stay at home: it is on the service.
  * The web and phone apps come with both, and hosted bots and sync with the paid plan; none is built yet.
  */
 /** The place of "Keys sealed on your computer" among the free points. */
@@ -318,7 +318,7 @@ function PlanMatrix({ t }: { t: Dictionary }) {
         { id: 'soon', label: t.badge.soon },
       ]}
       features={[
-        ...p.free.points.map((point, i) => ({ id: point, name: point, group: 'computer', values: { free: true, paid: i === KEYS_POINT ? 'soon' : true } })),
+        ...p.free.points.map((point, i) => ({ id: point, name: point, group: 'computer', values: { free: true, paid: i === KEYS_POINT ? p.compare.hostedKey : true } })),
         ...[t.soon.web, t.soon.apps, t.soon.hosted, t.soon.sync].map((part) => ({
           id: part.name,
           name: part.name,

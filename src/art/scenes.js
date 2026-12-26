@@ -168,7 +168,7 @@ export function scene(name, opt) {
     chip('~/.cuwan', vlt, 40);
     chip(T('keychain', 'rantai kunci'), kc, 30);
     chip(T('Binance API', 'API Binance'), tw, 26);
-    chip('cuwan', lap.screen, 20);
+    chip('Cuwan', lap.screen, 20);
   } else if (name === 'download') {
     floor = { m: 18 };
     // the release: one archive (a box with a band), the checksums sheet with its seal
@@ -213,7 +213,7 @@ export function scene(name, opt) {
     const ph = box('ph', 146, 52, 10, 30, 44, 4, PAL.soon, { group: 'base', soon: true });
     marks.push({ on: ph.id, ps: ph.fc.top, close: true, stroke: 'var(--iso-soon)', w: 1.4, dash: true, cls: 'mk' });
     link(base, paid);
-    chip(T('free command line', 'cuwan, gratis'), lap.screen, 20);
+    chip(T('free command line', 'Cuwan, gratis'), lap.screen, 20);
     chip(T('hosted bots', 'bot terhosting'), tw, 22, 'soon');
     chip(T('iPhone and iPad', 'iPhone dan iPad'), ph, 30, 'soon');
   }
@@ -309,7 +309,7 @@ export function scene(name, opt) {
 
 export const ALT = {
   hero: { en: 'Your computer, with the laptop asking before a live start and the sealed key store, linked to Binance, where the grid stands: buy orders below the price, sell orders above it, and a new sell one level above the buy that filled.', id: 'Komputer Anda, dengan laptop yang bertanya sebelum mulai live dan penyimpanan kunci yang tersegel, terhubung ke Binance, tempat grid berdiri: order beli di bawah harga, order jual di atasnya, dan order jual baru satu level di atas order beli yang terisi.' },
-  keys: { en: 'Your computer holds cuwan, the encrypted store in ~/.cuwan and the keychain that seals it; only the link to the Binance API leaves it.', id: 'Komputer Anda memegang cuwan, penyimpanan terenkripsi di ~/.cuwan, dan rantai kunci yang menyegelnya; hanya sambungan ke API Binance yang keluar darinya.' },
+  keys: { en: 'Your computer holds Cuwan, the encrypted store in ~/.cuwan and the keychain that seals it; only the link to the Binance API leaves it.', id: 'Komputer Anda memegang Cuwan, penyimpanan terenkripsi di ~/.cuwan, dan rantai kunci yang menyegelnya; hanya sambungan ke API Binance yang keluar darinya.' },
   download: { en: 'One release archive with its signed checksums, linked to a Mac and a Linux machine.', id: 'Satu arsip rilis dengan checksum bertanda tangan, terhubung ke Mac dan mesin Linux.' },
   docs: { en: 'The terminal printing cuwan --help, the README, and the SKILL.md file for AI agents.', id: 'Terminal yang mencetak cuwan --help, README, dan file SKILL.md untuk agen AI.' },
   pricing: { en: 'The free command line on your computer with the iPhone and iPad app beside it, linked to the place of the hosted bots. The app and the hosted bots are Coming soon.', id: 'Command line gratis di komputer Anda dengan aplikasi iPhone dan iPad di sampingnya, terhubung ke tempat bot terhosting. Aplikasi dan bot terhosting segera hadir.' },

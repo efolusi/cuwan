@@ -252,7 +252,7 @@ a.card{display:block;transition:transform var(--dur-base) var(--ease-enter),box-
 .sec-head{max-width:792px}
 .sec-head .t-lead,h2+.t-lead{margin-top:var(--space-4)}
 .sec-body{margin-top:var(--head-gap)}
-.sec-head .actions{margin-top:var(--space-6)}
+.sec-head .actions,.split>.r>p+.actions{margin-top:var(--space-6)}
 .split{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap);align-items:center}
 .split>.l{grid-column:1/span 5}.split>.r{grid-column:7/span 6}
 .split.wide-r>.l{grid-column:1/span 5}.split.wide-r>.r{grid-column:6/span 7}
@@ -505,7 +505,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--text-md)}
 .cmd-groups ul{list-style:none;display:grid;gap:var(--space-2);margin-top:var(--space-4)}
 .cmd-groups li{font:var(--text-sm)/1.4 var(--font-mono);color:var(--text-secondary)}
 .plans{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gap)}
-.plans .free{grid-column:span 5}.plans .later{grid-column:span 7}
+.plans .free{grid-column:span 5}.plans .later{grid-column:span 7;align-self:start}
 .plan-name{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)}
 /* the table of the plans is Meridian's FeatureMatrix, with the site's green for the chosen plan and its soon badge */
 .sec.compare{padding-top:0}
