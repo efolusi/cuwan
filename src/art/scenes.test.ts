@@ -58,6 +58,46 @@ describe.each(ALL)('the picture $name ($v, $lang)', (key) => {
     if (lastLink >= 0) expect(lastLink).toBeLessThan(firstPart)
   })
 
+  it('starts a whole dash at the edge of one part and ends one at the edge of the other', () => {
+    // The faces of every part, read back from the SVG: a point under one of them is hidden.
+    const faces = [...svg.matchAll(/<path d="([^"]+ Z)" fill="var\(--iso-[^"]+\)"\/>/g)].map(([, d]) => segments(d).map(([x, y]) => [x, y]))
+    const covered = ([px, py]: number[]) =>
+      faces.some((poly) => {
+        let c = false
+        for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+          const [xi, yi] = poly[i], [xj, yj] = poly[j]
+          if (yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) c = !c
+        }
+        return c
+      })
+    const links = [...svg.matchAll(/<path class="iso-link[^"]*" d="([^"]+)" data-from="[^"]+" data-to="[^"]+" data-ends="([\d.]+) ([\d.]+)" stroke-dasharray="([\d.]+) ([\d.]+)" stroke-dashoffset="([\d.]+)"/g)]
+    expect(links.length).toBe(svg.split('class="iso-link ').length - 1)
+    for (const [, d, a, b, dash, gap, off] of links) {
+      const segs = segments(d)
+      const at = (s: number) => {
+        for (const [x1, y1, x2, y2] of segs) {
+          const len = Math.hypot(x2 - x1, y2 - y1)
+          if (s <= len) return [x1 + ((x2 - x1) * s) / len, y1 + ((y2 - y1) * s) / len]
+          s -= len
+        }
+        return segs[segs.length - 1].slice(2)
+      }
+      const [s0, s1, D, G, O] = [a, b, dash, gap, off].map(Number)
+      // one unit past each edge is under a part, one unit inside is clear
+      expect(covered(at(s0 - 1)), `before ${s0}`).toBe(true)
+      expect(covered(at(s0 + 1)), `after ${s0}`).toBe(false)
+      expect(covered(at(s1 - 1)), `before ${s1}`).toBe(false)
+      expect(covered(at(s1 + 1)), `after ${s1}`).toBe(true)
+      // the dash pattern: a dash begins at the first edge and one ends at the last
+      const phase = (s: number) => (((s + O) % (D + G)) + D + G) % (D + G)
+      expect(Math.min(phase(s0), D + G - phase(s0))).toBeLessThan(0.01)
+      expect(Math.abs(phase(s1) - D)).toBeLessThan(0.01)
+      expect(D).toBe(6)
+      expect(G).toBeGreaterThanOrEqual(6)
+      expect(G).toBeLessThan(18)
+    }
+  })
+
   it('names the picture for a screen reader in its own language', () => {
     expect(svg).toMatch(new RegExp(`role="img" aria-label="${ALT[key.name as keyof typeof ALT][key.lang].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`))
   })

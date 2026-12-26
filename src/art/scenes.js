@@ -11,12 +11,14 @@
 //  2. it is painted before every part and every part hides it ("Coming soon" parts are filled too);
 //  3. it crosses no third part, label or word, and no label's leader crosses it;
 //  4. at least four dashes show between the two parts (a clear stretch of 48 units: dash 6, gap 6);
+//     the gaps are fitted to that stretch, so a whole dash meets each part's edge and no gap or stub shows beside it;
 //  5. a label stands clear of the art on a short upright leader from the middle of its part's top, and no part
 //     taller than its own stands across that leader.
 // The checks find faults; the eye at 2x decides.
 
 const C = Math.cos(Math.PI / 6), S = 0.5;
 const f = (n) => Math.round(n * 10) / 10;
+const f3 = (n) => Math.round(n * 1000) / 1000;
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const P = (x, y, z) => [(x - y) * C, (x + y) * S - z];
 export const DASH = 6, GAP = 6, MIN_RUN = 48;
@@ -251,6 +253,32 @@ export function scene(name, opt) {
       }
     }
     k.visible = best;
+    // The two edges where the link comes out from under its parts, as lengths along the screen path (an isometric
+    // ground axis keeps its length on screen, C*C + S*S = 1). The dash pattern is fitted between them, so a dash
+    // starts at the first edge and one ends at the last: no gap or part dash shows beside a part. Each edge is found
+    // to 0.01 units by halving.
+    const segs = k.scr.slice(1).map((b, i) => Math.hypot(b[0] - k.scr[i][0], b[1] - k.scr[i][1]));
+    const total = segs.reduce((s, n) => s + n, 0);
+    const pointAt = (s) => {
+      for (let i = 0; i < segs.length; i++) {
+        if (s <= segs[i] || i === segs.length - 1) { const u = Math.min(1, Math.max(0, s / segs[i])), [a, b] = [k.scr[i], k.scr[i + 1]]; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; }
+        s -= segs[i];
+      }
+    };
+    const hid = (s) => parts.some((p) => inside(pointAt(s), p.hull));
+    const edge = (from, dir) => {
+      let s = from;
+      while (s >= 0 && s <= total && hid(s)) s += dir;
+      let lo = s - dir, hi = s; // lo hidden, hi clear
+      for (let i = 0; i < 20; i++) { const m = (lo + hi) / 2; if (hid(m)) lo = m; else hi = m; }
+      return hi;
+    };
+    const s0 = edge(0, 1), s1 = edge(total, -1), span = s1 - s0;
+    const n = Math.max(2, Math.floor((span + GAP) / (DASH + GAP)));
+    const gap = (span - n * DASH) / (n - 1), period = DASH + gap;
+    k.ends = [s0, s1];
+    k.dash = [DASH, gap];
+    k.offset = period - (s0 % period);
     if (best < MIN_RUN) faults.push(`${name}: the link ${k.from}-${k.to} shows ${best} units, under ${MIN_RUN}`);
   }
 
@@ -285,7 +313,8 @@ export function scene(name, opt) {
   o.push(`<path class="iso-fl-x" d="${d(fl.x, 1)}"/><path class="iso-fl-y" d="${d(fl.y, 1)}"/><path class="iso-fl" d="${d(fl.top, 1)}"/>`);
   for (const k of links) {
     const pd = d(k.scr);
-    o.push(`<path class="iso-link-bed" d="${pd}"/><path class="iso-link ${k.cls}" d="${pd}" stroke-dasharray="${DASH} ${GAP}"/><path class="iso-pulse" d="${pd}" pathLength="100"/>`);
+    const ends = `data-from="${k.from}" data-to="${k.to}" data-ends="${f3(k.ends[0])} ${f3(k.ends[1])}"`;
+    o.push(`<path class="iso-link-bed" d="${pd}"/><path class="iso-link ${k.cls}" d="${pd}" ${ends} stroke-dasharray="${f3(k.dash[0])} ${f3(k.dash[1])}" stroke-dashoffset="${f3(k.offset)}"/><path class="iso-pulse" d="${pd}" pathLength="100"/>`);
   }
   for (const p of order) {
     const cls = `part${p.soon ? ' soon' : ''}${p.cls ? ' ' + p.cls : ''}`;
