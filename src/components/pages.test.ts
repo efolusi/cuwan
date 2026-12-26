@@ -307,7 +307,8 @@ describe.each(LOCALES)('every page (%s)', (lang: Locale) => {
     expect(gh).toHaveLength(1)
     expect(gh[0].attrs).toMatch(/class="icon-btn gh"/)
     expect(gh[0].text).toBe('')
-    for (const name of ['aria-label', 'title', 'data-tip']) expect(gh[0].attrs).toContain(`${name}="${t.nav.github}"`)
+    // The header standard: "GitHub" in both languages.
+    for (const name of ['aria-label', 'title', 'data-tip']) expect(gh[0].attrs).toContain(`${name}="GitHub"`)
     // The phone menu: the links, then Download full width, then language, theme and GitHub in one row.
     expect(anchorsOf(menu).filter((a) => /github\.com/.test(a.href))).toHaveLength(1)
     const order = ['<nav', 'class="mnav-dl"', 'class="mnav-tools"'].map((m) => menu.indexOf(m))

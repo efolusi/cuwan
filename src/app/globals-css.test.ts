@@ -166,6 +166,11 @@ describe('the header', () => {
     expect(rule('.mnav nav a[aria-current]')).toBe('font-weight:var(--weight-semibold);color:var(--text-primary)')
   })
 
+  it('folds the header into the phone menu below 860 px, the floor of the standard', () => {
+    expect(css).toContain('@media (max-width:859.98px){\n  .nav-links,.site-header .bar>.head-actions{display:none}')
+    expect(css).toContain('@media (min-width:860px){.mnav{display:none!important}}')
+  })
+
   it('draws the theme a press goes to: the moon on a light page, the sun on a dark one', () => {
     expect(rule('.theme-btn .sun')).toBe('display:none')
     expect(rule('.theme-btn[data-mode="dark"] .sun')).toBe('display:block')

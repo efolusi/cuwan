@@ -77,7 +77,7 @@ function Tools({ t, page, place }: { t: Dictionary; page: PagePath; place: 'bar'
 /**
  * The header of every page: the brand, the four links of the main navigation (Product, Pricing, Docs; no Download
  * link), and the four tools: the other language (which keeps the page: /en/risk goes to /id/risk), the theme switch,
- * GitHub and the one Download button. Below 860 px the bar keeps the brand and the menu button; the menu holds the
+ * GitHub and the one Download button. Below 860 px (the floor; the open bar needs 754 px in Indonesian, measured 2026-12-26) the bar keeps the brand and the menu button; the menu holds the
  * links, then Download full width, then language, theme and GitHub in one row.
  */
 export function SiteHeader({ t, page }: { t: Dictionary; page: PagePath }) {

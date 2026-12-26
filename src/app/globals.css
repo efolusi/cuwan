@@ -237,7 +237,7 @@ a.card{display:block;transition:transform var(--dur-base) var(--ease-enter),box-
 /* The four tools: 44 px high, 8 px apart; language, theme and GitHub share one edge (--border-control) and corner. */
 .head-actions{display:flex;gap:var(--space-2);align-items:center;margin-inline-start:auto}
 .head-actions .icon-btn,.mnav-tools .icon-btn{border:1px solid var(--border-control);border-radius:var(--radius-md)}
-.head-actions .icon-btn svg,.mnav-tools .icon-btn svg,.lang svg{width:20px;height:20px}
+.head-actions .icon-btn svg,.mnav-tools .icon-btn svg,.lang svg,.site-header .dl svg{width:20px;height:20px}
 .site-header .dl{height:44px;padding:0 var(--space-4);gap:var(--space-2);border-radius:var(--radius-md)}
 .lang{height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;border-radius:var(--radius-md);border:1px solid var(--border-control);background:var(--surface-card);font:var(--weight-semibold) var(--text-sm)/1 var(--font-sans);color:var(--text-secondary);transition:color var(--dur-fast),border-color var(--dur-fast),transform var(--dur-fast) var(--ease-enter)}
 .lang:active{transform:scale(.96)}

@@ -606,7 +606,7 @@ export const copy: Record<Locale, Dictionary> = {
       pricing: 'Harga',
       docs: 'Dokumentasi',
       download: 'Unduh',
-      github: 'Kode sumber di GitHub',
+      github: 'GitHub',
       privacy: 'Privasi',
       terms: 'Ketentuan',
       theme: { toDark: 'Ganti ke tema gelap', toLight: 'Ganti ke tema terang' },

@@ -15,6 +15,7 @@ import { spawn } from 'node:child_process'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { inflateSync } from 'node:zlib'
 
 const [site, shots] = process.argv.slice(2)
 if (!site) {
@@ -152,9 +153,11 @@ const M = {
   },
   // rule 7: the header's ground, sampled in the screenshot at five x with the darkest block of main under it
   ground: () => {
-    const dark = [...document.querySelectorAll('main *')].find((e) => { const c = getComputedStyle(e).backgroundColor.match(/[\d.]+/g)?.map(Number); return c && (c[3] ?? 1) > 0.9 && c[0] + c[1] + c[2] < 200 && e.getBoundingClientRect().height > 120 })
+    let dark = [...document.querySelectorAll('main *')].find((e) => { const c = getComputedStyle(e).backgroundColor.match(/[\d.]+/g)?.map(Number); return c && (c[3] ?? 1) > 0.9 && c[0] + c[1] + c[2] < 200 && e.getBoundingClientRect().height > 120 })
     const head = document.querySelector('.site-header').getBoundingClientRect().height
-    if (dark) scrollTo(0, dark.getBoundingClientRect().top + scrollY - head + 20)
+    // a page with no dark block of its own gets a test block in black, the hardest ground to hide
+    if (!dark) { dark = document.createElement('div'); dark.dataset.lookProbe = ''; dark.style.cssText = 'height:400px;background:#000'; document.querySelector('main').prepend(dark) }
+    if (dark) scrollTo({ top: dark.getBoundingClientRect().top + scrollY - head + 20, behavior: 'instant' })
     const probe = document.createElement('i')
     probe.style.cssText = 'position:fixed;inset:0;width:4px;height:4px;background:var(--surface-page)'
     document.body.append(probe)
@@ -273,6 +276,23 @@ const M = {
 }
 
 // ---------------------------------------------------------------- rule 7, the header standard
+/** The pixels of a PNG from Chrome (8 bit, RGB or RGBA, not interlaced): at(x, y) gives [r, g, b]. */
+function png(buf) {
+  const width = buf.readUInt32BE(16), height = buf.readUInt32BE(20), ch = buf[25] === 6 ? 4 : 3
+  const idat = []
+  for (let o = 8; o < buf.length; ) { const n = buf.readUInt32BE(o), type = buf.toString('ascii', o + 4, o + 8); if (type === 'IDAT') idat.push(buf.subarray(o + 8, o + 8 + n)); o += n + 12 }
+  const raw = inflateSync(Buffer.concat(idat)), stride = width * ch, out = Buffer.alloc(stride * height)
+  for (let y = 0; y < height; y++) {
+    const ft = raw[y * (stride + 1)], row = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1))
+    for (let i = 0; i < stride; i++) {
+      const a = i >= ch ? out[y * stride + i - ch] : 0, b = y ? out[(y - 1) * stride + i] : 0, c = y && i >= ch ? out[(y - 1) * stride + i - ch] : 0
+      const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c)
+      const pred = [0, a, b, (a + b) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? b : c][ft]
+      out[y * stride + i] = (row[i] + pred) & 255
+    }
+  }
+  return { width, height, at: (x, y) => [...out.subarray(y * stride + x * ch, y * stride + x * ch + 3)] }
+}
 const HEADER_PAGES = [...PAGES, '/en/privacy', '/id/privacy', '/en/terms', '/id/terms']
 const WORDS = {
   en: { nav: [['Product', ''], ['Pricing', '/pricing'], ['Docs', '/docs']], lang: ['ID', 'Bahasa Indonesia (ID)', 'Bahasa Indonesia'], theme: { light: 'Switch to dark theme', dark: 'Switch to light theme' }, dl: 'Download', menu: ['Open menu', 'Close menu'], skip: 'Skip to content' },
@@ -284,7 +304,49 @@ const tab = async () => {
   await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
   await wait(60)
 }
-for (const width of [390, 1280, 1440]) for (const theme of THEMES) for (const path of HEADER_PAGES) {
+// The fold: the phone bar starts where the open bar of the longer language no longer fits on one row with the
+// standard's gaps (never below 860 px, links never shrunk). FOLD is the breakpoint of globals.css.
+const FOLD = 860
+for (const path of ['/en', '/id']) {
+  await open(path, 1440, 'light')
+  const need = await evaluate(() => {
+    const w = (s) => document.querySelector(s).getBoundingClientRect().width
+    const bar = getComputedStyle(document.querySelector('.site-header .bar'))
+    // the side margins of .wrap (16 px each), the logo, the nav and the tools, with the bar's gap between each
+    return Math.ceil(32 + w('.site-header .logo') + w('.nav-links') + w('.site-header .bar > .head-actions') + 2 * parseFloat(bar.columnGap))
+  })
+  lines.push(`info ${path} the open bar needs ${need} px`)
+  check(Math.max(860, need) <= FOLD, `${path} rule 7 fold ${FOLD} px holds the open bar (${need} px)`)
+  for (const [width, phone] of [[FOLD, false], [FOLD - 1, true]]) {
+    await open(path, width, 'light')
+    const f = await evaluate(() => {
+      const r = (s) => document.querySelector(s).getBoundingClientRect()
+      const shown = (s) => getComputedStyle(document.querySelector(s)).display !== 'none'
+      return { menu: shown('.site-header .menu-btn'), nav: shown('.nav-links'), navRight: r('.nav-links').right, toolsLeft: r('.site-header .bar > .head-actions').left, toolsRight: r('.site-header .bar > .head-actions').right, wrapRight: r('.site-header .bar').right, oneRow: new Set([...document.querySelectorAll('.nav-links a, .site-header .bar > .head-actions > *')].map((e) => Math.round(e.getBoundingClientRect().top))).size === 1 }
+    })
+    if (phone) check(f.menu && !f.nav, `${path} ${width} rule 7 one px below the fold the menu button shows`)
+    else check(!f.menu && f.nav && f.oneRow && f.navRight + 32 - TOL <= f.toolsLeft && f.toolsRight <= f.wrapRight + TOL, `${path} ${width} rule 7 at the fold the bar fits one row: nav ends ${f.navRight.toFixed(0)}, tools ${f.toolsLeft.toFixed(0)} to ${f.toolsRight.toFixed(0)} of ${f.wrapRight.toFixed(0)}`)
+  }
+  // the keyboard, as a person presses it: Tab to the menu button, Enter, Escape, then open again and Tab the links
+  await open(path, 390, 'light')
+  const key = async (k, code, vk) => { await send('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code, windowsVirtualKeyCode: vk, text: k === 'Enter' ? '\r' : undefined }); await send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code, windowsVirtualKeyCode: vk }); await wait(120) }
+  const state = () => evaluate(() => ({ focus: document.activeElement.className, text: document.activeElement.textContent.trim(), expanded: document.querySelector('.site-header .menu-btn').getAttribute('aria-expanded'), open: !document.getElementById('mnav').hidden }))
+  let st, n = 0
+  do { await key('Tab', 'Tab', 9); st = await state() } while (!/menu-btn/.test(st.focus) && ++n < 8)
+  check(/menu-btn/.test(st.focus) && st.expanded === 'false' && !st.open, `${path} keys: Tab reaches the menu button in ${n + 1} presses, menu closed`)
+  await key('Enter', 'Enter', 13); st = await state()
+  check(st.expanded === 'true' && st.open, `${path} keys: Enter opens the menu`)
+  await key('Escape', 'Escape', 27); st = await state()
+  check(st.expanded === 'false' && !st.open && /menu-btn/.test(st.focus), `${path} keys: Escape closes it and the focus stays on the button`)
+  await key('Enter', 'Enter', 13)
+  const order = []
+  for (let i = 0; i < 7; i++) { await key('Tab', 'Tab', 9); st = await state(); order.push(st.text || st.focus) }
+  const w = path === '/en' ? ['Product', 'Pricing', 'Docs', 'Download'] : ['Produk', 'Harga', 'Dokumentasi', 'Unduh']
+  check(JSON.stringify(order.slice(0, 4)) === JSON.stringify(w) && st.open, `${path} keys: Tab walks the open menu ${order.join(' > ')}`)
+}
+if (process.env.FOLD_ONLY) { console.log(lines.join('\n')); console.log(misses.length ? `\n${misses.length} miss(es)` : '\nall measurements within their rules'); ws.close(); await stop(misses.length ? 1 : 0) }
+
+for (const width of [390, FOLD - 1, FOLD, 1280, 1440]) for (const theme of THEMES) for (const path of HEADER_PAGES) {
   await open(path, width, theme)
   const lang = path.slice(1, 3), w = WORDS[lang], base = `/${lang}`
   const tag = `${path} ${width} ${theme} rule 7`
@@ -293,21 +355,22 @@ for (const width of [390, 1280, 1440]) for (const theme of THEMES) for (const pa
   let h = await evaluate(M.header)
   {
     const g = await evaluate(M.ground)
-    await wait(150)
-    const { data } = await send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width, height: g.y * 2, scale: 1 } })
+    await wait(300)
+    // the header's place on the screen as it is now: the strip 4 px above its bottom border
+    // (a clip is in page coordinates, so the scroll is added)
+    const [top, sy] = await evaluate(() => [document.querySelector('.site-header').getBoundingClientRect().top, scrollY])
+    const { data } = await send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: top + sy, width, height: g.y * 2, scale: 1 } })
     const xs = [0.03, 0.25, 0.5, 0.75, 0.97].map((f) => Math.round(width * f))
-    const px = await evaluate(async (src, xs, y) => {
-      const img = new Image(); img.src = src; await img.decode()
-      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height
-      const k = c.getContext('2d'); k.drawImage(img, 0, 0)
-      // 1 px above the bar's bottom border, away from the logo and the tools: the ground itself
-      const f = img.height / (y * 2)
-      return xs.map((x) => [...k.getImageData(Math.round(x * f), img.height - Math.round(4 * f), 1, 1).data].slice(0, 3))
-    }, `data:image/png;base64,${data}`, xs, g.y)
+    // decoded here, not in the page: the site's policy blocks data: images
+    const img = png(Buffer.from(data, 'base64'))
+    const f = img.height / (g.y * 2)
+    const px = xs.map((x) => img.at(Math.round(x * f), img.height - Math.round(4 * f)))
+    const at = await evaluate((xs, y) => xs.map((x) => { const e = document.elementFromPoint(x, y); return e ? `${e.tagName.toLowerCase()}.${e.className}` : '' }), xs, top + g.y * 2 - 4)
     const want = g.page.match(/[\d.]+/g).map(Number).slice(0, 3)
     const off = Math.max(...px.flatMap((p) => p.map((v, i) => Math.abs(v - want[i]))))
-    check(g.dark && off <= 3, `${tag} header ground over a dark block (${g.dark ? 'found' : 'none found'}): ${JSON.stringify(px)} vs --surface-page ${want}, off ${off}`)
-    await evaluate(() => scrollTo(0, 0))
+    check(g.dark && off <= 3, `${tag} header ground over a dark block (${g.dark ? 'found' : 'none found'}): ${JSON.stringify(px)} vs --surface-page ${want}, off ${off}${off > 3 ? `; at ${at.join(' | ')}` : ''}`)
+    if (off > 3 && shots) { const { writeFile, mkdir } = await import('node:fs/promises'); await mkdir(shots, { recursive: true }); await writeFile(`${shots}/ground-miss-${path.slice(1).replace('/', '-')}-${width}-${theme}.png`, Buffer.from(data, 'base64')) }
+    await evaluate(() => { document.querySelector('[data-look-probe]')?.remove(); scrollTo(0, 0) })
     await wait(100)
   }
   check(h.hiddenControls === 0, `${tag} no control of the header is hidden from assistive technology (${h.hiddenControls})`)
@@ -315,7 +378,7 @@ for (const width of [390, 1280, 1440]) for (const theme of THEMES) for (const pa
   await tab()
   const first = await evaluate(M.focused)
   check(/\bskip\b/.test(first.cls) && first.text === w.skip, `${tag} first keyboard stop: "${first.text}"`)
-  if (width >= 860) {
+  if (width >= FOLD) {
     if (width === 1440) check(near(h.barH, 76), `${tag} bar ${h.barH} px high, 76 at 1440`)
     check(h.navs.length === 1 && navSeen(h) === navWant, `${tag} nav ${navSeen(h)}`)
     const kinds = h.tools.map((t) => t.cls)
