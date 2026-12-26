@@ -253,6 +253,12 @@ describe.each(LOCALES)('every page (%s)', (lang: Locale) => {
     expect(current.map((a) => a.href)).toEqual(inNav ? [`${PATHS[lang]}${path}`] : [])
   })
 
+  it.each(PAGE_PATHS)('%s has no moving strip of words (ticker)', (path) => {
+    // Owner, 2026-12-26: "saya ga butuh section itu" (a ticker on another site), and "ya" to removing one here.
+    const html = pages.find(([p]) => p === path)![1]
+    expect(html).not.toMatch(/<marquee[\s>]|class="[^"]*\b(ticker|marquee)\b/)
+  })
+
   it.each(PAGE_PATHS)('%s has one heading 1 and no heading that skips a level', (path) => {
     const html = pages.find(([p]) => p === path)![1]
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1)
