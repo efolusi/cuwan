@@ -6,7 +6,8 @@
 //
 //   node scripts/check-look.mjs <site> [picture folder]
 //
-// CHROME names another Chrome binary. Every page in both languages, at 390 and 1280 px wide, light and dark. Each
+// CHROME names another Chrome binary. Every page in both languages, at 390 and 1280 px wide, light and dark (the
+// header standard also at 1440 and on the legal pages). Each
 // measurement is printed against its rule; any miss, a page that does not answer, or a page where an item it must
 // have is missing (the scene links, the plan table, the FAQ) makes the exit code 1. With a picture folder it saves
 // the header, home #faq, the pictures and the plan table.
@@ -115,6 +116,49 @@ async function picture(name, selector) {
 
 // ---------------------------------------------------------------- measurements, run in the page
 const M = {
+  // rule 7, the header standard (Meridian research 2026-12-26-header-standard.md): what the bar shows, in screen px
+  header: () => {
+    const shown = (e) => !!e && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden' && e.getClientRects().length > 0 && !e.closest('[hidden]')
+    const probe = document.createElement('i')
+    probe.style.cssText = 'position:absolute;border:1px solid var(--border-control)'
+    document.body.append(probe)
+    const control = getComputedStyle(probe).borderTopColor
+    probe.remove()
+    const box = (e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return { cls: [...e.classList].find((c) => ['lang', 'theme-btn', 'gh', 'dl', 'menu-btn'].includes(c)) ?? e.className, left: r.left, right: r.right, top: r.top, w: r.width, h: r.height, edge: s.borderTopColor, border: parseFloat(s.borderTopWidth), radius: parseFloat(s.borderTopLeftRadius), padL: parseFloat(s.paddingLeft), icon: Math.max(0, ...[...e.querySelectorAll('svg')].filter(shown).map((v) => v.getBoundingClientRect().width)), text: e.textContent.trim(), name: e.getAttribute('aria-label') ?? e.textContent.trim(), tip: e.getAttribute('title'), primary: e.classList.contains('btn-primary'), href: e.getAttribute('href') } }
+    const bar = document.querySelector('.site-header .bar')
+    const navs = [...document.querySelectorAll('.site-header nav')].filter(shown).map((n) => [...n.querySelectorAll('a')].map((a) => ({ text: a.textContent.trim(), href: a.getAttribute('href'), h: a.getBoundingClientRect().height, w: a.getBoundingClientRect().width })))
+    const menu = document.querySelector('.site-header .menu-btn')
+    const panel = document.getElementById('mnav')
+    const rows = shown(panel) ? [...panel.querySelectorAll('nav a, .mnav-dl a, .mnav-tools > *')].filter(shown).map(box) : []
+    const wrap = shown(panel) ? panel.querySelector('.wrap') : null
+    const inner = wrap ? wrap.getBoundingClientRect().width - parseFloat(getComputedStyle(wrap).paddingLeft) - parseFloat(getComputedStyle(wrap).paddingRight) : 0
+    return {
+      barH: bar.getBoundingClientRect().height,
+      control,
+      navs,
+      tools: [...document.querySelectorAll('.site-header .bar .head-actions > *')].filter(shown).map(box),
+      menu: shown(menu) ? box(menu) : null,
+      expanded: menu?.getAttribute('aria-expanded'),
+      barParts: [...bar.children].filter(shown).map((e) => e.className),
+      rows,
+      inner,
+      hiddenControls: [...document.querySelectorAll('.site-header a, .site-header button')].filter((e) => e.hasAttribute('hidden') || e.closest('[aria-hidden="true"]')).length,
+    }
+  },
+  // rule 7: the header's ground, sampled in the screenshot at five x with the darkest block of main under it
+  ground: () => {
+    const dark = [...document.querySelectorAll('main *')].find((e) => { const c = getComputedStyle(e).backgroundColor.match(/[\d.]+/g)?.map(Number); return c && (c[3] ?? 1) > 0.9 && c[0] + c[1] + c[2] < 200 && e.getBoundingClientRect().height > 120 })
+    const head = document.querySelector('.site-header').getBoundingClientRect().height
+    if (dark) scrollTo(0, dark.getBoundingClientRect().top + scrollY - head + 20)
+    const probe = document.createElement('i')
+    probe.style.cssText = 'position:fixed;inset:0;width:4px;height:4px;background:var(--surface-page)'
+    document.body.append(probe)
+    const page = getComputedStyle(probe).backgroundColor
+    probe.remove()
+    return { dark: !!dark, page, y: Math.round(head / 2) }
+  },
+  // rule 7: what the keyboard reaches first, and the tooltip each tool shows on keyboard focus
+  focused: () => { const e = document.activeElement; return { cls: e.className, text: e.textContent.trim(), tip: getComputedStyle(e, '::after').content } },
   // rule 1: each link's dashed ends meet the edges of its parts, as the generator wrote them, in screen px
   links: () => [...document.querySelectorAll('svg.iso path.iso-link')].filter((p) => p.getClientRects().length && getComputedStyle(p.closest('.d,.p') ?? p).display !== 'none').map((p) => {
     p.ownerSVGElement.scrollIntoView({ block: 'center' })
@@ -221,6 +265,101 @@ const M = {
     const ws = cards.map((c) => Math.round(c.getBoundingClientRect().width))
     return { group: g.className, widths: ws, table: !!g.querySelector('.tbl-card') }
   }),
+}
+
+// ---------------------------------------------------------------- rule 7, the header standard
+const HEADER_PAGES = [...PAGES, '/en/privacy', '/id/privacy', '/en/terms', '/id/terms']
+const WORDS = {
+  en: { nav: [['Product', ''], ['Pricing', '/pricing'], ['Docs', '/docs']], lang: ['ID', 'Bahasa Indonesia (ID)', 'Bahasa Indonesia'], theme: { light: 'Switch to dark theme', dark: 'Switch to light theme' }, dl: 'Download', menu: ['Open menu', 'Close menu'], skip: 'Skip to content' },
+  id: { nav: [['Produk', ''], ['Harga', '/pricing'], ['Dokumentasi', '/docs']], lang: ['EN', 'English (EN)', 'English'], theme: { light: 'Ganti ke tema gelap', dark: 'Ganti ke tema terang' }, dl: 'Unduh', menu: ['Buka menu', 'Tutup menu'], skip: 'Lewati ke konten' },
+}
+const near = (a, b) => Math.abs(a - b) <= TOL
+const tab = async () => {
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
+  await wait(60)
+}
+for (const width of [390, 1280, 1440]) for (const theme of THEMES) for (const path of HEADER_PAGES) {
+  await open(path, width, theme)
+  const lang = path.slice(1, 3), w = WORDS[lang], base = `/${lang}`
+  const tag = `${path} ${width} ${theme} rule 7`
+  const navWant = JSON.stringify(w.nav.map(([text, p]) => [text, base + p]))
+  const navSeen = (h) => JSON.stringify(h.navs[0]?.map((a) => [a.text, a.href]))
+  let h = await evaluate(M.header)
+  {
+    const g = await evaluate(M.ground)
+    await wait(150)
+    const { data } = await send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width, height: g.y * 2, scale: 1 } })
+    const xs = [0.03, 0.25, 0.5, 0.75, 0.97].map((f) => Math.round(width * f))
+    const px = await evaluate(async (src, xs, y) => {
+      const img = new Image(); img.src = src; await img.decode()
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height
+      const k = c.getContext('2d'); k.drawImage(img, 0, 0)
+      // 1 px above the bar's bottom border, away from the logo and the tools: the ground itself
+      const f = img.height / (y * 2)
+      return xs.map((x) => [...k.getImageData(Math.round(x * f), img.height - Math.round(4 * f), 1, 1).data].slice(0, 3))
+    }, `data:image/png;base64,${data}`, xs, g.y)
+    const want = g.page.match(/[\d.]+/g).map(Number).slice(0, 3)
+    const off = Math.max(...px.flatMap((p) => p.map((v, i) => Math.abs(v - want[i]))))
+    check(g.dark && off <= 3, `${tag} header ground over a dark block (${g.dark ? 'found' : 'none found'}): ${JSON.stringify(px)} vs --surface-page ${want}, off ${off}`)
+    await evaluate(() => scrollTo(0, 0))
+    await wait(100)
+  }
+  check(h.hiddenControls === 0, `${tag} no control of the header is hidden from assistive technology (${h.hiddenControls})`)
+  // the skip link is the first stop of the keyboard
+  await tab()
+  const first = await evaluate(M.focused)
+  check(/\bskip\b/.test(first.cls) && first.text === w.skip, `${tag} first keyboard stop: "${first.text}"`)
+  if (width >= 860) {
+    if (width === 1440) check(near(h.barH, 76), `${tag} bar ${h.barH} px high, 76 at 1440`)
+    check(h.navs.length === 1 && navSeen(h) === navWant, `${tag} nav ${navSeen(h)}`)
+    const kinds = h.tools.map((t) => t.cls)
+    check(JSON.stringify(kinds) === '["lang","theme-btn","gh","dl"]', `${tag} tools in order: ${kinds.join(' ')}`)
+    const [lg, th, gh, dl] = h.tools
+    if (kinds.length === 4) {
+      check(lg.text === w.lang[0] && lg.name === w.lang[1] && lg.tip === w.lang[2], `${tag} language "${lg.text}", name "${lg.name}", tooltip "${lg.tip}"`)
+      check(th.name === w.theme[theme] && th.tip === w.theme[theme] && th.text === '', `${tag} theme name and tooltip "${th.name}"`)
+      check(gh.text === '' && gh.name === 'GitHub' && gh.tip === 'GitHub', `${tag} GitHub icon alone, name "${gh.name}"`)
+      check(dl.text === w.dl && dl.primary && dl.href === `${base}/download`, `${tag} Download "${dl.text}" filled, to ${dl.href}`)
+      for (const t of h.tools) check(near(t.h, 44), `${tag} ${t.cls} ${t.h} px high`)
+      for (const t of h.tools) check(near(t.icon, 20), `${tag} ${t.cls} icon ${t.icon} px`)
+      check(near(th.w, gh.w) && near(th.h, gh.h) && near(gh.w, 44), `${tag} theme ${th.w}x${th.h} and GitHub ${gh.w}x${gh.h}, 44 x 44`)
+      check(lg.w >= 44 - TOL && near(lg.padL, 10), `${tag} language ${lg.w} px wide, side padding ${lg.padL}`)
+      for (const t of [lg, th, gh]) check(t.edge === h.control && t.border === 1, `${tag} ${t.cls} edge ${t.border} px ${t.edge}, --border-control is ${h.control}`)
+      check(lg.radius === th.radius && th.radius === gh.radius && gh.radius === dl.radius, `${tag} corners ${[lg, th, gh, dl].map((t) => t.radius).join(' ')}`)
+      check(dl.padL >= 16 - TOL && dl.padL <= 18 + TOL, `${tag} Download side padding ${dl.padL}`)
+      const gaps = h.tools.slice(1).map((t, i) => t.left - h.tools[i].right)
+      check(gaps.every((g) => near(g, 8)), `${tag} gaps ${gaps.map((g) => g.toFixed(1)).join(' ')}, 8 each`)
+    }
+    check(!h.menu, `${tag} no menu button at ${width}`)
+    // the tooltip on keyboard focus: Tab on through the header to each tool
+    const tips = {}
+    for (let i = 0; i < 16 && Object.keys(tips).length < 3; i++) {
+      await tab()
+      const f = await evaluate(M.focused)
+      for (const c of ['lang', 'theme-btn', 'gh']) if (f.cls.split(' ').includes(c)) tips[c] = f.tip
+    }
+    check(tips.lang === `"${w.lang[2]}"` && tips['theme-btn'] === `"${w.theme[theme]}"` && tips.gh === '"GitHub"', `${tag} tooltips on focus ${JSON.stringify(tips)}`)
+    if (path === '/en' || path === '/id') await picture(`header-standard-${lang}-${width}-${theme}`, '.site-header')
+  } else {
+    check(JSON.stringify(h.barParts) === '["logo","icon-btn menu-btn"]', `${tag} phone bar: ${h.barParts.join(' | ')}`)
+    check(!!h.menu && near(h.menu.w, 44) && near(h.menu.h, 44) && h.menu.name === w.menu[0] && h.expanded === 'false', `${tag} menu button ${h.menu?.w}x${h.menu?.h} "${h.menu?.name}"`)
+    if (path === '/en' || path === '/id') await picture(`header-standard-${lang}-${width}-${theme}-closed`, '.site-header')
+    await evaluate(() => document.querySelector('.site-header .menu-btn').click())
+    await wait(150)
+    h = await evaluate(M.header)
+    check(h.menu?.name === w.menu[1] && h.expanded === 'true', `${tag} open menu button "${h.menu?.name}"`)
+    check(navSeen(h) === navWant, `${tag} menu links ${navSeen(h)}`)
+    const kinds = h.rows.map((t) => t.cls)
+    const want = [...w.nav.map(() => ''), 'dl', 'lang', 'theme-btn', 'gh']
+    check(JSON.stringify(kinds.map((k) => (want.includes(k) ? k : ''))) === JSON.stringify(want), `${tag} menu order ${kinds.join(' ')}`)
+    const dl = h.rows.find((t) => t.cls === 'dl'), tools = h.rows.filter((t) => ['lang', 'theme-btn', 'gh'].includes(t.cls))
+    check(!!dl && near(dl.w, h.inner) && dl.text === w.dl, `${tag} Download full width ${dl?.w} of ${h.inner}`)
+    check(tools.length === 3 && tools.every((t) => near(t.top, tools[0].top)) && tools.every((t) => t.top > dl.top), `${tag} language, theme and GitHub in one row under Download`)
+    for (const t of h.rows) check(t.h >= 44 - TOL && t.w >= 44 - TOL, `${tag} menu target ${t.cls || t.text} ${t.w.toFixed(0)}x${t.h.toFixed(0)}`)
+    for (const t of tools) check(t.edge === h.control && near(t.h, 44), `${tag} menu ${t.cls} edge ${t.edge}, ${t.h} px high`)
+    if (path === '/en' || path === '/id') await picture(`header-standard-${lang}-${width}-${theme}-open`, '.site-header')
+  }
 }
 
 for (const width of WIDTHS) for (const theme of THEMES) for (const path of PAGES) {

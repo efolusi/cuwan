@@ -15,8 +15,6 @@ function navItems(t: Dictionary): Array<[PagePath, string]> {
     ['', t.nav.product],
     ['/pricing', t.nav.pricing],
     ['/docs', t.nav.docs],
-    ['/risk', t.nav.risk],
-    ['/download', t.nav.download],
   ]
 }
 
@@ -29,66 +27,82 @@ function NavLinks({ t, page }: { t: Dictionary; page: PagePath }) {
   ))
 }
 
+/** The four tools of the header, in order: the other language, the theme switch, GitHub and Download. */
+function Tools({ t, page, place }: { t: Dictionary; page: PagePath; place: 'bar' | 'menu' }) {
+  const other = `${PATHS[t.switchLang.lang]}${page}`
+  const tools = (
+    <>
+      {/* The two languages are two root layouts, so a plain anchor: the click is a full page load. */}
+      <a className="lang" href={other} hrefLang={t.switchLang.lang} lang={t.switchLang.lang} aria-label={t.switchLang.name} title={t.switchLang.label} data-tip={t.switchLang.label}>
+        <Icon name="globe" size={20} />
+        <span className="w">{t.switchLang.short}</span>
+      </a>
+      {/* public/theme.js runs this switch and swaps its name and tooltip (data-dark, data-light) with the theme. */}
+      <button type="button" className="icon-btn theme-btn" data-theme-toggle data-dark={t.nav.theme.toDark} data-light={t.nav.theme.toLight} aria-label={t.nav.theme.toDark} title={t.nav.theme.toDark} data-tip={t.nav.theme.toDark}>
+        <span className="sun">
+          <Icon name="sun" size={20} />
+        </span>
+        <span className="moon">
+          <Icon name="moon" size={20} />
+        </span>
+      </button>
+      {/* The icon alone, in the theme switch's box. title shows its name on hover; data-tip on keyboard focus. */}
+      <a className="icon-btn gh" href={REPO_URL} aria-label={t.nav.github} title={t.nav.github} data-tip={t.nav.github}>
+        <Icon name="github" size={20} />
+      </a>
+    </>
+  )
+  const download = (
+    <Link className="btn btn-primary dl" href={`${PATHS[t.lang]}/download`} prefetch={false} aria-current={page === '/download' ? 'page' : undefined}>
+      <Icon name="download" size={20} />
+      {t.nav.download}
+    </Link>
+  )
+  if (place === 'menu') {
+    return (
+      <>
+        <div className="mnav-dl">{download}</div>
+        <div className="mnav-tools">{tools}</div>
+      </>
+    )
+  }
+  return (
+    <div className="head-actions">
+      {tools}
+      {download}
+    </div>
+  )
+}
+
 /**
- * The header of every page: the brand, the main navigation, the other language (which keeps the page: /en/risk
- * goes to /id/risk), the theme switch, GitHub and Download. On a phone the navigation moves into a menu.
+ * The header of every page: the brand, the four links of the main navigation (Product, Pricing, Docs; no Download
+ * link), and the four tools: the other language (which keeps the page: /en/risk goes to /id/risk), the theme switch,
+ * GitHub and the one Download button. Below 860 px the bar keeps the brand and the menu button; the menu holds the
+ * links, then Download full width, then language, theme and GitHub in one row.
  */
 export function SiteHeader({ t, page }: { t: Dictionary; page: PagePath }) {
   const base = PATHS[t.lang]
-  const other = `${PATHS[t.switchLang.lang]}${page}`
   return (
     <header className="site-header">
       <div className="wrap bar">
-        <Link className="logo" href={base} prefetch={false} aria-label={t.nav.home}>
+        <Link className="logo" href={base} prefetch={false} aria-label={t.nav.home} title={t.nav.home}>
           <BrandMark size={32} boxed />
           {t.brand}
         </Link>
         <nav className="nav-links" aria-label={t.nav.label}>
           <NavLinks t={t} page={page} />
         </nav>
-        <div className="head-actions">
-          {/* The two languages are two root layouts, so a plain anchor: the click is a full page load. */}
-          <a className="lang" href={other} hrefLang={t.switchLang.lang} lang={t.switchLang.lang} aria-label={t.switchLang.name}>
-            <Icon name="globe" size={16} />
-            <span className="w">{t.switchLang.short}</span>
-          </a>
-          {/* public/theme.js shows this switch and runs it; without that script it stays hidden, never a dead control. */}
-          <button type="button" className="icon-btn theme-btn" data-theme-toggle aria-label={t.nav.theme} aria-pressed="false" hidden>
-            <span className="sun">
-              <Icon name="sun" size={18} />
-            </span>
-            <span className="moon">
-              <Icon name="moon" size={18} />
-            </span>
-          </button>
-          <a className="btn btn-m btn-secondary gh hide-m" href={REPO_URL}>
-            <Icon name="github" size={16} />
-            {t.nav.github}
-          </a>
-          <Link className="btn btn-m btn-primary hide-m" href={`${base}/download`} prefetch={false}>
-            <Icon name="download" size={16} />
-            {t.nav.download}
-          </Link>
-          <MenuToggle controls="mnav" label={t.nav.menu}>
-            <Icon name="menu" size={20} />
-          </MenuToggle>
-        </div>
+        <Tools t={t} page={page} place="bar" />
+        <MenuToggle controls="mnav" open={t.nav.menu.open} close={t.nav.menu.close}>
+          <Icon name="menu" size={20} />
+        </MenuToggle>
       </div>
       <div className="mnav" id="mnav" hidden>
         <div className="wrap">
           <nav aria-label={t.nav.label}>
             <NavLinks t={t} page={page} />
           </nav>
-          <div className="mnav-actions">
-            <Link className="btn btn-primary" href={`${base}/download`} prefetch={false}>
-              <Icon name="download" size={18} />
-              {t.nav.downloadLong}
-            </Link>
-            <a className="btn btn-secondary" href={REPO_URL}>
-              <Icon name="github" size={18} />
-              {t.nav.source}
-            </a>
-          </div>
+          <Tools t={t} page={page} place="menu" />
         </div>
       </div>
     </header>
@@ -133,7 +147,7 @@ export function SiteFooter({ t }: { t: Dictionary }) {
           <nav className="foot-col" aria-label={f.trust}>
             <b>{f.trust}</b>
             <Link href={`${base}/risk`} prefetch={false}>
-              {t.nav.risk}
+              {t.riskPage.title}
             </Link>
             <Link href={`${base}/terms`} prefetch={false}>
               {t.nav.terms}

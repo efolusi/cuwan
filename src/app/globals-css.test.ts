@@ -147,8 +147,23 @@ describe('the header', () => {
     expect(rule('.head-actions')).toMatch(/margin-inline-start:auto/)
   })
 
+  it('draws the tools of the header standard: one edge, one corner, 20 px icons, 76 px bar', () => {
+    for (const sel of ['.head-actions .icon-btn,.mnav-tools .icon-btn', '.lang']) {
+      expect(rule(sel)).toMatch(/border:1px solid var\(--border-control\)/)
+      expect(rule(sel)).toMatch(/border-radius:var\(--radius-md\)/)
+    }
+    expect(rule('.lang')).toMatch(/padding:0 10px/)
+    expect(rule('.site-header .dl')).toMatch(/height:44px;padding:0 var\(--space-4\)/)
+    expect(rule('.head-actions')).toMatch(/gap:var\(--space-2\)/)
+    expect(rule('.nav-links')).toMatch(/gap:4px/)
+    expect(rule('.nav-links a')).toMatch(/padding:10px 14px/)
+    expect(rule(':root')).toMatch(/--header-h:76px/)
+  })
+
   it('stays on top of the page as it scrolls, and an anchor lands below it', () => {
     expect(rule('.site-header')).toMatch(/position:sticky/)
+    expect(rule('.site-header')).toMatch(/background:var\(--surface-page\)/)
+    expect(rule('.site-header')).not.toMatch(/backdrop-filter|color-mix/)
     expect(rule('html')).toMatch(/scroll-padding-top:calc\(var\(--header-h\) \+ 16px\)/)
   })
 })
@@ -214,7 +229,9 @@ describe('the focus ring', () => {
   // Meridian draws one brand ring on every focusable element. A ring of the site's own beside it would draw a second one.
   it("is Meridian's: the site sets no outline or box shadow on focus", () => {
     const focusRules = [...css.matchAll(/([^{}]*:focus-visible[^{}]*)\{([^}]*)\}/g)]
-    expect(focusRules.map((m) => m[1].trim())).toEqual([])
+    // The one rule on focus is the name of an icon-only control ([data-tip]), shown beside it: no ring.
+    expect(focusRules.map((m) => m[1].trim())).toEqual(['[data-tip]:focus-visible::after'])
+    for (const [, sel, body] of focusRules) expect(body, sel).not.toMatch(/outline|box-shadow/)
   })
 
   it("comes from the Meridian stylesheet the site imports, so it is not lost with the site's own rule", () => {

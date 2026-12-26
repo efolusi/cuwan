@@ -77,7 +77,7 @@
   --iso-soon:var(--sand-500);
   --iso-link:var(--success-600);
   /* shell */
-  --sec:128px;--head-gap:48px;--card-pad:32px;--gap:24px;--header-h:72px;
+  --sec:128px;--head-gap:48px;--card-pad:32px;--gap:24px;--header-h:76px;
   color-scheme:light;
 }
 [data-theme='dark']{
@@ -162,7 +162,10 @@ p code,li code,td code,.t-small code{font-size:.9em;padding:1px 6px;border-radiu
 .icon-btn{width:44px;height:44px;border-radius:var(--radius-md-minus);border:1px solid var(--border-default);background:var(--surface-card);color:var(--text-secondary);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:transform var(--dur-fast) var(--ease-enter),color var(--dur-fast),border-color var(--dur-fast)}
 .icon-btn:active{transform:scale(.96)}
 @media (hover:hover){.icon-btn:hover{color:var(--text-primary);border-color:var(--border-hover)}}
-.theme-btn .moon{display:none}.theme-btn[aria-pressed="true"] .moon{display:block}.theme-btn[aria-pressed="true"] .sun{display:none}
+/* a name for a control that shows only an icon: title gives it on hover, this on keyboard focus */
+[data-tip]{position:relative}
+[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;top:calc(100% + var(--space-2));inset-inline-end:0;z-index:20;white-space:nowrap;padding:var(--space-1) var(--space-2);border-radius:var(--radius-sm);background:var(--text-primary);color:var(--surface-card);font:var(--weight-medium) var(--text-xs)/1.4 var(--font-sans);pointer-events:none}
+.theme-btn .moon{display:none}.theme-btn[data-mode="dark"] .moon{display:block}.theme-btn[data-mode="dark"] .sun{display:none}
 
 /* badges: Meridian Badge, always a glyph and a word */
 .badge{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:var(--radius-full);font:var(--weight-semibold) var(--text-xs)/1 var(--font-sans);white-space:nowrap;flex-shrink:0}
@@ -218,20 +221,24 @@ a.card{display:block;transition:transform var(--dur-base) var(--ease-enter),box-
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ink-mark{filter:invert(1) hue-rotate(180deg)}}
 
 /* ---------------------------------------------------------------- header */
-.site-header{position:sticky;top:0;z-index:var(--z-sticky);background:color-mix(in oklab,var(--surface-page) 92%,transparent);backdrop-filter:saturate(1.2) blur(10px);border-bottom:1px solid var(--border-default)}
+/* an even, opaque ground whatever scrolls under it (header standard) */
+.site-header{position:sticky;top:0;z-index:var(--z-sticky);background:var(--surface-page);border-bottom:1px solid var(--border-default)}
 .site-header .bar{position:relative;height:var(--header-h);display:flex;align-items:center;gap:var(--space-8)}
 .logo{display:flex;align-items:center;gap:10px;height:44px;font:600 22px/1 var(--font-display);letter-spacing:-.02em;color:var(--text-primary)}
 .logo svg{width:32px;height:32px}
 .mark-plain{color:var(--logo-mark)}
 .mark-boxed rect{fill:var(--logo-box)}.mark-boxed path{fill:var(--logo-ink)}
-.nav-links{display:flex;gap:var(--space-1)}
-.nav-links a{position:relative;height:44px;display:flex;align-items:center;padding:0 var(--space-3);border-radius:var(--radius-sm);font:var(--weight-medium) var(--text-md)/1 var(--font-sans);color:var(--text-secondary);transition:background-color var(--dur-fast),color var(--dur-fast)}
+.nav-links{display:flex;gap:4px}
+.nav-links a{position:relative;height:44px;display:flex;align-items:center;padding:10px 14px;border-radius:var(--radius-sm);font:var(--weight-medium) var(--text-md)/1 var(--font-sans);color:var(--text-secondary);transition:background-color var(--dur-fast),color var(--dur-fast)}
 .nav-links a[aria-current]{color:var(--text-primary);font-weight:var(--weight-semibold)}
 .nav-links a[aria-current]::after{content:"";position:absolute;inset-inline:var(--space-3);bottom:6px;height:2px;border-radius:2px;background:var(--cw)}
 @media (hover:hover){.nav-links a:hover{color:var(--text-primary);background:var(--surface-sunken)}}
+/* The four tools: 44 px high, 8 px apart; language, theme and GitHub share one edge (--border-control) and corner. */
 .head-actions{display:flex;gap:var(--space-2);align-items:center;margin-inline-start:auto}
-.lang{height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 var(--space-3);border-radius:var(--radius-md-minus);border:1px solid var(--border-default);background:var(--surface-card);font:var(--weight-semibold) var(--text-sm)/1 var(--font-sans);color:var(--text-secondary);transition:color var(--dur-fast),border-color var(--dur-fast),transform var(--dur-fast) var(--ease-enter)}
-.lang svg{width:16px;height:16px}
+.head-actions .icon-btn,.mnav-tools .icon-btn{border:1px solid var(--border-control);border-radius:var(--radius-md)}
+.head-actions .icon-btn svg,.mnav-tools .icon-btn svg,.lang svg{width:20px;height:20px}
+.site-header .dl{height:44px;padding:0 var(--space-4);gap:var(--space-2);border-radius:var(--radius-md)}
+.lang{height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;border-radius:var(--radius-md);border:1px solid var(--border-control);background:var(--surface-card);font:var(--weight-semibold) var(--text-sm)/1 var(--font-sans);color:var(--text-secondary);transition:color var(--dur-fast),border-color var(--dur-fast),transform var(--dur-fast) var(--ease-enter)}
 .lang:active{transform:scale(.96)}
 @media (hover:hover){.lang:hover{color:var(--text-primary);border-color:var(--border-hover)}}
 .menu-btn{display:none}
@@ -239,9 +246,9 @@ a.card{display:block;transition:transform var(--dur-base) var(--ease-enter),box-
 .mnav nav{display:flex;flex-direction:column}
 .mnav nav a{height:52px;display:flex;align-items:center;gap:var(--space-3);font:var(--weight-semibold) var(--text-xl)/1 var(--font-display);border-bottom:1px solid var(--border-default)}
 .mnav nav a[aria-current]{color:var(--cw-ink)}
-.mnav-actions{display:grid;gap:var(--space-3);margin-top:var(--space-6)}
-.mnav-actions .btn{width:100%}
-.mnav-row{display:flex;gap:var(--space-2);margin-top:var(--space-3)}
+.mnav-dl{margin-top:var(--space-6)}
+.mnav-dl .btn{width:100%}
+.mnav-tools{margin-top:var(--space-4);display:flex;gap:var(--space-2);align-items:center}
 
 /* ---------------------------------------------------------------- sections */
 .sec{padding-block:var(--sec)}
@@ -571,15 +578,14 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--text-md)}
 @media (pointer:coarse){.foot-col a,.toc a,.doc-links a,.doc-links .soon{min-height:44px}}
 
 /* ---------------------------------------------------------------- narrower */
-@media (max-width:1100px){
-  .nav-links a{padding:0 var(--space-2)}
-  .head-actions .gh{display:none}
+/* a phone header: the brand and the menu button; the links and the tools move into the menu */
+@media (max-width:859.98px){
+  .nav-links,.site-header .bar>.head-actions{display:none}
+  .menu-btn{display:inline-flex;margin-inline-start:auto}
 }
+@media (min-width:860px){.mnav{display:none!important}}
 @media (max-width:960px){
   :root{--sec:96px;--head-gap:40px}
-  .nav-links,.head-actions .hide-m{display:none}
-  .menu-btn{display:inline-flex}
-  .menu-btn[hidden]{display:inline-flex!important;visibility:hidden}
   .t-display{font-size:var(--text-6xl)}
   .split>.l,.split>.r,.split.wide-r>.l,.split.wide-r>.r,.split.flip>.l,.split.flip>.r{grid-column:1/-1;order:0}
   .split>.r,.split.wide-r>.r,.split.flip>.r{margin-top:var(--space-12)}
@@ -604,7 +610,6 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--text-md)}
   .hero{padding-block:var(--space-12) var(--space-16)}
   .page-hero{padding-block:var(--space-12)}
   .actions .btn{width:100%}
-  .head-actions .lang .w{display:none}
   .stage{padding:var(--space-3);border-radius:var(--radius-lg)}
   .stage .art .d,.pic .d{display:none}.stage .art .p,.pic .p{display:block}
   .row{grid-template-columns:64px minmax(0,1fr) 96px;padding:0 var(--space-2);gap:var(--space-2)}
