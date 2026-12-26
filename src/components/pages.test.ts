@@ -43,7 +43,7 @@ import { leaves, textOf } from '@/lib/test-support'
 const render = (Page: () => ReactElement) => renderToStaticMarkup(createElement(Page))
 
 const HOME = { en: EnglishHome, id: IndonesianHome } as const
-/** The row of the plans' table whose paid cell is words: a hosted bot's exchange key is on the service, not at home. */
+/** The row of the plans' table whose paid cell is words: how a hosted bot's exchange key is kept is not designed yet. */
 const KEYS = { en: 'Keys sealed on your computer', id: 'Kunci tersegel di komputer Anda' } as const
 const PAGES = {
   en: { privacy: EnglishPrivacy, terms: EnglishTerms, risk: EnglishRisk, download: EnglishDownload, docs: EnglishDocs, pricing: EnglishPricing },
