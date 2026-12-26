@@ -409,6 +409,9 @@ for (const width of [390, FOLD - 1, FOLD, 1280, 1440]) for (const theme of THEME
       for (const c of ['lang', 'theme-btn', 'gh']) if (f.cls.split(' ').includes(c)) tips[c] = f.tip
     }
     check(tips.lang === `"${w.lang[2]}"` && tips['theme-btn'] === `"${w.theme[theme]}"` && tips.gh === '"GitHub"', `${tag} tooltips on focus ${JSON.stringify(tips)}`)
+    // the picture shows the header at rest: no focus ring or tooltip left from the walk above
+    await evaluate(() => document.activeElement?.blur())
+    await wait(100)
     if (path === '/en' || path === '/id') await picture(`header-standard-${lang}-${width}-${theme}`, '.site-header')
   } else {
     check(JSON.stringify(h.barParts) === '["logo","icon-btn menu-btn"]', `${tag} phone bar: ${h.barParts.join(' | ')}`)
