@@ -1,7 +1,7 @@
 /*
  * SPDX-License-Identifier: LicenseRef-Efolusi-Reference-License
- * Copied from efolusi/efolusi at 757b67f113ea8c9454e91df41cc30185e06aad7c. Copyright (c) 2026 PT Efolusi Dunia Teknologi.
- * Licensed under the Efolusi Reference License, https://github.com/efolusi/efolusi/blob/757b67f113ea8c9454e91df41cc30185e06aad7c/LICENSE,
+ * Copied from efolusi/efolusi at 36a5e1210f00e1951cd7ae3181dc38491539212c. Copyright (c) 2026 PT Efolusi Dunia Teknologi.
+ * Licensed under the Efolusi Reference License, https://github.com/efolusi/efolusi/blob/36a5e1210f00e1951cd7ae3181dc38491539212c/LICENSE,
  * not under the license of this repository. It may stay, unchanged, in this repository and its forks;
  * it may not be used for another product, site or service.
  */
@@ -22,6 +22,9 @@ const language =
 
 export const webAnalytics =
   '**Statistik kunjungan:** Web Analytics milik Cloudflare berjalan di situs ini. Untuk setiap kunjungan halaman, sebuah skrip di browser Anda melaporkan kepada Cloudflare berapa lama halaman itu dimuat. Cloudflare mencatat alamat halaman tanpa bagian setelah tanda tanya (query string), halaman yang menautkannya, serta negara, browser, sistem operasi, dan jenis perangkat Anda. Web Analytics tidak memasang cookie dan tidak menyimpan apa pun di penyimpanan browser Anda. Cloudflare tidak memakainya untuk mengikuti Anda dari satu situs web ke situs web lain. Cloudflare menyimpan setiap kunjungan halaman selama 7 hari, lalu hanya sampel sekitar 10 persen. Cloudflare menampilkan kepada kami statistik enam bulan terakhir. Dasar pemrosesan: kepentingan yang sah, untuk melihat cara situs dipakai dan seberapa cepat situs dimuat.';
+
+export const googleAnalytics =
+  '**Google Analytics, hanya jika Anda setuju:** sebuah bilah di situs menanyakan apakah Google Analytics boleh berjalan. Sebelum Anda setuju, situs ini tidak memuat apa pun dari Google. Jika Anda setuju, tag Google di browser Anda mengirim ke Google, yang memproses data itu untuk kami, alamat dan judul setiap halaman yang Anda buka, halaman asal Anda, dan berapa lama halaman itu terbuka di depan Anda; saat Anda menggulir sampai akhir halaman, membuka tautan ke situs web lain, mengunduh file, mulai mengisi atau mengirim formulir, atau mencari di situs; serta browser, sistem operasi, jenis perangkat, ukuran layar, dan bahasa Anda. Google memakai alamat IP Anda untuk memperkirakan lokasi Anda (negara, wilayah, dan kota), lalu membuangnya; Google tidak menyimpan alamat IP itu. Tag ini memasang dua cookie di situs, _ga dan _ga_<id>, yang menyimpan pengenal acak untuk membedakan kunjungan, paling lama dua tahun. Fitur iklan dan Google signals dimatikan, sehingga data ini tidak dipakai untuk iklan dan tidak digabungkan dengan akun Google. Google menyimpan data ini selama **2 bulan**; angka total dalam laporan disimpan lebih lama. Dasar pemrosesan: persetujuan. Anda bisa menariknya kapan saja lewat **Pengaturan cookie** di bagian bawah setiap halaman: situs lalu menghapus cookie Google Analytics dan tidak memuat Google Analytics lagi. [Add-on browser](https://tools.google.com/dlpage/gaoptout) dari Google memblokir Google Analytics di semua situs web.';
 
 export const terms = {
   updated: LEGAL_UPDATED,

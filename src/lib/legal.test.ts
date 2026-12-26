@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { LOCALES, type Locale } from './copy'
@@ -7,9 +8,19 @@ import * as baseId from './legal-base-id.js'
 import { leaves } from './test-support'
 
 // The base text is copied from efolusi/efolusi at one commit and not edited here (its docs/legal-base.md, step 1).
-const BASE_COMMIT = '757b67f113ea8c9454e91df41cc30185e06aad7c'
+const BASE_COMMIT = '36a5e1210f00e1951cd7ae3181dc38491539212c'
 const BASE = { en: baseEn, id: baseId } as const
 const COPIES = ['legal-base-en.js', 'legal-base-id.js', 'legal-compose.js', 'legal-inline.js']
+// The git blob ids of the upstream files at BASE_COMMIT, read from the GitHub contents API of efolusi/efolusi.
+const UPSTREAM_BLOBS: Record<string, string> = {
+  'legal-base-en.js': '7bb5aa18bb96ed387098b5378b1e0816a941fbe6',
+  'legal-base-id.js': '719060e120c99f9fe83df3a3b67c7bb0ad4f4685',
+  'legal-compose.js': 'c920f1bbfa9c135dc3dc2e095f748e288ebf5405',
+  'legal-inline.js': '3cc386afc5b40d6b8f35e23db713e6eacf33bc55',
+}
+/** The git blob id of some bytes, as `git hash-object` computes it. */
+const blobId = (bytes: Buffer) =>
+  createHash('sha1').update(Buffer.concat([Buffer.from(`blob ${bytes.length}\0`), bytes])).digest('hex')
 
 describe('the copies of the base text', () => {
   it.each(COPIES)('%s starts with the licence header and the commit it was copied from', (file) => {
@@ -18,6 +29,13 @@ describe('the copies of the base text', () => {
     expect(head).toContain(`Copied from efolusi/efolusi at ${BASE_COMMIT}. Copyright (c) 2026 PT Efolusi Dunia Teknologi.`)
     expect(head).toContain(`https://github.com/efolusi/efolusi/blob/${BASE_COMMIT}/LICENSE`)
     expect(head).toContain('it may not be used for another product, site or service.')
+  })
+
+  it.each(COPIES)('%s after its header equals the upstream file at the pinned commit, byte for byte', (file) => {
+    const bytes = readFileSync(`src/lib/${file}`)
+    let offset = 0
+    for (let line = 0; line < 7; line++) offset = bytes.indexOf(0x0a, offset) + 1
+    expect(blobId(bytes.subarray(offset))).toBe(UPSTREAM_BLOBS[file])
   })
 
   it('the README names every copy and says the licence that covers it', () => {
@@ -191,13 +209,10 @@ describe.each(LOCALES)("Cuwan's privacy notice and the site's code (%s)", (lang)
   })
 })
 
-// The site has no consent bar, so it runs no Google Analytics and its notice must not describe it.
+// The site has no consent bar, so it runs no Google Analytics and its notice must not describe it. The base keeps
+// its googleAnalytics item (the copies stay unchanged); Cuwan's part never puts it in a list.
 describe.each(LOCALES)('Google Analytics stays out of the privacy notice (%s)', (lang) => {
   it('the privacy page names no Google Analytics', () => {
     expect(JSON.stringify(LEGAL[lang].privacy)).not.toContain('Google Analytics')
-  })
-
-  it('the copied base text names no Google', () => {
-    expect(readFileSync(`src/lib/legal-base-${lang}.js`, 'utf8')).not.toContain('Google')
   })
 })
