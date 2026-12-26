@@ -165,7 +165,8 @@ p code,li code,td code,.t-small code{font-size:.9em;padding:1px 6px;border-radiu
 /* a name for a control that shows only an icon: title gives it on hover, this on keyboard focus */
 [data-tip]{position:relative}
 [data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;top:calc(100% + var(--space-2));inset-inline-end:0;z-index:20;white-space:nowrap;padding:var(--space-1) var(--space-2);border-radius:var(--radius-sm);background:var(--text-primary);color:var(--surface-card);font:var(--weight-medium) var(--text-xs)/1.4 var(--font-sans);pointer-events:none}
-.theme-btn .moon{display:none}.theme-btn[data-mode="dark"] .moon{display:block}.theme-btn[data-mode="dark"] .sun{display:none}
+/* the switch draws the theme a press goes to: a moon on a light page, a sun on a dark one */
+.theme-btn .sun{display:none}.theme-btn[data-mode="dark"] .sun{display:block}.theme-btn[data-mode="dark"] .moon{display:none}
 
 /* badges: Meridian Badge, always a glyph and a word */
 .badge{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:var(--radius-full);font:var(--weight-semibold) var(--text-xs)/1 var(--font-sans);white-space:nowrap;flex-shrink:0}
@@ -244,8 +245,9 @@ a.card{display:block;transition:transform var(--dur-base) var(--ease-enter),box-
 .menu-btn{display:none}
 .mnav{border-top:1px solid var(--border-default);background:var(--surface-page);padding:var(--space-4) 0 var(--space-6)}
 .mnav nav{display:flex;flex-direction:column}
-.mnav nav a{height:52px;display:flex;align-items:center;gap:var(--space-3);font:var(--weight-semibold) var(--text-xl)/1 var(--font-display);border-bottom:1px solid var(--border-default)}
-.mnav nav a[aria-current]{color:var(--cw-ink)}
+/* the phone menu rows: plain links, a divider under each, the current page in semibold only */
+.mnav nav a{min-height:52px;display:flex;align-items:center;padding:14px 4px;font:var(--weight-regular) 17px/1.4 var(--font-sans);color:var(--text-primary);background:none;border-bottom:1px solid var(--border-default)}
+.mnav nav a[aria-current]{font-weight:var(--weight-semibold);color:var(--text-primary)}
 .mnav-dl{margin-top:var(--space-6)}
 .mnav-dl .btn{width:100%}
 .mnav-tools{margin-top:var(--space-4);display:flex;gap:var(--space-2);align-items:center}

@@ -160,6 +160,17 @@ describe('the header', () => {
     expect(rule(':root')).toMatch(/--header-h:76px/)
   })
 
+  it('draws the phone menu rows as plain links with a divider, the current one semibold only', () => {
+    const row = rule('.mnav nav a')
+    for (const want of [/min-height:52px/, /padding:14px 4px/, /17px/, /var\(--weight-regular\)/, /color:var\(--text-primary\)/, /background:none/, /border-bottom:1px solid var\(--border-default\)/]) expect(row).toMatch(want)
+    expect(rule('.mnav nav a[aria-current]')).toBe('font-weight:var(--weight-semibold);color:var(--text-primary)')
+  })
+
+  it('draws the theme a press goes to: the moon on a light page, the sun on a dark one', () => {
+    expect(rule('.theme-btn .sun')).toBe('display:none')
+    expect(rule('.theme-btn[data-mode="dark"] .sun')).toBe('display:block')
+  })
+
   it('stays on top of the page as it scrolls, and an anchor lands below it', () => {
     expect(rule('.site-header')).toMatch(/position:sticky/)
     expect(rule('.site-header')).toMatch(/background:var\(--surface-page\)/)

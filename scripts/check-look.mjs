@@ -128,7 +128,10 @@ const M = {
     const bar = document.querySelector('.site-header .bar')
     const navs = [...document.querySelectorAll('.site-header nav')].filter(shown).map((n) => [...n.querySelectorAll('a')].map((a) => ({ text: a.textContent.trim(), href: a.getAttribute('href'), h: a.getBoundingClientRect().height, w: a.getBoundingClientRect().width })))
     const menu = document.querySelector('.site-header .menu-btn')
+    const th = document.querySelector('.site-header .bar .theme-btn')
     const panel = document.getElementById('mnav')
+    const links = shown(panel) ? [...panel.querySelectorAll('nav a')].map((a) => { const st = getComputedStyle(a); return { h: a.getBoundingClientRect().height, icons: a.querySelectorAll('svg').length, ground: st.backgroundColor, divider: `${st.borderBottomWidth} ${st.borderBottomStyle}`, weight: Number(st.fontWeight), current: a.getAttribute('aria-current') } }) : []
+    const icon = th && shown(th) ? [...th.querySelectorAll('span')].filter(shown).map((e) => e.className) : []
     const rows = shown(panel) ? [...panel.querySelectorAll('nav a, .mnav-dl a, .mnav-tools > *')].filter(shown).map(box) : []
     const wrap = shown(panel) ? panel.querySelector('.wrap') : null
     const inner = wrap ? wrap.getBoundingClientRect().width - parseFloat(getComputedStyle(wrap).paddingLeft) - parseFloat(getComputedStyle(wrap).paddingRight) : 0
@@ -141,6 +144,8 @@ const M = {
       expanded: menu?.getAttribute('aria-expanded'),
       barParts: [...bar.children].filter(shown).map((e) => e.className),
       rows,
+      links,
+      icon,
       inner,
       hiddenControls: [...document.querySelectorAll('.site-header a, .site-header button')].filter((e) => e.hasAttribute('hidden') || e.closest('[aria-hidden="true"]')).length,
     }
@@ -332,6 +337,7 @@ for (const width of [390, 1280, 1440]) for (const theme of THEMES) for (const pa
       check(gaps.every((g) => near(g, 8)), `${tag} gaps ${gaps.map((g) => g.toFixed(1)).join(' ')}, 8 each`)
     }
     check(!h.menu, `${tag} no menu button at ${width}`)
+    check(JSON.stringify(h.icon) === JSON.stringify([theme === 'light' ? 'moon' : 'sun']), `${tag} theme switch draws the theme it goes to: ${h.icon}`)
     // the tooltip on keyboard focus: Tab on through the header to each tool
     const tips = {}
     for (let i = 0; i < 16 && Object.keys(tips).length < 3; i++) {
@@ -353,6 +359,12 @@ for (const width of [390, 1280, 1440]) for (const theme of THEMES) for (const pa
     const kinds = h.rows.map((t) => t.cls)
     const want = [...w.nav.map(() => ''), 'dl', 'lang', 'theme-btn', 'gh']
     check(JSON.stringify(kinds.map((k) => (want.includes(k) ? k : ''))) === JSON.stringify(want), `${tag} menu order ${kinds.join(' ')}`)
+    const cur = path.replace(/^\/(en|id)/, '')
+    for (const [i, l] of h.links.entries()) {
+      check(l.h >= 52 - TOL && l.icons === 0 && /rgba\(0, 0, 0, 0\)|transparent/.test(l.ground) && l.divider === '1px solid', `${tag} menu row ${i}: ${l.h} px, ${l.icons} icons, ground ${l.ground}, divider ${l.divider}`)
+      const isCur = w.nav[i][1] === cur
+      check(isCur ? l.current === 'page' && l.weight >= 600 : !l.current && l.weight < 600, `${tag} menu row ${i} current ${l.current} weight ${l.weight}`)
+    }
     const dl = h.rows.find((t) => t.cls === 'dl'), tools = h.rows.filter((t) => ['lang', 'theme-btn', 'gh'].includes(t.cls))
     check(!!dl && near(dl.w, h.inner) && dl.text === w.dl, `${tag} Download full width ${dl?.w} of ${h.inner}`)
     check(tools.length === 3 && tools.every((t) => near(t.top, tools[0].top)) && tools.every((t) => t.top > dl.top), `${tag} language, theme and GitHub in one row under Download`)
