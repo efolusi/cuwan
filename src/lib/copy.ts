@@ -142,7 +142,7 @@ export type Dictionary = {
       regions: { install: string; skill: string; brew: string; source: string; doctor: string; key: string }
       copy: { label: string; done: string; failed: string; doneStatus: string }
     }
-    /** The paid parts not built yet, under a "Coming soon" label, with no price, date or sign-up. */
+    /** The apps and the paid plan, not built yet, under a "Coming soon" label, with no price, date or sign-up. */
     later: string
     /** The code is public, under its licence. */
     open: string
@@ -179,7 +179,7 @@ export type Dictionary = {
     close: { title: string; lede: string; source: string }
   }
   /** Every part that is not built yet, each shown only with the "Coming soon" label. */
-  soon: { web: SoonPart; apps: SoonPart; hosted: SoonPart; windows: string }
+  soon: { web: SoonPart; apps: SoonPart; hosted: SoonPart; sync: SoonPart; windows: string }
   download: {
     title: string
     lede: string
@@ -202,6 +202,8 @@ export type Dictionary = {
     plans: string
     free: { name: string; price: string; points: string[] }
     paid: { name: string; lede: string }
+    /** The table of the two plans: its heading, which also names it, and the headings of its two groups of rows. */
+    compare: { title: string; computer: string; apps: string }
     licence: { title: string; body: string; cta: string }
   }
   /** The title and description of each page for search engines and AI answers: a title of 60 characters at most
@@ -274,7 +276,7 @@ export const copy: Record<Locale, Dictionary> = {
         },
         copy: { label: 'Copy', done: 'Copied', failed: 'Copy failed', doneStatus: 'Install command copied' },
       },
-      later: 'Coming soon: paid apps for the phone and the web, and hosted bots that keep running while your computer is off.',
+      later: 'Coming soon: free web and phone apps for the bots on your own computer, and a paid plan with hosted bots and sync.',
       open: 'The code is public on GitHub under AGPL-3.0, so you can read every line that places an order with your keys.',
       release: {
         cta: 'Download Cuwan v1.0.1',
@@ -407,7 +409,7 @@ export const copy: Record<Locale, Dictionary> = {
           },
           {
             title: 'What does the paid plan add?',
-            body: 'Hosted bots, a web app and an iPhone and iPad app: Coming soon, as the paid plan. The command line stays free and complete.',
+            body: 'Bots that keep running while your computer is off, and your bots and history on all your devices: Coming soon. The web app and the iPhone and iPad app are free for bots on your own computer: Coming soon. The command line stays free and complete.',
           },
         ],
       },
@@ -418,9 +420,10 @@ export const copy: Record<Locale, Dictionary> = {
       },
     },
     soon: {
-      web: { name: 'Web app', body: 'Your bots, orders and positions in the browser.' },
-      apps: { name: 'iPhone and iPad app', body: 'Your bots on your phone.' },
+      web: { name: 'Web app', body: 'Your bots, orders and positions in the browser. Free for bots on your own computer.' },
+      apps: { name: 'iPhone and iPad app', body: 'Your bots on your phone. Free for bots on your own computer.' },
       hosted: { name: 'Hosted bots', body: 'A bot that keeps running while your computer is off.' },
+      sync: { name: 'Sync', body: 'Your bots and history on all your devices. Exchange keys are not synced.' },
       windows: 'Windows',
     },
     download: {
@@ -476,7 +479,7 @@ export const copy: Record<Locale, Dictionary> = {
     },
     pricing: {
       title: 'The command line is free',
-      lede: 'Every grid, guard and check runs in the free command line, with no sign-up. The paid plan, Coming soon, adds what needs a server or a phone.',
+      lede: 'Every grid, guard and check runs in the free command line, with no sign-up. The paid plan, Coming soon, adds bots that keep running while your computer is off, and sync.',
       plans: 'Plans',
       free: {
         name: 'Command line',
@@ -489,7 +492,8 @@ export const copy: Record<Locale, Dictionary> = {
           'macOS and Linux, amd64 and arm64',
         ],
       },
-      paid: { name: 'Paid plan', lede: 'Coming soon: a bot that keeps running while your computer is off, and your bots on the web and the phone.' },
+      paid: { name: 'Paid plan', lede: 'Coming soon: a bot that keeps running while your computer is off, and your bots and history on all your devices.' },
+      compare: { title: 'Compare the plans', computer: 'On your computer', apps: 'Apps and services' },
       licence: {
         title: 'Building Cuwan into your product?',
         body: "Cuwan is free for any purpose, at home or at work. If you change it and give it to others, or let them use it over a network, you share your version's source under AGPL-3.0. A commercial licence is there for a closed-source product.",
@@ -507,7 +511,7 @@ export const copy: Record<Locale, Dictionary> = {
       },
       pricing: {
         title: 'Pricing: the command line is free',
-        description: 'The Cuwan command line is free and open source under AGPL-3.0, with no sign-up. The paid plan with hosted bots and apps for web and phone: Coming soon.',
+        description: 'The Cuwan command line is free and open source under AGPL-3.0, with no sign-up. Free web and phone apps: Coming soon. Paid hosted bots: Coming soon.',
       },
       risk: {
         title: 'Risk: what a grid bot can lose',
@@ -636,7 +640,7 @@ export const copy: Record<Locale, Dictionary> = {
         },
         copy: { label: 'Salin', done: 'Disalin', failed: 'Gagal menyalin', doneStatus: 'Perintah pemasangan disalin' },
       },
-      later: 'Segera hadir: aplikasi ponsel dan web berbayar, serta bot terhosting yang tetap berjalan saat komputer Anda mati.',
+      later: 'Segera hadir: aplikasi web dan ponsel gratis untuk bot di komputer Anda, serta paket berbayar dengan bot terhosting dan sinkronisasi.',
       open: 'Kodenya terbuka di GitHub dengan lisensi AGPL-3.0, jadi setiap baris yang menempatkan order dengan kunci Anda bisa dibaca.',
       release: {
         cta: 'Unduh Cuwan v1.0.1',
@@ -769,7 +773,7 @@ export const copy: Record<Locale, Dictionary> = {
           },
           {
             title: 'Apa yang ditambahkan paket berbayar?',
-            body: 'Bot terhosting, aplikasi web, serta aplikasi iPhone dan iPad: segera hadir, sebagai paket berbayar. Baris perintah tetap gratis dan lengkap.',
+            body: 'Bot yang tetap berjalan saat komputer Anda mati, serta bot dan riwayat Anda di semua perangkat: segera hadir. Aplikasi web serta aplikasi iPhone dan iPad gratis untuk bot di komputer Anda sendiri: segera hadir. Command line tetap gratis dan lengkap.',
           },
         ],
       },
@@ -780,9 +784,10 @@ export const copy: Record<Locale, Dictionary> = {
       },
     },
     soon: {
-      web: { name: 'Aplikasi web', body: 'Bot, order, dan posisi Anda di browser.' },
-      apps: { name: 'Aplikasi iPhone dan iPad', body: 'Bot Anda di ponsel.' },
+      web: { name: 'Aplikasi web', body: 'Bot, order, dan posisi Anda di browser. Gratis untuk bot di komputer Anda sendiri.' },
+      apps: { name: 'Aplikasi iPhone dan iPad', body: 'Bot Anda di ponsel. Gratis untuk bot di komputer Anda sendiri.' },
       hosted: { name: 'Bot terhosting', body: 'Bot yang tetap berjalan saat komputer Anda mati.' },
+      sync: { name: 'Sinkronisasi', body: 'Bot dan riwayat Anda di semua perangkat. Kunci bursa tidak disinkronkan.' },
       windows: 'Windows',
     },
     download: {
@@ -796,7 +801,7 @@ export const copy: Record<Locale, Dictionary> = {
           body: 'Memasang ke `/usr/local/bin` jika Anda bisa menulis di sana, jika tidak ke `~/.local/bin`, dan tidak pernah menjalankan `sudo`. Skrip ini membutuhkan OpenSSL 3 atau perl, serta `sha256sum` atau `shasum`.',
         },
         brew: { title: 'Homebrew', body: 'Formula di `sgnd/tap` mengambil arsip v1.0.1 untuk Mac atau mesin Linux Anda. Perbarui dengan `brew upgrade cuwan`.' },
-        source: { title: 'Dari kode sumber', body: 'Bangun sendiri dengan Go; seluruh baris perintah sekitar 5.300 baris, cukup kecil untuk dibaca dalam satu sore.' },
+        source: { title: 'Dari kode sumber', body: 'Bangun sendiri dengan Go; seluruh command line sekitar 5.300 baris, cukup kecil untuk dibaca dalam satu sore.' },
       },
       files: {
         title: 'File rilis',
@@ -821,7 +826,7 @@ export const copy: Record<Locale, Dictionary> = {
       first: { title: 'Perintah pertama', lede: 'Dari pemasangan baru sampai bot yang bertanya kepada Anda sebelum dimulai.', bar: 'README, First commands' },
       parts: {
         title: 'Dokumentasi per bagian',
-        cli: 'Baris perintah',
+        cli: 'Command line',
         install: 'Pemasangan',
         commands: 'Perintah dan jalan pertama',
         security: 'Yang mengakhiri loop live',
@@ -837,11 +842,11 @@ export const copy: Record<Locale, Dictionary> = {
       },
     },
     pricing: {
-      title: 'Baris perintahnya gratis',
-      lede: 'Setiap grid, pengaman, dan pemeriksaan berjalan di baris perintah gratis, tanpa pendaftaran. Paket berbayar, segera hadir, menambahkan yang membutuhkan server atau ponsel.',
+      title: 'Command line gratis',
+      lede: 'Setiap grid, pengaman, dan pemeriksaan berjalan di command line gratis, tanpa pendaftaran. Paket berbayar, segera hadir, menambahkan bot yang tetap berjalan saat komputer Anda mati, serta sinkronisasi.',
       plans: 'Paket',
       free: {
-        name: 'Baris perintah',
+        name: 'Command line',
         price: 'Gratis',
         points: [
           'Bot grid di Binance spot dan futures USD-M',
@@ -851,7 +856,8 @@ export const copy: Record<Locale, Dictionary> = {
           'macOS dan Linux, amd64 dan arm64',
         ],
       },
-      paid: { name: 'Paket berbayar', lede: 'Segera hadir: bot yang tetap berjalan saat komputer Anda mati, serta bot Anda di web dan ponsel.' },
+      paid: { name: 'Paket berbayar', lede: 'Segera hadir: bot yang tetap berjalan saat komputer Anda mati, serta bot dan riwayat Anda di semua perangkat.' },
+      compare: { title: 'Bandingkan paket', computer: 'Di komputer Anda', apps: 'Aplikasi dan layanan' },
       licence: {
         title: 'Membangun Cuwan ke dalam produk Anda?',
         body: 'Cuwan gratis untuk tujuan apa pun, di rumah atau di kantor. Jika Anda mengubahnya dan memberikannya kepada orang lain, atau membiarkan mereka memakainya lewat jaringan, Anda membagikan kode versi Anda dengan lisensi AGPL-3.0. Lisensi komersial tersedia untuk produk sumber tertutup.',
@@ -868,8 +874,8 @@ export const copy: Record<Locale, Dictionary> = {
         description: 'Mulai dengan Cuwan: pasang, jalankan perintah pertama dari doctor sampai simulasi, baca 24 perintah v1.0.1, dan tambahkan skill untuk agen AI Anda.',
       },
       pricing: {
-        title: 'Harga: baris perintahnya gratis',
-        description: 'Baris perintah Cuwan gratis dan open source (AGPL-3.0), tanpa pendaftaran. Paket berbayar dengan bot terhosting, aplikasi web dan ponsel: segera hadir.',
+        title: 'Harga: command line gratis',
+        description: 'Command line Cuwan gratis dan open source (AGPL-3.0), tanpa pendaftaran. Aplikasi web dan ponsel gratis: segera hadir. Bot terhosting berbayar: segera hadir.',
       },
       risk: {
         title: 'Risiko: yang bisa hilang dengan bot grid',
@@ -892,7 +898,7 @@ export const copy: Record<Locale, Dictionary> = {
       agents: 'Untuk agen AI',
       security: 'Keamanan',
       legal: 'Legal',
-      note: '© 2026 PT Efolusi Dunia Teknologi. Baris perintah Cuwan adalah perangkat lunak bebas dengan lisensi AGPL-3.0. Cuwan adalah perangkat lunak, bukan nasihat investasi. Nama dan logo produk adalah merek dagang pemiliknya.',
+      note: '© 2026 PT Efolusi Dunia Teknologi. Command line Cuwan adalah perangkat lunak bebas dengan lisensi AGPL-3.0. Cuwan adalah perangkat lunak, bukan nasihat investasi. Nama dan logo produk adalah merek dagang pemiliknya.',
       star: 'Bintangi di GitHub',
     },
     notFound: {
@@ -902,7 +908,7 @@ export const copy: Record<Locale, Dictionary> = {
     },
     riskPage: {
       title: 'Risiko',
-      lede: `Cuwan adalah perangkat lunak yang menempatkan order di bursa. Baca halaman ini sebelum menjalankannya dengan uang sungguhan. Isinya ditulis dari kode baris perintah pada commit ${CHECKED_COMMIT}.`,
+      lede: `Cuwan adalah perangkat lunak yang menempatkan order di bursa. Baca halaman ini sebelum menjalankannya dengan uang sungguhan. Isinya ditulis dari kode command line pada commit ${CHECKED_COMMIT}.`,
       sections: [
         {
           title: 'Apa itu Cuwan, dan apa yang bukan',

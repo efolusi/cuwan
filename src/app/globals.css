@@ -1,5 +1,5 @@
 /*
- * The Cuwan site: one system for every page, from Meridian 2.18.0 tokens only. The one hex value is the mark's own
+ * The Cuwan site: one system for every page, from Meridian 2.19.0 tokens only. The one hex value is the mark's own
  * soft green (--logo-*), which the brand fixes and Meridian does not hold.
  * Cuwan's accent is Meridian's success green, the colour of a buy that filled; sell orders take the copper of the
  * brand ramp, so a grid reads green below the price and copper above it, never red: red stays for loss and danger.
@@ -112,7 +112,8 @@
 }}
 
 /* ---------------------------------------------------------------- base */
-*{box-sizing:border-box;margin:0;padding:0}
+/* In the base layer, which is under Meridian's: outside every layer the reset would take each Meridian component's padding. */
+@layer base{*{box-sizing:border-box;margin:0;padding:0}}
 [hidden]{display:none!important}
 /* A control that waits for the script keeps its box, so nothing moves when it shows. */
 .cpy[hidden]{display:inline-flex!important;visibility:hidden}
@@ -251,6 +252,7 @@ a.card{display:block;transition:transform var(--dur-base) var(--ease-enter),box-
 .sec-head{max-width:792px}
 .sec-head .t-lead,h2+.t-lead{margin-top:var(--space-4)}
 .sec-body{margin-top:var(--head-gap)}
+.sec-head .actions,.split>.r>p+.actions{margin-top:var(--space-6)}
 .split{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap);align-items:center}
 .split>.l{grid-column:1/span 5}.split>.r{grid-column:7/span 6}
 .split.wide-r>.l{grid-column:1/span 5}.split.wide-r>.r{grid-column:6/span 7}
@@ -446,17 +448,14 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--text-md)}
 @media (prefers-reduced-motion:no-preference){.faq details[open] .a{animation:faq-in 180ms var(--ease-enter)}}
 @keyframes faq-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 @media (hover:hover){.faq summary:hover svg{color:var(--text-primary)}}
-.faq-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gap)}
-.faq-grid>.sec-head{grid-column:1/span 4}.faq-grid>.faq{grid-column:6/span 7}
-.close{text-align:center}
-.close .wrap{display:flex;flex-direction:column;align-items:center}
+/* the closing call is one head row: the mark, heading and lead on the left; the command and both buttons on the right */
 .close .mark-big{width:72px;height:72px;border-radius:var(--radius-lg);display:flex;align-items:center;justify-content:center;background:var(--band-raised);color:var(--band-accent);border:1px solid var(--band-edge)}
 .close .mark-big svg{width:44px;height:44px}
 .close .mark-big .mark-plain{color:inherit}
-.close h2{margin-top:var(--space-6);max-width:840px}
-.close .t-lead{margin-top:var(--space-4);max-width:640px}
-.close .quiet{margin-top:var(--space-8);width:min(760px,100%);text-align:start}
-.close .actions{justify-content:center;margin-top:var(--space-6)}
+.close h2{margin-top:var(--space-6)}
+.close .t-lead{margin-top:var(--space-4)}
+.close .actions{margin-top:var(--space-6)}
+@media (min-width:961px){.close .split>.l{grid-column:1/span 6}.close .split>.r{grid-column:8/span 5}}
 
 /* ---------------------------------------------------------------- footer */
 .site-footer{padding:var(--space-16) 0 var(--space-10);border-top:1px solid var(--border-default);background:var(--surface-subtle)}
@@ -506,8 +505,14 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--text-md)}
 .cmd-groups ul{list-style:none;display:grid;gap:var(--space-2);margin-top:var(--space-4)}
 .cmd-groups li{font:var(--text-sm)/1.4 var(--font-mono);color:var(--text-secondary)}
 .plans{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gap)}
-.plans .free{grid-column:span 5}.plans .later{grid-column:span 7}
+.plans .free{grid-column:span 5}.plans .later{grid-column:span 7;align-self:start}
 .plan-name{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)}
+/* the table of the plans is Meridian's FeatureMatrix, with the site's green for the chosen plan and its soon badge */
+.sec.compare{padding-top:0}
+/* The table shows every row: Meridian's 80vh cap would scroll it inside the page with no cue that there is more. */
+.compare .ef-matrix__scroll{max-height:none}
+.compare .ef-matrix{--accent-subtle:var(--cw-subtle);--accent-subtle-border:var(--cw-subtle-edge);--accent-subtle-fg:var(--cw-ink)}
+.compare .ef-badge--soon{height:24px;padding:0 10px;border-color:var(--soon-edge);background:var(--soon-bg);color:var(--soon-ink)}
 .price{font:700 var(--text-6xl)/1 var(--font-display);letter-spacing:var(--tracking-display);margin-top:var(--space-6)}
 .price small{font:var(--weight-medium) var(--text-lg)/1 var(--font-sans);letter-spacing:0;color:var(--text-muted);margin-inline-start:var(--space-2)}
 .ticks{list-style:none;display:grid;gap:var(--space-3);margin-top:var(--space-6)}
@@ -581,7 +586,6 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--text-md)}
   .exits,.paid,.ways,.risk-sum{grid-template-columns:minmax(0,1fr)}
   .venues,.docs-groups{grid-template-columns:minmax(0,1fr)}
   .cmd-groups{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .faq-grid>.sec-head,.faq-grid>.faq{grid-column:1/-1}
   .plans .free,.plans .later{grid-column:1/-1}
   .foot-brand{grid-column:1/-1}
   .foot-col{grid-column:span 4}

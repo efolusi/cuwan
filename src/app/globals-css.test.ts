@@ -80,6 +80,24 @@ describe('the Meridian stylesheets the site loads', () => {
     })
   }
 
+  // A reset outside every layer beats every layered rule, so it would take the padding of each Meridian component.
+  it('keeps the reset of margin and padding in a layer under Meridian', () => {
+    const resets = [...css.matchAll(/^(.*)\*\{[^}]*\bpadding:0\b[^}]*\}/gm)].map((m) => m[1])
+    expect(resets).toEqual(['@layer base{'])
+  })
+
+  it('lets the table of the plans show every row, without the height cap of the component', () => {
+    expect(css).toMatch(/^\.compare \.ef-matrix__scroll\{max-height:none\}$/m)
+  })
+
+  it('keeps a button under its paragraph in the right column of a split section', () => {
+    expect(css).toMatch(/^\.sec-head \.actions,\.split>\.r>p\+\.actions\{margin-top:var\(--space-6\)\}$/m)
+  })
+
+  it('ends the card of the paid plan at its content, not at the height of the free one', () => {
+    expect(css).toMatch(/\.plans \.later\{grid-column:span 7;align-self:start\}/)
+  })
+
   it('imports the stylesheet of every Meridian component a file imports, in that file', () => {
     // Icons have no stylesheet of their own (icons/Icon.js, icons/<name>.js).
     const deep = sources().flatMap(([path, text]) =>

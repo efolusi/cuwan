@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import Link from 'next/link'
+import '@efolusi/meridian/marketing/FeatureMatrix.css'
+import { FeatureMatrix } from '@efolusi/meridian/marketing/FeatureMatrix.js'
 import { BREW_COMMAND, GUIDE_FILES, INSTALL_COMMAND, PATHS, RELEASE_FILES, RELEASE_URL, RELEASE_VERSION, REPO_URL, SOURCE_COMMAND, type Dictionary } from '@/lib/copy'
 import { Icon } from './Icon'
 import { Inline } from './Inline'
@@ -69,8 +71,8 @@ export function DownloadPage({ t }: { t: Dictionary }) {
           </div>
         </section>
         <section className="sec sunken" aria-labelledby="files-h">
-          <div className="wrap split">
-            <div className="l">
+          <div className="wrap">
+            <div className="sec-head">
               <h2 className="t-h2" id="files-h">
                 {d.files.title}
               </h2>
@@ -84,7 +86,7 @@ export function DownloadPage({ t }: { t: Dictionary }) {
                 </a>
               </div>
             </div>
-            <div className="r">
+            <div className="sec-body">
               <ul className="files">
                 {RELEASE_FILES.map((f) => (
                   <li key={f}>
@@ -102,15 +104,15 @@ export function DownloadPage({ t }: { t: Dictionary }) {
           </div>
         </section>
         <section className="sec" aria-labelledby="after-h">
-          <div className="wrap split">
-            <div className="l">
+          <div className="wrap">
+            <div className="sec-head">
               <h2 className="t-h2" id="after-h">
                 {d.after.title}
               </h2>
               <p className="t-lead">{d.after.lede}</p>
               <p className="t-small after-watch">{d.watch}</p>
             </div>
-            <div className="r">
+            <div className="sec-body">
               <ol className="steps">
                 <li>
                   <div>
@@ -294,6 +296,59 @@ export function DocsPage({ t }: { t: Dictionary }) {
   )
 }
 
+/**
+ * The two plans side by side. Its rows are the points and parts of the two cards above, in the same words: what the
+ * free command line does today comes with both.
+ * The web and phone apps come with both, and hosted bots and sync with the paid plan; none is built yet.
+ */
+function PlanMatrix({ t }: { t: Dictionary }) {
+  const p = t.pricing
+  return (
+    <FeatureMatrix
+      lang={t.lang}
+      label={p.compare.title}
+      plans={[
+        { id: 'free', name: p.free.name, note: p.free.price },
+        { id: 'paid', name: p.paid.name, note: t.badge.soon },
+      ]}
+      groups={[
+        { id: 'computer', label: p.compare.computer },
+        { id: 'apps', label: p.compare.apps },
+      ]}
+      features={[
+        ...p.free.points.map((point) => ({ id: point, name: point, group: 'computer', values: { free: true, paid: true } })),
+        ...[t.soon.web, t.soon.apps, t.soon.hosted, t.soon.sync].map((part) => ({
+          id: part.name,
+          name: part.name,
+          note: part.body,
+          group: 'apps',
+          values: { free: part === t.soon.web || part === t.soon.apps ? 'soon' : false, paid: 'soon' },
+        })),
+      ]}
+    />
+  )
+}
+
+/** The parts of a plan that are not built yet, each with its badge. */
+function LaterList({ t, parts }: { t: Dictionary; parts: Array<[string, { name: string; body: string }]> }) {
+  return (
+    <ul className="later-list">
+      {parts.map(([icon, part]) => (
+        <li key={part.name}>
+          <span className="disc disc-soon">
+            <Icon name={icon} size={24} />
+          </span>
+          <div>
+            <b>{part.name}</b>
+            <p className="t-small">{part.body}</p>
+          </div>
+          <SoonBadge t={t} />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 export function PricingPage({ t }: { t: Dictionary }) {
   const p = t.pricing
   const base = PATHS[t.lang]
@@ -325,6 +380,13 @@ export function PricingPage({ t }: { t: Dictionary }) {
                     </li>
                   ))}
                 </ul>
+                <LaterList
+                  t={t}
+                  parts={[
+                    ['layout-dashboard', t.soon.web],
+                    ['smartphone', t.soon.apps],
+                  ]}
+                />
                 <div className="actions">
                   <Link className="btn btn-primary" href={`${base}/download`} prefetch={false}>
                     <Icon name="download" size={18} />
@@ -338,27 +400,26 @@ export function PricingPage({ t }: { t: Dictionary }) {
                   <SoonBadge t={t} />
                 </div>
                 <p className="t-body">{p.paid.lede}</p>
-                <ul className="later-list">
-                  {(
-                    [
-                      ['cloud', t.soon.hosted],
-                      ['layout-dashboard', t.soon.web],
-                      ['smartphone', t.soon.apps],
-                    ] as const
-                  ).map(([icon, part]) => (
-                    <li key={part.name}>
-                      <span className="disc disc-soon">
-                        <Icon name={icon} size={24} />
-                      </span>
-                      <div>
-                        <b>{part.name}</b>
-                        <p className="t-small">{part.body}</p>
-                      </div>
-                      <SoonBadge t={t} />
-                    </li>
-                  ))}
-                </ul>
+                <LaterList
+                  t={t}
+                  parts={[
+                    ['cloud', t.soon.hosted],
+                    ['refresh-cw', t.soon.sync],
+                  ]}
+                />
               </div>
+            </div>
+          </div>
+        </section>
+        <section className="sec compare" aria-labelledby="compare-h">
+          <div className="wrap">
+            <div className="sec-head">
+              <h2 className="t-h2" id="compare-h">
+                {p.compare.title}
+              </h2>
+            </div>
+            <div className="sec-body">
+              <PlanMatrix t={t} />
             </div>
           </div>
         </section>

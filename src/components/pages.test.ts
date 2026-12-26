@@ -288,12 +288,52 @@ describe.each(LOCALES)('every page (%s)', (lang: Locale) => {
     for (const part of [t.soon.web, t.soon.apps, t.soon.hosted]) expect(textOf(html)).toContain(part.name)
   })
 
+  it('puts the web and phone apps under the free plan and hosted bots and sync under the paid one, all Coming soon', () => {
+    const html = render(PAGES[lang].pricing)
+    const free = /<div class="card free">([\s\S]*?)<div class="card later">/.exec(html)?.[1] ?? ''
+    const later = /<div class="card later">([\s\S]*?)<\/ul><\/div>/.exec(html)?.[1] ?? ''
+    const names = (card: string) => [...card.matchAll(/<b>([\s\S]*?)<\/b>/g)].map((m) => textOf(m[1]))
+    expect(names(free)).toEqual([t.soon.web, t.soon.apps].map((part) => textOf(part.name)))
+    expect(names(later)).toEqual([t.soon.hosted, t.soon.sync].map((part) => textOf(part.name)))
+    expect(free.match(/badge-soon/g)).toHaveLength(2)
+    expect(later.match(/badge-soon/g)).toHaveLength(3)
+  })
+
   it('shows the pricing page with the free command line and the paid plan as Coming soon, with no price for it', () => {
     const html = render(PAGES[lang].pricing)
     const later = /<div class="card later">([\s\S]*?)<\/ul><\/div>/.exec(html)?.[1] ?? ''
     expect(later).toContain('badge-soon')
     expect(textOf(later)).not.toMatch(/\d|Rp|\$|USD|IDR/)
     expect(textOf(html)).toContain(t.pricing.free.price)
+  })
+
+  it('compares the two plans feature by feature in a table that names each cell', () => {
+    const html = render(PAGES[lang].pricing)
+    const table = /<table[^>]*>([\s\S]*?)<\/table>/.exec(html)?.[1] ?? ''
+    const columns = [...table.matchAll(/<th scope="col"[^>]*>([\s\S]*?)<\/th>/g)].map((m) => textOf(m[1]))
+    expect(columns).toHaveLength(3)
+    expect(columns[1]).toContain(t.pricing.free.name)
+    expect(columns[1]).toContain(t.pricing.free.price)
+    expect(columns[2]).toContain(t.pricing.paid.name)
+    expect(columns[2]).toContain(t.badge.soon)
+    /** Each feature row as [name, value of the command line, value of the paid plan]. */
+    const rows = [...table.matchAll(/<tr><th scope="row">([\s\S]*?)<\/th>([\s\S]*?)<\/tr>/g)].map((m) => [
+      textOf(/<span class="ef-matrix__name">([\s\S]*?)<\/span>/.exec(m[1])?.[1] ?? ''),
+      ...[...m[2].matchAll(/<td data-plan="\d" data-value="(\w+)"/g)].map((v) => v[1]),
+    ])
+    expect(rows).toEqual([
+      ...t.pricing.free.points.map((point) => [textOf(point), 'yes', 'yes']),
+      ...[t.soon.web, t.soon.apps].map((part) => [textOf(part.name), 'soon', 'soon']),
+      ...[t.soon.hosted, t.soon.sync].map((part) => [textOf(part.name), 'no', 'soon']),
+    ])
+  })
+
+  it('offers one plan at a time with a switch of two radio buttons, the command line first', () => {
+    const html = render(PAGES[lang].pricing)
+    const radios = [...html.matchAll(/<input type="radio"[^>]*>/g)].map((m) => m[0])
+    expect(radios).toHaveLength(2)
+    expect(radios[0]).toMatch(/checked/)
+    expect(radios[1]).not.toMatch(/checked/)
   })
 })
 

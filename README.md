@@ -7,7 +7,7 @@ It is a Next.js site built with OpenNext and served by the Cloudflare Worker `cu
 The pages show the open-source command line [`cuwan`](https://github.com/sgnd/cuwan) as released
 (`RELEASE_VERSION` in `src/lib/copy.ts`): how a grid places its orders, who approves a live start, where the keys stay,
 the guards, the exchanges and computers it runs on, the install lines and the files of the release, the docs of each
-part and the free plan. A part not built yet (the paid apps, the hosted bots, Windows, Hyperliquid mainnet and the
+part and the free plan. A part not built yet (the free web and phone apps, the paid hosted bots and sync, Windows, Hyperliquid mainnet and the
 exchanges after Binance) carries a "Coming soon" label, and a test checks that it is named only beside that label.
 The risk page describes the command line at the commit it was written from, and the home page says next to its
 first action that trading can lose all the money put in.
@@ -28,9 +28,11 @@ Colours, type, spacing and corners come from the Meridian design system (`@efolu
 version in `package.json`). `src/app/globals.css` imports its tokens and base layer (`base.css`, which also draws the
 focus ring) and reads the tokens by name; Cuwan's green is mixed from `--success-600`, as Meridian has no green ramp,
 and the pictures take Meridian's `--illustration-*` tokens. Icons are Meridian's, drawn on the server
-(`src/components/Icon.tsx`); the three Meridian does not have are drawn there on its grid. The copy buttons, the
-phone menu and the pause buttons of the moving pictures are small client components (`src/components/client`) that
-show only once JavaScript runs. A test fails when a token it reads is not in the installed version, and another when
+(`src/components/Icon.tsx`); the three Meridian does not have are drawn there on its grid. The table of the two plans
+on the pricing page is Meridian's `FeatureMatrix`: a phone shows one plan at a time, also without JavaScript. The
+reset of margin and padding sits in the `base` layer, under Meridian's, so its components keep their spacing. The copy
+buttons, the phone menu and the pause buttons of the moving pictures are small client components
+(`src/components/client`) that show only once JavaScript runs. A test fails when a token it reads is not in the installed version, and another when
 the browser bar colour in `src/lib/metadata.ts` no longer matches the page colour.
 
 Each language is its own root layout (`src/app/en`, `src/app/id`), so every page is prerendered with the right `<html lang>`.

@@ -414,53 +414,55 @@ export function HomePage({ t }: { t: Dictionary }) {
                 {h.risk.cta}
               </Link>
             </div>
-            <div className="faq-grid sec-body">
-              <div className="sec-head">
-                <h2 className="t-h2" id="faq-h">
-                  {h.faq.title}
-                </h2>
-                <p className="t-lead">{h.faq.lede}</p>
-              </div>
-              <div className="faq">
-                {h.faq.items.map((q, i) => (
-                  <details key={q.title} open={i === 0}>
-                    <summary>
-                      {q.title}
-                      <Icon name="chevron-down" size={20} />
-                    </summary>
-                    <div className="a">
-                      <p>
-                        <Inline text={q.body} />
-                      </p>
-                    </div>
-                  </details>
-                ))}
-              </div>
+            <div className="sec-head sec-body">
+              <h2 className="t-h2" id="faq-h">
+                {h.faq.title}
+              </h2>
+              <p className="t-lead">{h.faq.lede}</p>
+            </div>
+            <div className="faq sec-body">
+              {h.faq.items.map((q, i) => (
+                <details key={q.title} open={i === 0}>
+                  <summary>
+                    {q.title}
+                    <Icon name="chevron-down" size={20} />
+                  </summary>
+                  <div className="a">
+                    <p>
+                      <Inline text={q.body} />
+                    </p>
+                  </div>
+                </details>
+              ))}
             </div>
           </div>
         </section>
 
         <section className="sec band close" aria-labelledby="close-h">
-          <div className="wrap">
-            <span className="mark-big">
-              <BrandMark size={44} />
-            </span>
-            <h2 className="t-h2" id="close-h">
-              {h.close.title}
-            </h2>
-            <p className="t-lead">
-              {h.close.lede} {h.open}
-            </p>
-            <Quiet t={t} command={INSTALL_COMMAND} region="install" />
-            <div className="actions">
-              <Link className="btn btn-primary" href={`${base}/download`} prefetch={false}>
-                <Icon name="download" size={18} />
-                {h.release.cta}
-              </Link>
-              <a className="btn btn-secondary" href={REPO_URL}>
-                <Icon name="github" size={18} />
-                {h.close.source}
-              </a>
+          <div className="wrap split">
+            <div className="l">
+              <span className="mark-big">
+                <BrandMark size={44} />
+              </span>
+              <h2 className="t-h2" id="close-h">
+                {h.close.title}
+              </h2>
+              <p className="t-lead">
+                {h.close.lede} {h.open}
+              </p>
+            </div>
+            <div className="r">
+              <Quiet t={t} command={INSTALL_COMMAND} region="install" />
+              <div className="actions">
+                <Link className="btn btn-primary" href={`${base}/download`} prefetch={false}>
+                  <Icon name="download" size={18} />
+                  {h.release.cta}
+                </Link>
+                <a className="btn btn-secondary" href={REPO_URL}>
+                  <Icon name="github" size={18} />
+                  {h.close.source}
+                </a>
+              </div>
             </div>
           </div>
         </section>
