@@ -7,7 +7,7 @@ import * as baseId from './legal-base-id.js'
 import { leaves } from './test-support'
 
 // The base text is copied from efolusi/efolusi at one commit and not edited here (its docs/legal-base.md, step 1).
-const BASE_COMMIT = 'dbab8599a17146f9ec6ff49d80ab1f8d98e04681'
+const BASE_COMMIT = '757b67f113ea8c9454e91df41cc30185e06aad7c'
 const BASE = { en: baseEn, id: baseId } as const
 const COPIES = ['legal-base-en.js', 'legal-base-id.js', 'legal-compose.js', 'legal-inline.js']
 
@@ -84,8 +84,8 @@ describe.each(LOCALES)("Cuwan's part of the terms and the privacy notice (%s)", 
   })
 
   it.each(['terms', 'privacy'] as const)('%s shows the day it last changed', (kind) => {
-    const day = { en: 'Last updated 23 December 2026', id: 'Terakhir diperbarui 23 Desember 2026' }
-    expect(PARTS[lang][kind].updated).toBe('2026-12-23')
+    const day = { en: 'Last updated 26 December 2026', id: 'Terakhir diperbarui 26 Desember 2026' }
+    expect(PARTS[lang][kind].updated).toBe('2026-12-26')
     expect(LEGAL[lang][kind].metaLine).toContain(day[lang])
   })
 
@@ -188,5 +188,16 @@ describe.each(LOCALES)("Cuwan's privacy notice and the site's code (%s)", (lang)
     const privacy = partText(lang, 'privacy')
     expect(privacy).toContain(`\`${cookie}\``)
     expect(privacy).toContain(`\`${key}\``)
+  })
+})
+
+// The site has no consent bar, so it runs no Google Analytics and its notice must not describe it.
+describe.each(LOCALES)('Google Analytics stays out of the privacy notice (%s)', (lang) => {
+  it('the privacy page names no Google Analytics', () => {
+    expect(JSON.stringify(LEGAL[lang].privacy)).not.toContain('Google Analytics')
+  })
+
+  it('the copied base text names no Google', () => {
+    expect(readFileSync(`src/lib/legal-base-${lang}.js`, 'utf8')).not.toContain('Google')
   })
 })

@@ -10,7 +10,7 @@ import type { LegalDocument, LegalPart } from './legal'
 
 const LINKS = { terms: '/{lang}/terms', privacy: '/{lang}/privacy' }
 // The day this part last changed. A page shows the later of it and the base's own date.
-const UPDATED = '2026-12-23'
+const UPDATED = '2026-12-26'
 
 export const termsPart: LegalPart = {
   links: LINKS,
@@ -18,13 +18,13 @@ export const termsPart: LegalPart = {
   meta: {
     title: 'Ketentuan layanan',
     description:
-      'Ketentuan untuk Cuwan dari PT Efolusi Dunia Teknologi: teks dasar untuk setiap produk Efolusi, serta bagian untuk baris perintah Cuwan dan situs ini.',
+      'Ketentuan untuk Cuwan dari PT Efolusi Dunia Teknologi: teks dasar untuk setiap produk Efolusi, serta bagian untuk command line Cuwan dan situs ini.',
   },
   title: 'Ketentuan layanan Cuwan',
   scope: [
     {
       ul: [
-        '**Cuwan**, baris perintah yang menjalankan bot grid trading di bursa kripto dari komputer Anda sendiri. Lihat [Cuwan](#cuwan) dan [Trading dengan Cuwan](#trading).',
+        '**Cuwan**, command line yang menjalankan bot grid trading di bursa kripto dari komputer Anda sendiri. Lihat [Cuwan](#cuwan) dan [Trading dengan Cuwan](#trading).',
         '**cuwan.efolusi.com**, situs ini. Lihat [Situs ini](#site).',
       ],
     },
@@ -34,8 +34,8 @@ export const termsPart: LegalPart = {
       id: 'cuwan',
       head: 'Cuwan',
       blocks: [
-        'Cuwan adalah baris perintah yang menjalankan bot grid trading, spot dan futures, di bursa kripto yang Anda tambahkan. Anda, atau agen AI yang Anda jalankan, memakainya di komputer Anda sendiri, jadi bagian [Perangkat lunak yang berjalan di perangkat Anda](#device) berlaku untuknya. Kami tidak menjalankan Cuwan untuk siapa pun, dan Cuwan tidak punya akun untuk masuk.',
-        'Cuwan dirilis di GitHub untuk macOS dan Linux, dengan checksum yang ditandatangani, dan Anda juga bisa membangunnya dari kode sumbernya. Kode itu diterbitkan di [github.com/sgnd/cuwan](https://github.com/sgnd/cuwan) di bawah GNU Affero General Public License versi 3 (AGPL-3.0), dan lisensi itulah yang mengatur cara Anda memakai, menyalin, mengubah, dan membagikannya. AGPL-3.0 hanya berlaku untuk baris perintah. Situs ini punya lisensinya sendiri (lihat [Situs ini](#site)).',
+        'Cuwan adalah command line yang menjalankan bot grid trading, spot dan futures, di bursa kripto yang Anda tambahkan. Anda, atau agen AI yang Anda jalankan, memakainya di komputer Anda sendiri, jadi bagian [Perangkat lunak yang berjalan di perangkat Anda](#device) berlaku untuknya. Kami tidak menjalankan Cuwan untuk siapa pun, dan Cuwan tidak punya akun untuk masuk.',
+        'Cuwan dirilis di GitHub untuk macOS dan Linux, dengan checksum yang ditandatangani, dan Anda juga bisa membangunnya dari kode sumbernya. Kode itu diterbitkan di [github.com/sgnd/cuwan](https://github.com/sgnd/cuwan) di bawah GNU Affero General Public License versi 3 (AGPL-3.0), dan lisensi itulah yang mengatur cara Anda memakai, menyalin, mengubah, dan membagikannya. AGPL-3.0 hanya berlaku untuk command line. Situs ini punya lisensinya sendiri (lihat [Situs ini](#site)).',
         'Cuwan hanya terhubung ke bursa yang Anda tambahkan, dengan kunci yang Anda berikan. Bot, kunci bursa, dan riwayatnya tetap berada di komputer Anda. Kami tidak menerima order, transaksi, saldo, atau kunci apa pun dari Cuwan, dan kami tidak pernah memegang dana Anda.',
       ],
     },
@@ -73,12 +73,12 @@ export const privacyPart: LegalPart = {
   meta: {
     title: 'Pemberitahuan privasi',
     description:
-      'Cara PT Efolusi Dunia Teknologi menangani data pribadi untuk Cuwan: teks dasar setiap produk Efolusi, serta bagian untuk baris perintah Cuwan dan situs ini.',
+      'Cara PT Efolusi Dunia Teknologi menangani data pribadi untuk Cuwan: teks dasar setiap produk Efolusi, serta bagian untuk command line Cuwan dan situs ini.',
   },
   title: 'Pemberitahuan privasi Cuwan',
   scope: [
     {
-      ul: ['**Cuwan**, baris perintah. Lihat [Cuwan](#cuwan).', '**cuwan.efolusi.com**, situs ini. Lihat [cuwan.efolusi.com](#site).'],
+      ul: ['**Cuwan**, command line. Lihat [Cuwan](#cuwan).', '**cuwan.efolusi.com**, situs ini. Lihat [cuwan.efolusi.com](#site).'],
     },
   ],
   sections: [
