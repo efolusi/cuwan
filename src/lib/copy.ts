@@ -115,17 +115,15 @@ export type Dictionary = {
     product: string
     pricing: string
     docs: string
-    risk: string
     download: string
     github: string
     privacy: string
     terms: string
-    theme: string
-    menu: string
-    downloadLong: string
-    source: string
+    /** The theme switch says what it does: its name while the page is light, and while it is dark. */
+    theme: { toDark: string; toLight: string }
+    menu: { open: string; close: string }
   }
-  /** The other language: its short word on the button, its name, and what a screen reader hears (the short word first). */
+  /** The other language: its short word on the button, its tooltip (label), and what a screen reader hears (name). */
   switchLang: { label: string; short: string; name: string; lang: Locale }
   /** The two badges: a part that runs today, and a part that is not built yet. */
   badge: { available: string; recommended: string; soon: string }
@@ -246,17 +244,14 @@ export const copy: Record<Locale, Dictionary> = {
       product: 'Product',
       pricing: 'Pricing',
       docs: 'Docs',
-      risk: 'Risk',
       download: 'Download',
       github: 'GitHub',
       privacy: 'Privacy',
       terms: 'Terms',
-      theme: 'Dark theme',
-      menu: 'Menu',
-      downloadLong: 'Download Cuwan',
-      source: 'Source on GitHub',
+      theme: { toDark: 'Switch to dark theme', toLight: 'Switch to light theme' },
+      menu: { open: 'Open menu', close: 'Close menu' },
     },
-    switchLang: { label: 'Bahasa Indonesia', short: 'ID', name: 'ID, Bahasa Indonesia', lang: 'id' },
+    switchLang: { label: 'Bahasa Indonesia', short: 'ID', name: 'Bahasa Indonesia (ID)', lang: 'id' },
     badge: { available: 'Available', recommended: 'Recommended', soon: 'Coming soon' },
     home: {
       status: 'Version 1.0.1 for macOS and Linux',
@@ -603,24 +598,21 @@ export const copy: Record<Locale, Dictionary> = {
         'Cuwan menjalankan bot grid trading di Binance dari komputer Anda, untuk Anda dan agen AI. Kunci tetap di mesin Anda; setiap mulai live disetujui orang. v1.0.1.',
       card: 'Bot grid trading yang berjalan di komputer Anda sendiri.',
     },
-    skip: 'Lompat ke konten',
+    skip: 'Lewati ke konten',
     nav: {
       label: 'Utama',
       home: 'Beranda Cuwan',
       product: 'Produk',
       pricing: 'Harga',
       docs: 'Dokumentasi',
-      risk: 'Risiko',
       download: 'Unduh',
       github: 'GitHub',
       privacy: 'Privasi',
       terms: 'Ketentuan',
-      theme: 'Tema gelap',
-      menu: 'Menu',
-      downloadLong: 'Unduh Cuwan',
-      source: 'Kode di GitHub',
+      theme: { toDark: 'Ganti ke tema gelap', toLight: 'Ganti ke tema terang' },
+      menu: { open: 'Buka menu', close: 'Tutup menu' },
     },
-    switchLang: { label: 'English', short: 'EN', name: 'EN, English', lang: 'en' },
+    switchLang: { label: 'English', short: 'EN', name: 'English (EN)', lang: 'en' },
     badge: { available: 'Tersedia', recommended: 'Disarankan', soon: 'Segera hadir' },
     home: {
       status: 'Versi 1.0.1 untuk macOS dan Linux',

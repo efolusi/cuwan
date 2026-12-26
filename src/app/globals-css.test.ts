@@ -147,8 +147,51 @@ describe('the header', () => {
     expect(rule('.head-actions')).toMatch(/margin-inline-start:auto/)
   })
 
+  it('draws the tools of the header standard: one edge, one corner, 20 px icons, 76 px bar', () => {
+    for (const sel of ['.head-actions .icon-btn,.mnav-tools .icon-btn', '.lang']) {
+      expect(rule(sel)).toMatch(/border:1px solid var\(--border-control\)/)
+      expect(rule(sel)).toMatch(/border-radius:var\(--radius-md\)/)
+    }
+    expect(rule('.lang')).toMatch(/padding:0 10px/)
+    expect(rule('.site-header .dl')).toMatch(/height:44px;padding:0 var\(--space-4\)/)
+    expect(rule('.head-actions')).toMatch(/gap:var\(--space-2\)/)
+    expect(rule('.nav-links')).toMatch(/gap:4px/)
+    expect(rule('.nav-links a')).toMatch(/padding:10px 14px/)
+    expect(rule(':root')).toMatch(/--header-h:76px/)
+  })
+
+  it('draws the phone menu rows as plain links with a divider, the current one semibold only', () => {
+    const row = rule('.mnav nav a')
+    for (const want of [/min-height:52px/, /padding:14px 4px/, /17px/, /var\(--weight-regular\)/, /color:var\(--text-primary\)/, /background:none/, /border-bottom:1px solid var\(--border-default\)/]) expect(row).toMatch(want)
+    expect(rule('.mnav nav a[aria-current]')).toBe('font-weight:var(--weight-semibold);color:var(--text-primary)')
+  })
+
+  it('folds the header into the phone menu below 860 px, the floor of the standard', () => {
+    expect(css).toContain('@media (max-width:859.98px){\n  .nav-links,.site-header .bar>.head-actions{display:none}')
+    expect(css).toContain('@media (min-width:860px){.mnav{display:none!important}}')
+  })
+
+  it('marks the current nav link with a light rounded ground only, no underline', () => {
+    expect(rule('.nav-links a[aria-current]')).toBe('color:var(--text-primary);font-weight:var(--weight-semibold);background:var(--surface-sunken)')
+    expect(rule('.nav-links a')).toMatch(/border-radius:var\(--radius-md\)/)
+    expect(css).not.toContain('.nav-links a[aria-current]::after')
+  })
+
+  it('gives the menu button the tools\' edge, and an X while the menu is open', () => {
+    expect(rule('.menu-btn')).toMatch(/border:1px solid var\(--border-control\);border-radius:var\(--radius-md\)/)
+    expect(css).toContain('.menu-btn[aria-expanded="true"] .when-open{display:block}')
+    expect(css).toContain('.menu-btn[aria-expanded="true"] .when-closed{display:none}')
+  })
+
+  it('draws the theme a press goes to: the moon on a light page, the sun on a dark one', () => {
+    expect(rule('.theme-btn .sun')).toBe('display:none')
+    expect(rule('.theme-btn[data-mode="dark"] .sun')).toBe('display:block')
+  })
+
   it('stays on top of the page as it scrolls, and an anchor lands below it', () => {
     expect(rule('.site-header')).toMatch(/position:sticky/)
+    expect(rule('.site-header')).toMatch(/background:var\(--surface-page\)/)
+    expect(rule('.site-header')).not.toMatch(/backdrop-filter|color-mix/)
     expect(rule('html')).toMatch(/scroll-padding-top:calc\(var\(--header-h\) \+ 16px\)/)
   })
 })
@@ -214,7 +257,9 @@ describe('the focus ring', () => {
   // Meridian draws one brand ring on every focusable element. A ring of the site's own beside it would draw a second one.
   it("is Meridian's: the site sets no outline or box shadow on focus", () => {
     const focusRules = [...css.matchAll(/([^{}]*:focus-visible[^{}]*)\{([^}]*)\}/g)]
-    expect(focusRules.map((m) => m[1].trim())).toEqual([])
+    // The one rule on focus is the name of an icon-only control ([data-tip]), shown beside it: no ring.
+    expect(focusRules.map((m) => m[1].trim())).toEqual(['[data-tip]:focus-visible::after'])
+    for (const [, sel, body] of focusRules) expect(body, sel).not.toMatch(/outline|box-shadow/)
   })
 
   it("comes from the Meridian stylesheet the site imports, so it is not lost with the site's own rule", () => {

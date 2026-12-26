@@ -79,7 +79,7 @@ function homeGraph(lang: Locale): Node[] {
 
 /** The name of each page in a breadcrumb: the words of the site's own menu and footer. */
 function crumbOf(lang: Locale, page: PageKind): string {
-  return copy[lang].nav[page]
+  return page === 'risk' ? copy[lang].riskPage.title : copy[lang].nav[page]
 }
 
 function breadcrumb(lang: Locale, page: PageKind): Node {
