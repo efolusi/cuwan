@@ -40,6 +40,20 @@ const inRect = (p, r, m = 0) => p[0] >= r.x - m && p[0] <= r.x + r.w + m && p[1]
 const cross = (p1, p2, p3, p4) => { const d = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); const d1 = d(p3, p4, p1), d2 = d(p3, p4, p2), d3 = d(p1, p2, p3), d4 = d(p1, p2, p4); return d1 * d2 < 0 && d3 * d4 < 0; };
 const rectsMeet = (a, b, m = 0) => a.x < b.x + b.w + m && b.x < a.x + a.w + m && a.y < b.y + b.h + m && b.y < a.y + a.h + m;
 
+/**
+ * Where a link comes out from under a part: walking from `from` in steps of `dir` (+1 or -1) along a path of
+ * length `total`, the first point `hid` says is clear, found to 0.01 units by halving. The walk must start under
+ * a part, or the link has a loose end: that throws, naming `what`.
+ */
+export function findEdge(hid, from, dir, total, what) {
+  if (!hid(from)) throw new Error(`${what} does not ${dir > 0 ? 'start' : 'end'} under a part`);
+  let s = from;
+  while (s >= 0 && s <= total && hid(s)) s += dir;
+  let lo = s - dir, hi = s; // lo hidden, hi clear
+  for (let i = 0; i < 20; i++) { const m = (lo + hi) / 2; if (hid(m)) lo = m; else hi = m; }
+  return hi;
+}
+
 export function scene(name, opt) {
   const lab = opt.v === 'p' ? LABEL_PHONE : LABEL_DESKTOP, L = opt.lang === 'id';
   const T = (en, id) => (L ? id : en);
@@ -266,13 +280,7 @@ export function scene(name, opt) {
       }
     };
     const hid = (s) => parts.some((p) => inside(pointAt(s), p.hull));
-    const edge = (from, dir) => {
-      let s = from;
-      while (s >= 0 && s <= total && hid(s)) s += dir;
-      let lo = s - dir, hi = s; // lo hidden, hi clear
-      for (let i = 0; i < 20; i++) { const m = (lo + hi) / 2; if (hid(m)) lo = m; else hi = m; }
-      return hi;
-    };
+    const edge = (from, dir) => findEdge(hid, from, dir, total, `${name}: the link ${k.from}-${k.to}`);
     const s0 = edge(0, 1), s1 = edge(total, -1), span = s1 - s0;
     const n = Math.max(2, Math.floor((span + GAP) / (DASH + GAP)));
     const gap = (span - n * DASH) / (n - 1), period = DASH + gap;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { LOCALES } from '@/lib/copy'
-import { ALT, LABEL_PHONE, SCENES, scene } from './scenes.js'
+import { ALT, LABEL_PHONE, SCENES, findEdge, scene } from './scenes.js'
 
 /*
  * The pictures are drawn by src/art/scenes.js while the pages are prerendered. These tests hold the rules of an
@@ -118,5 +118,13 @@ describe('the generator, which must be able to fail', () => {
     // The download picture with its two machines pulled right up to the release: the links have no clear stretch.
     const tight = scene('download', { v: 'd', lang: 'en', alt: '', squeeze: 120 })
     expect(tight.faults.some((f: string) => /shows \d+ units, under 48/.test(f))).toBe(true)
+  })
+
+  it('finds where a link leaves a part, and throws for a link that does not start or end under one', () => {
+    const under = (s: number) => s < 10 || s > 90
+    expect(findEdge(under, 0, 1, 100, 'x')).toBeCloseTo(10, 1)
+    expect(findEdge(under, 100, -1, 100, 'x')).toBeCloseTo(90, 1)
+    expect(() => findEdge(under, 50, 1, 100, 'the link a-b')).toThrow('the link a-b does not start under a part')
+    expect(() => findEdge(under, 50, -1, 100, 'the link a-b')).toThrow('the link a-b does not end under a part')
   })
 })

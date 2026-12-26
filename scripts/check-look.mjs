@@ -1,32 +1,70 @@
 #!/usr/bin/env node
 // The look check of the owner's details (Meridian guidelines/details-the-owner-checks.md), measured in a real
-// browser: a running site, and a Chrome started with --remote-debugging-port. No test library: the DevTools
-// protocol over the WebSocket Node has built in.
+// browser against a running site. It starts its own headless Chrome (--use-mock-keychain --password-store=basic,
+// the real HOME, a --user-data-dir from mktemp that it removes at the end) and drives it over the DevTools protocol
+// with the WebSocket Node has built in. No test library.
 //
-//   node scripts/check-look.mjs <site> <devtools-port> [picture folder]
+//   node scripts/check-look.mjs <site> [picture folder]
 //
-// Every page in both languages, at 390 and 1280 px wide, light and dark. Each measurement is printed against its
-// rule; any miss makes the exit code 1. With a picture folder it saves the header, home #faq and each picture.
+// CHROME names another Chrome binary. Every page in both languages, at 390 and 1280 px wide, light and dark. Each
+// measurement is printed against its rule; any miss, a page that does not answer, or a page where an item it must
+// have is missing (the scene links, the plan table, the FAQ) makes the exit code 1. With a picture folder it saves
+// the header, home #faq, the pictures and the plan table.
+import { spawn } from 'node:child_process'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
-const [site, port, shots] = process.argv.slice(2)
-if (!site || !port) {
-  console.error('usage: node scripts/check-look.mjs <site> <devtools-port> [picture folder]')
+const [site, shots] = process.argv.slice(2)
+if (!site) {
+  console.error('usage: node scripts/check-look.mjs <site> [picture folder]')
   process.exit(2)
 }
 const PAGES = ['/en', '/id', '/en/download', '/id/download', '/en/docs', '/id/docs', '/en/pricing', '/id/pricing', '/en/risk', '/id/risk']
 const WIDTHS = [390, 1280]
 const THEMES = ['light', 'dark']
 const TOL = 1
+/** What a page must hold, so a selector that finds nothing fails instead of passing on nothing. */
+const MUST = {
+  links: { '/en': 2, '/id': 2, '/en/download': 2, '/id/download': 2, '/en/pricing': 1, '/id/pricing': 1 },
+  tables: { '/en': 1, '/id': 1, '/en/pricing': 1, '/id/pricing': 1 },
+  faq: { '/en': 1, '/id': 1 },
+}
+const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+const wait = (ms) => new Promise((ok) => setTimeout(ok, ms))
+
+for (const path of PAGES) {
+  const res = await fetch(site + path).catch((e) => ({ ok: false, status: e.cause?.code ?? e.message }))
+  if (!res.ok) {
+    console.error(`the site does not answer: ${site}${path} gave ${res.status}`)
+    process.exit(1)
+  }
+}
+
+const profile = await mkdtemp(join(tmpdir(), 'check-look-'))
+const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', '--use-mock-keychain', '--password-store=basic', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] })
+const browserUrl = await new Promise((ok, no) => {
+  let err = ''
+  const timer = setTimeout(() => no(new Error(`Chrome gave no DevTools address in 20 s: ${err.slice(-400)}`)), 20000)
+  chrome.stderr.on('data', (d) => { err += d; const m = /DevTools listening on (ws:\/\/[^\s]+)/.exec(err); if (m) { clearTimeout(timer); ok(m[1]) } })
+  chrome.on('exit', (code) => { clearTimeout(timer); no(new Error(`Chrome exited (${code}): ${err.slice(-400)}`)) })
+})
+const port = new URL(browserUrl).port
+async function stop(code) {
+  chrome.kill()
+  await new Promise((ok) => (chrome.exitCode !== null ? ok() : chrome.once('exit', ok)))
+  await rm(profile, { recursive: true, force: true })
+  process.exit(code)
+}
 
 const target = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json()
 const ws = new WebSocket(target.webSocketDebuggerUrl)
 await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no })
 let seq = 0
 const waiting = new Map()
-const events = []
 ws.onmessage = (m) => {
   const msg = JSON.parse(m.data)
-  if (msg.id && waiting.has(msg.id)) { waiting.get(msg.id)(msg); waiting.delete(msg.id) } else events.push(msg)
+  if (msg.id && waiting.has(msg.id)) { waiting.get(msg.id)(msg); waiting.delete(msg.id) }
 }
 const send = (method, params = {}) => new Promise((ok, no) => {
   const id = ++seq
@@ -38,7 +76,6 @@ const evaluate = async (fn, ...args) => {
   if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text)
   return r.result.value
 }
-const wait = (ms) => new Promise((ok) => setTimeout(ok, ms))
 
 await send('Page.enable')
 await send('Runtime.enable')
@@ -183,24 +220,31 @@ const M = {
 for (const width of WIDTHS) for (const theme of THEMES) for (const path of PAGES) {
   await open(path, width, theme)
   const tag = `${path} ${width} ${theme}`
-  for (const k of await evaluate(M.links)) {
+  const need = (kind, n) => { const want = MUST[kind][path] ?? 0; if (want) check(n >= want, `${tag} ${kind}: found ${n}, the page must have at least ${want}`) }
+  const links = await evaluate(M.links)
+  need('links', links.length)
+  for (const k of links) {
     check(k.startCover <= TOL && k.startClear <= TOL && k.endCover <= TOL && k.endClear <= TOL, `${tag} rule 1 link ${k.link} ends: start ${k.startCover}/${k.startClear} px, end ${k.endCover}/${k.endClear} px from the part edge`)
     check(k.startPhase <= TOL && k.endPhase <= TOL, `${tag} rule 1 link ${k.link} dash meets each edge (${k.startPhase.toFixed(2)}, ${k.endPhase.toFixed(2)} px): no stub`)
   }
   for (const g of await evaluate(M.gaps)) check(g.gap >= g.min - TOL, `${tag} rule 2 ${g.what}: ${g.gap.toFixed(1)} px >= ${g.min}`)
-  for (const t of await evaluate(M.tables)) {
+  const tables = await evaluate(M.tables)
+  need('tables', tables.length)
+  for (const t of tables) {
     check(t.faults.length === 0, `${tag} rule 3 table ${t.table}: ${t.faults.join('; ') || 'a divider in every column of every row, same y and width'}`)
     if (t.tintedMin !== null) check(t.tintedMin >= t.plainMin - 0.005, `${tag} rule 3 table ${t.table}: tinted (${t.tintedWhere}) divider ${t.tintedMin.toFixed(2)}:1 >= plain ${t.plainMin.toFixed(2)}:1`)
     else lines.push(`info ${tag} rule 3 table ${t.table}: no tinted cell; plain divider ${t.plainMin?.toFixed(2)}:1`)
   }
-  // rule 4 hovered too: hover each row and measure again
+  // rule 4: each row's tag inside the row's box (the rows of this site carry no hover ground)
   for (const t of await evaluate(M.tags)) check(t.out <= TOL, `${tag} rule 4 tag "${t.text}" ${t.out.toFixed(1)} px out of its row`)
   for (const c of await evaluate(M.code)) check(c.short <= TOL, `${tag} rule 5 ${c.what} in a card: ${c.short.toFixed(1)} px short of the padding`)
   const fields = await evaluate(M.fields)
   lines.push(`info ${tag} rule 6 text fields: ${fields}`)
   check(fields === 0, `${tag} rule 6 the site has no text field, so no double ring can show (${fields})`)
   check((await evaluate(M.ticker)) === 0, `${tag} rule 8 no moving strip of words`)
-  for (const f of await evaluate(M.faq)) check(f.left <= TOL && f.below > 0 && f.align !== 'center', `${tag} rule 9 FAQ: title and questions ${f.left.toFixed(1)} px apart at the left, questions ${f.below.toFixed(0)} px below`)
+  const faqs = await evaluate(M.faq)
+  need('faq', faqs.length)
+  for (const f of faqs) check(f.left <= TOL && f.below > 0 && f.align !== 'center', `${tag} rule 9 FAQ: title and questions ${f.left.toFixed(1)} px apart at the left, questions ${f.below.toFixed(0)} px below`)
   for (const g of await evaluate(M.groups)) {
     const ws = g.widths
     check(ws.length < 2 || Math.max(...ws) - Math.min(...ws) <= TOL || g.group.includes('plans') || g.group.includes('guard-grid'), `${tag} rule 10 ${g.group}: card widths ${ws.join(',')}${g.table ? ' (+ a table card)' : ''}`)
@@ -217,13 +261,12 @@ for (const width of WIDTHS) for (const theme of THEMES) for (const path of PAGES
   if (path.endsWith('/download')) await picture(`scene-${path.slice(1).replace('/', '-')}-${width}-${theme}`, '.page-hero .art, .art')
 }
 
-// rule 4 hovered: the rows with a hover ground (doc links) hold their tag inside while hovered
+// rule 4: no row with a hover ground (the doc links) carries a tag; a tag added there must be measured hovered
 await open('/en/docs', 1280, 'light')
-const hovered = await evaluate(() => [...document.querySelectorAll('main .doc-links li')].filter((li) => li.querySelector('.badge')).length)
-lines.push(`info rule 4 doc rows with a tag: ${hovered}`)
+const tagged = await evaluate(() => [...document.querySelectorAll('main .doc-links li')].filter((li) => li.querySelector('.badge')).length)
+check(tagged === 0, `rule 4 doc rows with a tag: ${tagged} (no hovered measurement exists for them)`)
 
 console.log(lines.join('\n'))
 console.log(misses.length ? `\n${misses.length} miss(es)` : '\nall measurements within their rules')
 ws.close()
-await fetch(`http://127.0.0.1:${port}/json/close/${target.id}`).catch(() => {})
-process.exit(misses.length ? 1 : 0)
+await stop(misses.length ? 1 : 0)
