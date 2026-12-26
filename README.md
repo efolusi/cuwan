@@ -1,7 +1,7 @@
 # Cuwan site
 
 The public product site for Cuwan: the home page, download, docs, pricing, a risk page, privacy and terms, in English
-(`/en`) and Indonesian (`/id`).
+(`/en`) and Indonesian (`/id`), live at [cuwan.efolusi.com](https://cuwan.efolusi.com).
 It is a Next.js site built with OpenNext and served by the Cloudflare Worker `cuwan` (`wrangler.jsonc`).
 
 The pages show the open-source command line [`cuwan`](https://github.com/sgnd/cuwan) as released
@@ -100,6 +100,10 @@ carry a hash or the build id, never reach the Worker: `public/_headers` gives th
 The other files of `public/` keep their names and are asked for again. Every page names its commit in
 `<meta name="release">`. After a deploy, `scripts/check-live-pages.mjs` reads `/healthz`, every page those four files and a `/_next/static` file for about
 3 minutes and fails when one is still of an older build, lacks the cache rule, or came from a Cloudflare cache.
+
+## Security
+
+Report a security problem privately: [SECURITY.md](SECURITY.md).
 
 ## License
 

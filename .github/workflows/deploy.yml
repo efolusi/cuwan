@@ -44,7 +44,9 @@ jobs:
           node-version: 26.13.1
       - run: npm install -g pnpm@11.24.0
       - run: pnpm install --frozen-lockfile
+      # A test run that does not exit stops here instead of holding the deploy.
       - run: pnpm test
+        timeout-minutes: 10
       # Build before any secret is on disk or in the environment.
       - run: pnpm exec opennextjs-cloudflare build
       # A deploy never goes backwards: the tag must not be older than the commit /healthz says is live

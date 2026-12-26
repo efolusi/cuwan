@@ -4,5 +4,14 @@ allowBuilds:
   esbuild: true
   sharp: true
   workerd: true
+minimumReleaseAge: 20160
 minimumReleaseAgeExclude:
-  - '@efolusi/meridian@2.19.0'
+  - '@efolusi/*'
+overrides:
+  postcss: '>=8.5.23'
+  cross-spawn@7: '^7.1.1'
+  minimatch@>=7: '^11.0.8'
+  glob@13: '14.0.6'
+  terser: '>=5.51.3'
+  ws: '8.23.2'
+  vite: '7.3.8'
