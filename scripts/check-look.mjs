@@ -43,6 +43,18 @@ for (const path of PAGES) {
 
 const profile = await mkdtemp(join(tmpdir(), 'check-look-'))
 const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', '--use-mock-keychain', '--password-store=basic', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] })
+async function stop(code) {
+  if (chrome.exitCode === null) {
+    chrome.kill()
+    await new Promise((ok) => (chrome.exitCode !== null ? ok() : chrome.once('exit', ok)))
+  }
+  await rm(profile, { recursive: true, force: true })
+  process.exit(code)
+}
+// Any failure after Chrome starts still stops it and removes its profile.
+const fail = (e) => { console.error(e); stop(1) }
+process.on('unhandledRejection', fail)
+process.on('uncaughtException', fail)
 const browserUrl = await new Promise((ok, no) => {
   let err = ''
   const timer = setTimeout(() => no(new Error(`Chrome gave no DevTools address in 20 s: ${err.slice(-400)}`)), 20000)
@@ -50,12 +62,6 @@ const browserUrl = await new Promise((ok, no) => {
   chrome.on('exit', (code) => { clearTimeout(timer); no(new Error(`Chrome exited (${code}): ${err.slice(-400)}`)) })
 })
 const port = new URL(browserUrl).port
-async function stop(code) {
-  chrome.kill()
-  await new Promise((ok) => (chrome.exitCode !== null ? ok() : chrome.once('exit', ok)))
-  await rm(profile, { recursive: true, force: true })
-  process.exit(code)
-}
 
 const target = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json()
 const ws = new WebSocket(target.webSocketDebuggerUrl)
