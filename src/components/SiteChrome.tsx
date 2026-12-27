@@ -14,6 +14,7 @@ function navItems(t: Dictionary): Array<[PagePath, string]> {
   return [
     ['', t.nav.product],
     ['/pricing', t.nav.pricing],
+    ['/compare', t.nav.compare],
     ['/docs', t.nav.docs],
   ]
 }
@@ -79,9 +80,10 @@ function Tools({ t, page, place }: { t: Dictionary; page: PagePath; place: 'bar'
 }
 
 /**
- * The header of every page: the brand, the four links of the main navigation (Product, Pricing, Docs; no Download
- * link), and the four tools: the other language (which keeps the page: /en/risk goes to /id/risk), the theme switch,
- * GitHub and the one Download button. Below 860 px (the floor; the open bar needs 754 px in Indonesian, measured 2026-12-26) the bar keeps the brand and the menu button; the menu holds the
+ * The header of every page: the brand, the four links of the main navigation (Product, Pricing, Compare, Docs; no
+ * Download link), and the four tools: the other language (which keeps the page: /en/risk goes to /id/risk), the theme switch,
+ * GitHub and the one Download button. Below 873 px (the open bar with four links needs 873 px in Indonesian and 825 px in
+ * English, measured 2026-12-27; never below 860) the bar keeps the brand and the menu button; the menu holds the
  * links, then Download full width, then language, theme and GitHub in one row.
  */
 export function SiteHeader({ t, page }: { t: Dictionary; page: PagePath }) {
@@ -132,6 +134,9 @@ export function SiteFooter({ t }: { t: Dictionary }) {
             </Link>
             <Link href={`${base}/pricing`} prefetch={false}>
               {t.nav.pricing}
+            </Link>
+            <Link href={`${base}/compare`} prefetch={false}>
+              {t.nav.compare}
             </Link>
             <Link href={`${base}/download`} prefetch={false}>
               {t.nav.download}

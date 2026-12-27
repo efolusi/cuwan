@@ -9,6 +9,7 @@ import EnglishDocs from '@/app/en/docs/page'
 import EnglishDownload from '@/app/en/download/page'
 import EnglishHome from '@/app/en/page'
 import EnglishPricing from '@/app/en/pricing/page'
+import EnglishCompare from '@/app/en/compare/page'
 import EnglishPrivacy from '@/app/en/privacy/page'
 import EnglishRisk from '@/app/en/risk/page'
 import EnglishTerms from '@/app/en/terms/page'
@@ -20,6 +21,7 @@ import IndonesianDocs from '@/app/id/docs/page'
 import IndonesianDownload from '@/app/id/download/page'
 import IndonesianHome from '@/app/id/page'
 import IndonesianPricing from '@/app/id/pricing/page'
+import IndonesianCompare from '@/app/id/compare/page'
 import IndonesianPrivacy from '@/app/id/privacy/page'
 import IndonesianRisk from '@/app/id/risk/page'
 import IndonesianTerms from '@/app/id/terms/page'
@@ -39,19 +41,20 @@ import {
   type Locale,
 } from '@/lib/copy'
 import { landingMetadata } from '@/lib/metadata'
+import { COMPARE, NOT_STATED, PROJECTS, ROWS, SOURCES } from '@/lib/compare'
 import { leaves, textOf } from '@/lib/test-support'
 
 const render = (Page: () => ReactElement) => renderToStaticMarkup(createElement(Page))
 
 const HOME = { en: EnglishHome, id: IndonesianHome } as const
 const PAGES = {
-  en: { privacy: EnglishPrivacy, terms: EnglishTerms, risk: EnglishRisk, download: EnglishDownload, docs: EnglishDocs, pricing: EnglishPricing },
-  id: { privacy: IndonesianPrivacy, terms: IndonesianTerms, risk: IndonesianRisk, download: IndonesianDownload, docs: IndonesianDocs, pricing: IndonesianPricing },
+  en: { privacy: EnglishPrivacy, terms: EnglishTerms, risk: EnglishRisk, download: EnglishDownload, docs: EnglishDocs, pricing: EnglishPricing, compare: EnglishCompare },
+  id: { privacy: IndonesianPrivacy, terms: IndonesianTerms, risk: IndonesianRisk, download: IndonesianDownload, docs: IndonesianDocs, pricing: IndonesianPricing, compare: IndonesianCompare },
 } as const
 /** Every page of one language, by its path under the language. */
 const ALL = (lang: Locale): Array<[string, string]> => [
   ['', render(HOME[lang])],
-  ...(['download', 'docs', 'pricing', 'risk', 'privacy', 'terms'] as const).map((k): [string, string] => [`/${k}`, render(PAGES[lang][k])]),
+  ...(['download', 'docs', 'pricing', 'compare', 'risk', 'privacy', 'terms'] as const).map((k): [string, string] => [`/${k}`, render(PAGES[lang][k])]),
 ]
 
 function anchorsOf(html: string) {
@@ -219,6 +222,8 @@ describe.each(LOCALES)('every page (%s)', (lang: Locale) => {
     href === REPO_URL ||
     href === RELEASE_URL ||
     href.startsWith(`${REPO_URL}/blob/main/`) ||
+    // the compare page cites the command line at the commit the site checks, and the competitors' own docs
+    Object.values(SOURCES).includes(href) ||
     href === 'https://github.com/efolusi/cuwan' ||
     href === `mailto:${CONTACT_EMAIL}` ||
     href === 'mailto:security@efolusi.com' ||
@@ -255,16 +260,19 @@ describe.each(LOCALES)('every page (%s)', (lang: Locale) => {
     const html = pages.find(([p]) => p === path)![1]
     const nav = /<nav class="nav-links"[^>]*>([\s\S]*?)<\/nav>/.exec(html)?.[1] ?? ''
     const current = anchorsOf(nav).filter((a) => /aria-current="page"/.test(a.attrs))
-    const inNav = ['', '/pricing', '/docs'].includes(path)
+    const inNav = ['', '/pricing', '/compare', '/docs'].includes(path)
     expect(current.map((a) => a.href)).toEqual(inNav ? [`${PATHS[lang]}${path}`] : [])
   })
 
   it.each(PAGE_PATHS)('%s has the links of the header standard, in order, and no other link in either navigation', (path) => {
-    // Header standard, 2026-12-26. Cuwan has no Compare page, so it has three of the four links.
+    // Header standard, 2026-12-26: Product, Pricing, Compare, Docs.
     const html = pages.find(([p]) => p === path)![1]
-    const want = lang === 'en' ? ['Product', 'Pricing', 'Docs'] : ['Produk', 'Harga', 'Dokumentasi']
-    const hrefs = ['', '/pricing', '/docs'].map((p) => `${PATHS[lang]}${p}`)
-    for (const nav of headerOf(html).matchAll(/<nav[^>]*>([\s\S]*?)<\/nav>/g)) {
+    const want = lang === 'en' ? ['Product', 'Pricing', 'Compare', 'Docs'] : ['Produk', 'Harga', 'Perbandingan', 'Dokumentasi']
+    const hrefs = ['', '/pricing', '/compare', '/docs'].map((p) => `${PATHS[lang]}${p}`)
+    const navs = [...headerOf(html).matchAll(/<nav[^>]*>([\s\S]*?)<\/nav>/g)]
+    expect(navs).toHaveLength(2)
+    for (const nav of navs) {
+      expect(anchorsOf(nav[1])).toHaveLength(4)
       expect(anchorsOf(nav[1]).map((a) => a.text)).toEqual(want)
       expect(anchorsOf(nav[1]).map((a) => a.href)).toEqual(hrefs)
     }
@@ -430,8 +438,111 @@ describe.each(LOCALES)('the language switch on every page (%s)', (lang: Locale) 
     expect(switchHref(render(HOME[lang]))).toBe(PATHS[other])
   })
 
-  it.each(['download', 'docs', 'pricing', 'risk', 'privacy', 'terms'] as const)('keeps the %s page: it goes to the same page in the other language', (kind) => {
+  it.each(['download', 'docs', 'pricing', 'compare', 'risk', 'privacy', 'terms'] as const)('keeps the %s page: it goes to the same page in the other language', (kind) => {
     expect(switchHref(render(PAGES[lang][kind]))).toBe(`${PATHS[other]}/${kind}`)
+  })
+})
+
+describe.each(LOCALES)('the compare page (%s)', (lang: Locale) => {
+  const html = render(PAGES[lang].compare)
+  const t = copy[lang]
+  const c = COMPARE[lang]
+  const table = /<table[^>]*>([\s\S]*?)<\/table>/.exec(html)?.[1] ?? ''
+  const bodyRows = [...(/<tbody>([\s\S]*?)<\/tbody>/.exec(table)?.[1] ?? '').matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((m) => m[1])
+  const cellsOf = (row: string) => [...row.matchAll(/<td data-stated="(yes|no)">([\s\S]*?)<\/td>/g)].map((m) => ({ stated: m[1], html: m[2] }))
+
+  it('has one heading 1, the title of the draft, and its lede', () => {
+    expect(html.match(/<h1[\s>]/g)).toHaveLength(1)
+    expect(textOf(/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1] ?? '')).toBe(c.title)
+    expect(textOf(html)).toContain(c.lede)
+  })
+
+  it('puts the risk box above the table', () => {
+    const risk = html.indexOf(c.risk.replace(/'/g, '&#x27;'))
+    expect(risk).toBeGreaterThan(-1)
+    expect(risk).toBeLessThan(html.indexOf('<table'))
+  })
+
+  it('is a table with a caption, one column heading per project, Cuwan first, and one row heading per question', () => {
+    expect(textOf(/<caption class="sr">([\s\S]*?)<\/caption>/.exec(table)?.[1] ?? '')).toBe(c.caption)
+    expect([...table.matchAll(/<th scope="col">([\s\S]*?)<\/th>/g)].map((m) => textOf(m[1]))).toEqual([...PROJECTS])
+    expect(bodyRows.map((r) => textOf(/<th scope="row">([\s\S]*?)<\/th>/.exec(r)?.[1] ?? ''))).toEqual(ROWS.map((r) => r.label[lang]))
+    expect(ROWS).toHaveLength(10)
+  })
+
+  it('gives every competitor claim a visible source link, or says "Not stated" as plain text', () => {
+    for (const row of bodyRows) {
+      const cells = cellsOf(row)
+      expect(cells).toHaveLength(PROJECTS.length)
+      for (const cell of cells.slice(1)) {
+        const links = anchorsOf(cell.html)
+        if (cell.stated === 'no') {
+          expect(cell.html).toBe(NOT_STATED[lang])
+          expect(links).toHaveLength(0)
+        } else {
+          expect(links.length).toBeGreaterThan(0)
+          for (const a of links) {
+            expect(a.href).toMatch(/^https:\/\//)
+            expect(Object.values(SOURCES)).toContain(a.href)
+            expect(a.text).toMatch(new RegExp(`^${c.source}( \\d)?$`))
+          }
+        }
+      }
+    }
+  })
+
+  it('backs every claim about Cuwan with a link to the command line at the commit the site checks', () => {
+    for (const row of bodyRows) {
+      const cuwan = cellsOf(row)[0]
+      expect(cuwan.stated).toBe('yes')
+      const links = anchorsOf(cuwan.html)
+      expect(links.length).toBeGreaterThan(0)
+      for (const a of links) expect(a.href).toMatch(new RegExp(`^${REPO_URL}/blob/[0-9a-f]{7}/`))
+    }
+  })
+
+  it('marks the parts of Cuwan not built yet with the Coming soon chip: paper trading, backtest, the apps, Windows', () => {
+    const soon = bodyRows.map((r) => /badge-soon/.test(cellsOf(r)[0].html))
+    expect(soon).toEqual(ROWS.map((r) => ['Paper trading on live prices', 'Backtest on past prices', 'Screen and alerts', 'Platforms'].includes(r.label.en)))
+    for (const r of bodyRows) for (const cell of cellsOf(r).slice(1)) expect(cell.html).not.toMatch(/badge-soon/)
+    expect(textOf(table)).toContain(t.badge.soon)
+  })
+
+  it('names each source link with the project and the row it backs', () => {
+    const named = anchorsOf(table).map((a) => /aria-label="([^"]*)"/.exec(a.attrs)?.[1] ?? '')
+    expect(named.length).toBeGreaterThan(0)
+    for (const name of named) expect(name).toMatch(new RegExp(`^${c.source}( \\d)?: (${PROJECTS.join('|')}), `))
+  })
+
+  it('shows the seven picks of "when to pick something else" and "when Cuwan fits"', () => {
+    for (const item of c.other.items) expect(textOf(html)).toContain(`${item.lead} ${item.body}`)
+    expect(c.other.items).toHaveLength(7)
+    expect(textOf(html)).toContain(c.fits.body)
+  })
+
+  it('lets the wide table scroll in its own box, named by the visible title, with a keyboard stop (the form of Zoyya)', () => {
+    expect(html).toMatch(/<div class="vs-scroll" role="region" aria-labelledby="vs-h" tabindex="0">/)
+    expect(textOf(/<h2[^>]*id="vs-h"[^>]*>([\s\S]*?)<\/h2>/.exec(html)?.[1] ?? '')).toBe(c.caption)
+  })
+
+  it('keeps the title and the source note outside the scroll box, so they wrap in the card and are never clipped', () => {
+    const box = /<div class="vs-scroll"[\s\S]*<\/table><\/div>/.exec(html)?.[0] ?? ''
+    expect(box).not.toContain('id="vs-h"')
+    expect(box).not.toContain('vs-from')
+    expect(html.indexOf('vs-from')).toBeLessThan(html.indexOf('class="vs-scroll"'))
+  })
+
+  it('names the table by what it compares, and says where its text comes from in a note under the name', () => {
+    expect(c.caption).not.toMatch(/README|2026|Desember/)
+    expect(c.caption).toMatch(/Cuwan/)
+    expect(c.from).toMatch(lang === 'en' ? /README or docs, as of 2026-12-27/ : /README atau dokumentasi .* 27 Desember 2026/)
+    expect(textOf(/<p class="t-small vs-from">([\s\S]*?)<\/p>/.exec(html)?.[1] ?? '')).toBe(c.from)
+  })
+
+  it('shows the art of the compare scene in the hero, named in its language', () => {
+    const hero = /<section class="page-hero"[\s\S]*?<\/section>/.exec(html)?.[0] ?? ''
+    expect(hero).toContain('data-part="others"')
+    expect(hero).toMatch(lang === 'en' ? /aria-label="Your computer with Cuwan/ : /aria-label="Komputer Anda dengan Cuwan/)
   })
 })
 

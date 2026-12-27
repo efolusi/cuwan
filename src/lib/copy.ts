@@ -80,7 +80,7 @@ export const EXCHANGES_LIVE = ['Binance spot', 'Binance USD-M futures'] as const
 export const EXCHANGES_SOON = ['Hyperliquid mainnet', 'Bybit', 'OKX', 'Kraken', 'Coinbase'] as const
 
 /** Where each page lives under a language: '' is the home page. */
-export const PAGE_PATHS = ['', '/download', '/docs', '/pricing', '/risk', '/privacy', '/terms'] as const
+export const PAGE_PATHS = ['', '/download', '/docs', '/pricing', '/compare', '/risk', '/privacy', '/terms'] as const
 export type PagePath = (typeof PAGE_PATHS)[number]
 
 /**
@@ -93,6 +93,7 @@ export const TEXT_UPDATED: Record<Exclude<PagePath, '/privacy' | '/terms'>, stri
   '/download': '2026-12-24',
   '/docs': '2026-12-24',
   '/pricing': '2026-12-24',
+  '/compare': '2026-12-27',
   '/risk': '2026-12-23',
 }
 
@@ -114,6 +115,7 @@ export type Dictionary = {
     home: string
     product: string
     pricing: string
+    compare: string
     docs: string
     download: string
     github: string
@@ -206,7 +208,7 @@ export type Dictionary = {
   }
   /** The title and description of each page for search engines and AI answers: a title of 60 characters at most
    *  with the product's name (the layout adds " | Cuwan" below the home page), a description of 110 to 160. */
-  pageMeta: Record<'download' | 'docs' | 'pricing' | 'risk', { title: string; description: string }>
+  pageMeta: Record<'download' | 'docs' | 'pricing' | 'compare' | 'risk', { title: string; description: string }>
   riskCards: Point[]
   toc: string
   footer: {
@@ -243,6 +245,7 @@ export const copy: Record<Locale, Dictionary> = {
       home: 'Cuwan home',
       product: 'Product',
       pricing: 'Pricing',
+      compare: 'Compare',
       docs: 'Docs',
       download: 'Download',
       github: 'GitHub',
@@ -508,6 +511,10 @@ export const copy: Record<Locale, Dictionary> = {
         title: 'Pricing: the command line is free',
         description: 'The Cuwan command line is free and open source under AGPL-3.0, with no sign-up. Free web and phone apps: Coming soon. Paid hosted bots: Coming soon.',
       },
+      compare: {
+        title: 'Compare: other open-source trading bots',
+        description: 'Cuwan beside freqtrade, hummingbot, jesse, passivbot and binance-trading-bot: licence, exchanges, backtests, keys and guards, each with its source.',
+      },
       risk: {
         title: 'Risk: what a grid bot can lose',
         description: 'Read before you run Cuwan with real money: you can lose all of it. What the guards do and cannot do, where the keys stay, and what you are responsible for.',
@@ -604,6 +611,7 @@ export const copy: Record<Locale, Dictionary> = {
       home: 'Beranda Cuwan',
       product: 'Produk',
       pricing: 'Harga',
+      compare: 'Perbandingan',
       docs: 'Dokumentasi',
       download: 'Unduh',
       github: 'GitHub',
@@ -868,6 +876,10 @@ export const copy: Record<Locale, Dictionary> = {
       pricing: {
         title: 'Harga: command line gratis',
         description: 'Command line Cuwan gratis dan open source (AGPL-3.0), tanpa pendaftaran. Aplikasi web dan ponsel gratis: segera hadir. Bot terhosting berbayar: segera hadir.',
+      },
+      compare: {
+        title: 'Perbandingan: bot trading open source lain',
+        description: 'Cuwan disandingkan dengan freqtrade, hummingbot, jesse, passivbot, dan binance-trading-bot: lisensi, bursa, backtest, kunci, dan pengaman, dengan sumbernya.',
       },
       risk: {
         title: 'Risiko: yang bisa hilang dengan bot grid',
