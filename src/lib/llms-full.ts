@@ -46,7 +46,8 @@ function body(lang: Locale, kind: Kind): string[] {
     case 'docs': return toMarkdown(t.docs, 1)
     case 'pricing': return [...toMarkdown(t.pricing, 1), ...toMarkdown(t.soon, 2)]
     case 'compare': {
-      const { caption: _caption, from: _from, note: _note, ...c } = COMPARE[lang]
+      const c: Record<string, unknown> = { ...COMPARE[lang] }
+      for (const k of ['caption', 'from', 'note']) delete c[k]
       return [...toMarkdown(c, 1), compareTable(lang)]
     }
     case 'risk': return [...toMarkdown(t.riskPage, 1), ...toMarkdown(t.riskCards, 2)]
