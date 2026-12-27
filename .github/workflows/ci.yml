@@ -49,3 +49,46 @@ jobs:
       # Reads the build just made: the security headers are in its routes manifest, every page it wrote
       # stays inside the Content-Security-Policy, and only /healthz is rendered on demand.
       - run: pnpm run check:build
+
+  look:
+    # The look check (scripts/check-look.mjs) in a real headless Chrome against the built site. No secrets.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 26.13.1
+      - run: npm install -g pnpm@11.24.0
+      - run: test "$(pnpm --version)" = "11.24.0"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - name: Serve the build on port 3200
+        run: |
+          nohup pnpm exec next start -p 3200 > "$RUNNER_TEMP/next.log" 2>&1 &
+          for _ in $(seq 1 60); do
+            curl -fsS -o /dev/null http://127.0.0.1:3200/en && exit 0
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/next.log"
+          exit 1
+      # A pinned Chrome for Testing build, not the runner's google-chrome, whose version drifts.
+      # 158.0.8127.107: stable since 2026-12-01.
+      - id: setup-chrome
+        uses: browser-actions/setup-chrome@b94431e051d1c52dcbe9a7092a4f10f827795416 # v2.1.0
+        with:
+          chrome-version: 158.0.8127.107
+          install-dependencies: true
+      # Ubuntu 24.04 blocks the unprivileged user namespaces Chrome's sandbox needs; allow them so the sandbox stays on.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: node scripts/check-look.mjs http://127.0.0.1:3200 "$RUNNER_TEMP/look-shots"
+        env:
+          CHROME: ${{ steps.setup-chrome.outputs.chrome-path }}
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: look-shots
+          path: ${{ runner.temp }}/look-shots
+          if-no-files-found: ignore

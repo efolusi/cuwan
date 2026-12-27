@@ -6,7 +6,7 @@
 //
 //   node scripts/check-look.mjs <site> [picture folder]
 //
-// CHROME names another Chrome binary. LOOK_PAGES (comma list) and LOOK_WIDTHS narrow or widen a run; LOOK_FULL=1 also
+// CHROME names another Chrome binary (on Linux the CI job passes the pinned Chrome). LOOK_PAGES (comma list) and LOOK_WIDTHS narrow or widen a run; LOOK_FULL=1 also
 // saves a full page picture of each page, width and theme. Every page in both languages, at 390 and 1280 px wide, light and dark (the
 // header standard also at 1440 and on the legal pages). Each
 // measurement is printed against its rule; any miss, a page that does not answer, or a page where an item it must
@@ -46,9 +46,21 @@ for (const path of PAGES) {
 }
 
 const profile = await mkdtemp(join(tmpdir(), 'check-look-'))
-const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', '--use-mock-keychain', '--password-store=basic', '--hide-scrollbars', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] })
+// Chrome refuses to start as root with its sandbox on (a CI container runs as root). Only then is the sandbox
+// switched off; GitHub's hosted runner and this Mac run as a normal user and keep it.
+const ROOT = process.getuid?.() === 0 ? ['--no-sandbox'] : []
+const chrome = spawn(CHROME, [...ROOT, '--headless=new', '--remote-debugging-port=0', '--use-mock-keychain', '--password-store=basic', '--hide-scrollbars', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] })
+// Any early end is a failure; only the normal end below sets the real code.
+process.exitCode = 1
+let stopping = false
+let closing = false
 async function stop(code) {
-  if (chrome.exitCode === null) {
+  if (stopping) return
+  stopping = true
+  // A Chrome killed by a signal has exitCode null but signalCode set, and its 'exit' event has already fired:
+  // waiting for it again hung, Node drained its loop and exited 0, so a crash passed CI.
+  process.exitCode = code
+  if (chrome.exitCode === null && chrome.signalCode === null) {
     chrome.kill()
     await new Promise((ok) => (chrome.exitCode !== null ? ok() : chrome.once('exit', ok)))
   }
@@ -56,7 +68,7 @@ async function stop(code) {
   process.exit(code)
 }
 // Any failure after Chrome starts still stops it and removes its profile.
-const fail = (e) => { console.error(e); stop(1) }
+const fail = (e) => { process.exitCode = 1; console.error(e); stop(1) }
 process.on('unhandledRejection', fail)
 process.on('uncaughtException', fail)
 const browserUrl = await new Promise((ok, no) => {
@@ -70,6 +82,10 @@ const port = new URL(browserUrl).port
 const target = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json()
 const ws = new WebSocket(target.webSocketDebuggerUrl)
 await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no })
+// After startup nothing else waits on Chrome: a crash would leave a DevTools send pending forever and Node
+// would exit on an empty loop. A Chrome exit or a closed DevTools socket is a failure, unless we closed it.
+chrome.on('exit', (code, signal) => { if (!stopping) fail(new Error(`Chrome exited during the run (${code ?? signal})`)) })
+ws.addEventListener('close', () => { if (!stopping && !closing) fail(new Error('the DevTools connection closed during the run')) })
 let seq = 0
 const waiting = new Map()
 ws.onmessage = (m) => {
@@ -374,7 +390,7 @@ for (const path of ['/en', '/id']) {
   const rings = await evaluate(() => document.querySelectorAll('.site-header :focus-visible').length)
   check(st.open && st.text === (path === '/en' ? 'Product' : 'Produk') && !st.ring && rings === 0, `${path} tap: the menu opens, focus on "${st.text}" with no ring (${rings} rings in the header)`)
 }
-if (process.env.FOLD_ONLY) { console.log(lines.join('\n')); console.log(misses.length ? `\n${misses.length} miss(es)` : '\nall measurements within their rules'); ws.close(); await stop(misses.length ? 1 : 0) }
+if (process.env.FOLD_ONLY) { console.log(lines.join('\n')); console.log(misses.length ? `\n${misses.length} miss(es)` : '\nall measurements within their rules'); closing = true; ws.close(); await stop(misses.length ? 1 : 0) }
 
 for (const width of [390, FOLD - 1, FOLD, 1280, 1440]) for (const theme of THEMES) for (const path of HEADER_PAGES) {
   await open(path, width, theme)
@@ -646,5 +662,5 @@ check(tagged === 0, `rule 4 doc rows with a tag: ${tagged} (no hovered measureme
 
 console.log(lines.join('\n'))
 console.log(misses.length ? `\n${misses.length} miss(es)` : '\nall measurements within their rules')
-ws.close()
+closing = true; ws.close()
 await stop(misses.length ? 1 : 0)
