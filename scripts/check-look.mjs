@@ -49,7 +49,10 @@ const profile = await mkdtemp(join(tmpdir(), 'check-look-'))
 const ROOT = process.getuid?.() === 0 ? ['--no-sandbox'] : []
 const chrome = spawn(CHROME, [...ROOT, '--headless=new', '--remote-debugging-port=0', '--use-mock-keychain', '--password-store=basic', '--hide-scrollbars', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] })
 async function stop(code) {
-  if (chrome.exitCode === null) {
+  // A Chrome killed by a signal has exitCode null but signalCode set, and its 'exit' event has already fired:
+  // waiting for it again hung, Node drained its loop and exited 0, so a crash passed CI.
+  process.exitCode = code
+  if (chrome.exitCode === null && chrome.signalCode === null) {
     chrome.kill()
     await new Promise((ok) => (chrome.exitCode !== null ? ok() : chrome.once('exit', ok)))
   }
@@ -57,7 +60,7 @@ async function stop(code) {
   process.exit(code)
 }
 // Any failure after Chrome starts still stops it and removes its profile.
-const fail = (e) => { console.error(e); stop(1) }
+const fail = (e) => { process.exitCode = 1; console.error(e); stop(1) }
 process.on('unhandledRejection', fail)
 process.on('uncaughtException', fail)
 const browserUrl = await new Promise((ok, no) => {

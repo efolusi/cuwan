@@ -81,6 +81,8 @@ jobs:
         with:
           chrome-version: 158.0.8127.107
           install-dependencies: true
+      # Ubuntu 24.04 blocks the unprivileged user namespaces Chrome's sandbox needs; allow them so the sandbox stays on.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: node scripts/check-look.mjs http://127.0.0.1:3200 "$RUNNER_TEMP/look-shots"
         env:
           CHROME: ${{ steps.setup-chrome.outputs.chrome-path }}
