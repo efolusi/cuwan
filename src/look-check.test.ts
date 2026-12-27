@@ -38,3 +38,20 @@ it('exits 1 when Chrome is killed by a signal at start', async () => {
 it('exits 1 when Chrome exits with an error code at start', async () => {
   expect(await run('exit 3')).toBe(1)
 }, 20_000)
+
+// A stand-in Chrome that starts like the real one (prints its DevTools address, answers /json/new, accepts the
+// WebSocket), then dies while the script waits on its first DevTools answer.
+const midRunChrome = `exec "${process.execPath}" -e '
+const http = require("node:http"), crypto = require("node:crypto")
+const s = http.createServer((req, res) => res.end(JSON.stringify({ webSocketDebuggerUrl: "ws://127.0.0.1:" + s.address().port + "/page" })))
+s.on("upgrade", (req, sock) => {
+  const key = crypto.createHash("sha1").update(req.headers["sec-websocket-key"] + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").digest("base64")
+  sock.write("HTTP/1.1 101 Switching Protocols\\r\\nUpgrade: websocket\\r\\nConnection: Upgrade\\r\\nSec-WebSocket-Accept: " + key + "\\r\\n\\r\\n")
+  setTimeout(() => process.kill(process.pid, "SIGKILL"), 300)
+})
+s.listen(0, "127.0.0.1", () => console.error("DevTools listening on ws://127.0.0.1:" + s.address().port + "/browser"))
+'`
+
+it('exits 1 when Chrome dies after startup, mid-run', async () => {
+  expect(await run(midRunChrome)).toBe(1)
+}, 20_000)
