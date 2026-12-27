@@ -10,7 +10,7 @@ import type { LegalDocument, LegalPart } from './legal'
 
 const LINKS = { terms: '/{lang}/terms', privacy: '/{lang}/privacy' }
 // The day this part last changed. A page shows the later of it and the base's own date.
-const UPDATED = '2026-12-26'
+const UPDATED = '2026-12-27'
 
 export const termsPart: LegalPart = {
   links: LINKS,
@@ -61,7 +61,7 @@ export const termsPart: LegalPart = {
       head: 'Situs ini',
       blocks: [
         'Situs cuwan.efolusi.com menjelaskan Cuwan. Di situs ini Anda tidak bisa masuk ke akun atau mengirim formulir. Situs ini tidak menjalankan bot dan tidak pernah menerima kunci bursa. Kami berupaya menjaga informasinya tetap akurat, tetapi tidak menjaminnya.',
-        'Kode sumbernya diterbitkan di [github.com/efolusi/cuwan](https://github.com/efolusi/cuwan) di bawah Efolusi Reference License dalam berkas LICENSE-nya. Lisensi itu mengizinkan Anda membaca kode dan menjalankan situs di komputer Anda sendiri. Lisensi itu tidak mengizinkan Anda menyalin situs, atau bagian substansial darinya, ke situs atau produk lain, dan tidak mencakup nama Cuwan, logo, maupun teksnya. Meridian, design system yang dipakai situs ini, tetap berada di bawah Apache License 2.0.',
+        'Kode sumbernya diterbitkan di [github.com/efolusi/cuwan](https://github.com/efolusi/cuwan) di bawah Efolusi Reference License dalam file LICENSE-nya. Lisensi itu mengizinkan Anda membaca kode dan menjalankan situs di komputer Anda sendiri. Lisensi itu tidak mengizinkan Anda menyalin situs, atau bagian substansial darinya, ke situs atau produk lain, dan tidak mencakup nama Cuwan, logo, maupun teksnya. Meridian, design system yang dipakai situs ini, tetap berada di bawah Apache License 2.0.',
       ],
     },
   ],
@@ -97,15 +97,15 @@ export const privacyPart: LegalPart = {
       blocks: [
         {
           ul: [
-            '**Permintaan dan keamanan:** situs ini disajikan oleh Cloudflare. Cloudflare memproses data permintaan, seperti alamat IP dan peramban Anda, untuk menyajikan dan melindungi situs, serta menyimpan log permintaan yang dijawab situs. Dasar pemrosesan: kepentingan yang sah, untuk menjalankan dan melindungi situs. Log permintaan tersimpan di akun Cloudflare kami paling lama 7 hari, dan kami tidak menyimpan salinan lain.',
+            '**Permintaan dan keamanan:** situs ini disajikan oleh Cloudflare. Cloudflare memproses data permintaan, seperti alamat IP dan browser Anda, untuk menyajikan dan melindungi situs, serta menyimpan log permintaan yang dijawab situs. Dasar pemrosesan: kepentingan yang sah, untuk menjalankan dan melindungi situs. Log permintaan tersimpan di akun Cloudflare kami paling lama 7 hari, dan kami tidak menyimpan salinan lain.',
             webAnalytics,
             '**Bahasa:** saat Anda membuka cuwan.efolusi.com tanpa bahasa di alamatnya, situs memilih bahasa Inggris atau bahasa Indonesia dari negara yang ditemukan Cloudflare untuk alamat IP Anda, dan tidak menyimpan negara itu. Saat Anda membuka halaman dalam satu bahasa, cookie bernama `lang` mengingat bahasa itu selama satu tahun. Dasar pemrosesan: kepentingan yang sah, untuk menampilkan situs dalam bahasa Anda.',
-            '**Tema:** saat Anda memilih terang atau gelap dengan tombol tema di bagian atas halaman, peramban Anda menyimpan pilihan itu di penyimpanannya sendiri, dengan nama `cuwan-theme`. Pilihan itu tetap di peramban Anda dan tidak dikirim kepada kami.',
+            '**Tema:** saat Anda memilih terang atau gelap dengan tombol tema di bagian atas halaman, browser Anda menyimpan pilihan itu di penyimpanannya sendiri, dengan nama `cuwan-theme`. Pilihan itu tetap di browser Anda dan tidak dikirim kepada kami.',
           ],
         },
         'Situs ini tidak punya formulir, jadi tidak mengumpulkan apa pun yang Anda ketik. Tautan ke GitHub membawa Anda ke GitHub, yang menangani kunjungan Anda menurut kebijakan privasinya sendiri.',
         'Lama penyimpanan:',
-        { ul: ['Cookie `lang`: satu tahun.', 'Pilihan tema: sampai Anda menghapus penyimpanan peramban Anda.'] },
+        { ul: ['Cookie `lang`: satu tahun.', 'Pilihan tema: sampai Anda menghapus penyimpanan browser Anda.'] },
         'Penyedia layanan untuk cuwan.efolusi.com: Cloudflare (pengiriman, perlindungan, log permintaan, dan statistik kunjungan).',
       ],
     },

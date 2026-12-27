@@ -102,8 +102,8 @@ describe.each(LOCALES)("Cuwan's part of the terms and the privacy notice (%s)", 
   })
 
   it.each(['terms', 'privacy'] as const)('%s shows the day it last changed', (kind) => {
-    const day = { en: 'Last updated 26 December 2026', id: 'Terakhir diperbarui 26 Desember 2026' }
-    expect(PARTS[lang][kind].updated).toBe('2026-12-26')
+    const day = { en: 'Last updated 26 December 2026', id: 'Terakhir diperbarui 27 Desember 2026' }
+    expect(PARTS[lang][kind].updated).toBe({ en: '2026-12-26', id: '2026-12-27' }[lang])
     expect(LEGAL[lang][kind].metaLine).toContain(day[lang])
   })
 
