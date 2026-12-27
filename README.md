@@ -46,7 +46,9 @@ Every page has its own title and description, a canonical address, both language
 shares: the home page names the website (published by PT Efolusi Dunia Teknologi) and the command line (made, held and
 published by Sugeng Agung Suganda), with its version, systems, free price, licence and the questions the page shows;
 every other page has a breadcrumb, and the docs page a TechArticle. `/llms.txt` (`src/lib/llms.ts`) says what Cuwan is
-and lists every page with its description. Both are built from the text the pages show, and tests keep them in line.
+and lists every page with its description; `/llms-full.txt` (`src/lib/llms-full.ts`) holds the full text of every page in
+both languages as Markdown, rendered from the page components. `/.well-known/agent-skills/index.json`
+(`src/lib/agent-skills.ts`) names the agent skill of the release, `skills/cuwan/SKILL.md` at tag `v<RELEASE_VERSION>`, with its digest. All are built from the text the pages show, and tests keep them in line.
 
 The tab icons (`src/app/favicon.ico`, `icon.svg`, `apple-icon.png`) and the icons of `/manifest.webmanifest`
 (`public/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`) are copied byte for byte from
@@ -94,7 +96,7 @@ which refuses a tag older than that commit. An answer it cannot read stops the d
 may name the live commit itself (`live_commit`, `none` before a first deploy) or put an older release live on
 purpose (`rollback`).
 
-Pages (HTML and the RSC payload), `/llms.txt`, `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest` and the share pictures under `/og/` leave the Worker with `public, max-age=0, must-revalidate` (`worker.ts`,
+Pages (HTML and the RSC payload), `/llms.txt`, `/llms-full.txt`, `/.well-known/agent-skills/index.json`, `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest` and the share pictures under `/og/` leave the Worker with `public, max-age=0, must-revalidate` (`worker.ts`,
 `src/lib/page-cache.ts`); every other answer of the Worker is left as it is. The files under `/_next/static`, whose names
 carry a hash or the build id, never reach the Worker: `public/_headers` gives them `public, max-age=31536000, immutable`.
 The other files of `public/` keep their names and are asked for again. Every page names its commit in

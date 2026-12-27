@@ -19,7 +19,7 @@ export const PAGE_CACHE_CONTROL = 'public, max-age=0, must-revalidate'
 export const STATIC_CACHE_CONTROL = 'public, max-age=31536000, immutable'
 
 /** Files that are no page but change with a release, so they leave with the same rule. */
-export const RELEASE_FILES = ['/llms.txt', '/sitemap.xml', '/robots.txt', '/manifest.webmanifest']
+export const RELEASE_FILES = ['/llms.txt', '/llms-full.txt', '/.well-known/agent-skills/index.json', '/sitemap.xml', '/robots.txt', '/manifest.webmanifest']
 
 /**
  * The addresses whose every answer takes the page rule: the pages (a path without a file extension, but not the

@@ -19,7 +19,7 @@
 import { pathToFileURL } from "node:url"
 
 /** The files that change with a release: RELEASE_FILES of src/lib/page-cache.ts, held to it by the same test. */
-export const RELEASE_FILES = ["/llms.txt", "/sitemap.xml", "/robots.txt", "/manifest.webmanifest"]
+export const RELEASE_FILES = ["/llms.txt", "/llms-full.txt", "/.well-known/agent-skills/index.json", "/sitemap.xml", "/robots.txt", "/manifest.webmanifest"]
 /** Every page of the site in both languages; src/live-pages-check.test.ts holds it to the site's own list. */
 export const PAGES = [
   "/en", "/id", "/en/download", "/id/download", "/en/docs", "/id/docs", "/en/pricing", "/id/pricing",
