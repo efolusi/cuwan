@@ -159,7 +159,7 @@ p code,li code,td code,.t-small code{font-size:.9em;padding:1px 6px;border-radiu
 .btn:not(:disabled):active{transform:scale(.96)}
 @media (hover:hover){.btn-primary:hover{background:var(--cw-hover);transform:translateY(-1px)}.btn-secondary:hover{border-color:var(--text-muted);transform:translateY(-1px)}.band .btn-secondary:hover{border-color:var(--band-muted)}}
 .actions{display:flex;flex-wrap:wrap;gap:var(--space-4);align-items:center}
-.icon-btn{width:44px;height:44px;border-radius:var(--radius-md-minus);border:1px solid var(--border-default);background:var(--surface-card);color:var(--text-secondary);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:transform var(--dur-fast) var(--ease-enter),color var(--dur-fast),border-color var(--dur-fast)}
+.icon-btn{width:40px;height:40px;border-radius:var(--radius-md-minus);border:1px solid var(--border-default);background:var(--surface-card);color:var(--text-secondary);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:transform var(--dur-fast) var(--ease-enter),color var(--dur-fast),border-color var(--dur-fast)}
 .icon-btn:active{transform:scale(.96)}
 @media (hover:hover){.icon-btn:hover{color:var(--text-primary);border-color:var(--border-hover)}}
 /* a name for a control that shows only an icon: title gives it on hover, this on keyboard focus */
