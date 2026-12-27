@@ -5,7 +5,9 @@ import { describe, expect, it } from 'vitest'
 import { GET as fullGET } from '@/app/llms-full.txt/route'
 import { GET as skillsGET } from '@/app/.well-known/agent-skills/index.json/route'
 import { CHECKED_COMMIT, copy, LOCALES, RELEASE_VERSION } from './copy'
-import { htmlToMarkdown, pageTitle } from './llms-full'
+import { toMarkdown, pageTitle } from './llms-full'
+import { COMPARE } from './compare'
+import { LEGAL } from './legal'
 import { PAGE_KINDS } from './metadata'
 import { SKILL_DESCRIPTION, SKILL_SHA256 } from './agent-skills'
 
@@ -30,12 +32,23 @@ describe('/llms-full.txt', () => {
       expect(text).toContain(copy[lang].docs.parts.install)
     }
     expect(text).toContain('Cuwan | ')
-    expect(text).not.toMatch(/<\/?(div|span|svg|main|a|p)\b/)
   })
 
-  it('turns headings, links, code blocks and tables into Markdown', () => {
-    const md = htmlToMarkdown('<h2>Install</h2><p>Run <code>cuwan</code> &amp; <a href="/en/docs">read</a>.</p><pre><span>$ a &lt; b</span></pre><table><tr><th>A</th><th>B</th></tr></table><svg><text>x</text></svg>')
-    expect(md).toBe('## Install\n\nRun `cuwan` & [read](https://cuwan.efolusi.com/en/docs).\n\n```\n$ a < b\n```\n\n| A | B |')
+  it('holds the headings and text of the pages, from the data they render', async () => {
+    const text = await fullGET().text()
+    for (const lang of LOCALES) {
+      const t = copy[lang]
+      for (const s of [t.home.title, t.home.lede, t.home.grid.points[0].body, t.home.faq.items[0].title, t.download.ways.title, t.docs.first.title,
+        t.pricing.licence.body, t.soon.hosted.name, t.riskPage.sections[0].title, COMPARE[lang].other.items[0].lead, COMPARE[lang].caption,
+        LEGAL[lang].terms.sections[0].head, LEGAL[lang].privacy.title]) expect(text).toContain(s)
+      expect(text).not.toContain(t.home.install.copy.done)
+    }
+  })
+
+  it('turns titles into headings, strings into paragraphs and string lists into lists', () => {
+    expect(toMarkdown({ title: 'Plans', lede: 'Two.', label: 'hidden', points: [{ title: 'Free', body: 'Yes.' }], list: ['a', 'b'] })).toEqual(
+      ['## Plans', 'Two.', '### Free', 'Yes.', '- a\n- b'],
+    )
   })
 })
 

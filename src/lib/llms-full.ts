@@ -1,73 +1,61 @@
-import { createElement, type ComponentType } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
-import EnglishCompare from '@/app/en/compare/page'
-import EnglishDocs from '@/app/en/docs/page'
-import EnglishDownload from '@/app/en/download/page'
-import EnglishHome from '@/app/en/page'
-import EnglishPricing from '@/app/en/pricing/page'
-import EnglishPrivacy from '@/app/en/privacy/page'
-import EnglishRisk from '@/app/en/risk/page'
-import EnglishTerms from '@/app/en/terms/page'
-import IndonesianCompare from '@/app/id/compare/page'
-import IndonesianDocs from '@/app/id/docs/page'
-import IndonesianDownload from '@/app/id/download/page'
-import IndonesianHome from '@/app/id/page'
-import IndonesianPricing from '@/app/id/pricing/page'
-import IndonesianPrivacy from '@/app/id/privacy/page'
-import IndonesianRisk from '@/app/id/risk/page'
-import IndonesianTerms from '@/app/id/terms/page'
+import { COMPARE, PROJECTS, ROWS } from './compare'
 import { copy, PATHS, type Locale } from './copy'
+import { LEGAL } from './legal'
 import { landingMetadata, pageMetadata, PAGE_KINDS } from './metadata'
 
 /**
- * /llms-full.txt: the full text of every page in both languages, as Markdown. Each page is rendered from its own
- * component (the one Next serves), so the text cannot drift from the page. Only `<main>` is kept: the header,
- * footer, pictures and buttons are dropped. Built once at build time (the route is force-static).
+ * /llms-full.txt: the full text of every page in both languages, as Markdown. Built from the same data the pages
+ * render (the dictionaries of copy.ts, the compare table and the legal documents), so it cannot drift from them.
+ * Words only a screen reader hears or a button shows (labels, regions, copy states, the picture's text) stay out.
  */
 const ORIGIN = 'https://cuwan.efolusi.com'
 
 type Kind = '' | (typeof PAGE_KINDS)[number]
 
-const PAGES: Record<Locale, Record<Kind, ComponentType>> = {
-  en: { '': EnglishHome, download: EnglishDownload, docs: EnglishDocs, pricing: EnglishPricing, compare: EnglishCompare, risk: EnglishRisk, privacy: EnglishPrivacy, terms: EnglishTerms },
-  id: { '': IndonesianHome, download: IndonesianDownload, docs: IndonesianDocs, pricing: IndonesianPricing, compare: IndonesianCompare, risk: IndonesianRisk, privacy: IndonesianPrivacy, terms: IndonesianTerms },
+/** Keys whose words are no page text: names for screen readers, button states, the words of the pictures. */
+const SKIP = new Set(['label', 'region', 'regions', 'copy', 'ladder', 'window', 'terminal', 'lang', 'cta'])
+const HEADS = ['title', 'head', 'name', 'lead']
+
+/** The Markdown of a block of page data: a title (or head or name) becomes a heading, strings become paragraphs. */
+export function toMarkdown(value: unknown, depth = 2): string[] {
+  if (typeof value === 'string') return [value]
+  if (Array.isArray(value)) {
+    if (value.every((v) => typeof v === 'string')) return [value.map((v) => `- ${v}`).join('\n')]
+    return value.flatMap((v) => toMarkdown(v, depth))
+  }
+  if (!value || typeof value !== 'object') return []
+  const entries = Object.entries(value as Record<string, unknown>).filter(([k]) => !SKIP.has(k))
+  if ('ul' in value) return toMarkdown((value as { ul: unknown }).ul, depth)
+  const head = entries.find(([k, v]) => HEADS.includes(k) && typeof v === 'string')
+  const rest = entries.filter((e) => e !== head)
+  const out = head ? [`${'#'.repeat(Math.min(depth, 6))} ${head[1] as string}`] : []
+  return [...out, ...rest.flatMap(([, v]) => toMarkdown(v, head ? depth + 1 : depth))]
 }
 
-const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', '#x27': "'", '#39': "'", nbsp: ' ' }
-const decode = (s: string) => s.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (m, e: string) => ENTITIES[e] ?? (e[0] === '#' ? String.fromCodePoint(e[1] === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)) : m))
+function compareTable(lang: Locale): string {
+  const c = COMPARE[lang]
+  const rows = ROWS.map((r) => `| ${[r.label[lang], ...r.cells.map((cell) => cell.text[lang] + (cell.soon ? ` (${cell.soon[lang]})` : ''))].join(' | ')} |`)
+  return [`### ${c.caption}`, c.from, [`| | ${PROJECTS.join(' | ')} |`, `|${' --- |'.repeat(PROJECTS.length + 1)}`, ...rows].join('\n'), c.note].join('\n\n')
+}
 
-const absolute = (href: string) => (href.startsWith('/') ? `${ORIGIN}${href}` : href)
-
-/** The Markdown of a piece of rendered HTML: headings, paragraphs, lists, links, code, code blocks and tables. */
-export function htmlToMarkdown(html: string): string {
-  const blocks: string[] = []
-  const md = html
-    .replace(/<(svg|script|style|button|template)\b[\s\S]*?<\/\1>/gi, '')
-    .replace(/<pre\b[^>]*>([\s\S]*?)<\/pre>/gi, (_, body: string) => {
-      blocks.push('```\n' + decode(body.replace(/<[^>]*>/g, '')).trim() + '\n```')
-      return `\n\n\u0000${blocks.length - 1}\u0000\n\n`
-    })
-    .replace(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/gi, (_, n: string, body: string) => `\n\n${'#'.repeat(Number(n))} ${body}\n\n`)
-    .replace(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, (_, href: string, body: string) => {
-      const text = body.replace(/<[^>]*>/g, '').trim()
-      return text ? `[${text}](${absolute(decode(href))})` : ''
-    })
-    .replace(/<code\b[^>]*>([\s\S]*?)<\/code>/gi, '`$1`')
-    .replace(/<(strong|b)\b[^>]*>([\s\S]*?)<\/\1>/gi, '**$2**')
-    .replace(/<li\b[^>]*>/gi, '\n- ')
-    .replace(/<\/t[hd]>\s*<t[hd]\b[^>]*>/gi, ' | ')
-    .replace(/<tr\b[^>]*>/gi, '\n| ')
-    .replace(/<\/tr>/gi, ' |\n')
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/?(p|div|section|article|header|footer|ul|ol|table|thead|tbody|figure|figcaption|dl|dt|dd|details|summary|aside|nav)\b[^>]*>/gi, '\n\n')
-    .replace(/<[^>]*>/g, '')
-  return decode(md)
-    .split('\n')
-    .map((l) => l.replace(/[ \t]+/g, ' ').trim())
-    .join('\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .replace(/\u0000(\d+)\u0000/g, (_, i: string) => blocks[Number(i)])
-    .trim()
+function body(lang: Locale, kind: Kind): string[] {
+  const t = copy[lang]
+  switch (kind) {
+    case '': return toMarkdown(t.home, 1)
+    case 'download': return toMarkdown(t.download, 1)
+    case 'docs': return toMarkdown(t.docs, 1)
+    case 'pricing': return [...toMarkdown(t.pricing, 1), ...toMarkdown(t.soon, 2)]
+    case 'compare': {
+      const { caption: _caption, from: _from, note: _note, ...c } = COMPARE[lang]
+      return [...toMarkdown(c, 1), compareTable(lang)]
+    }
+    case 'risk': return [...toMarkdown(t.riskPage, 1), ...toMarkdown(t.riskCards, 2)]
+    case 'privacy':
+    case 'terms': {
+      const d = LEGAL[lang][kind]
+      return [`# ${d.title}`, d.metaLine, ...toMarkdown(d.intro), ...toMarkdown(d.sections, 2)]
+    }
+  }
 }
 
 /** The title a page carries in the browser, as /llms.txt names it. */
@@ -76,10 +64,10 @@ export function pageTitle(lang: Locale, kind: Kind): string {
 }
 
 function page(lang: Locale, kind: Kind): string {
-  const html = renderToStaticMarkup(createElement(PAGES[lang][kind]))
-  const main = /<main\b[^>]*>([\s\S]*)<\/main>/i.exec(html)?.[1] ?? ''
   const meta = kind === '' ? landingMetadata(lang) : pageMetadata(lang, kind)
-  return [`# ${pageTitle(lang, kind)}`, '', `URL: ${ORIGIN}${PATHS[lang]}${kind ? `/${kind}` : ''}`, '', `> ${meta.description as string}`, '', htmlToMarkdown(main)].join('\n')
+  const head = [`# ${pageTitle(lang, kind)}`, `URL: ${ORIGIN}${PATHS[lang]}${kind ? `/${kind}` : ''}`, `> ${meta.description as string}`]
+  // The page's own h1 comes one level down, under the address.
+  return [...head, ...body(lang, kind).map((b) => (b.startsWith('#') ? `#${b}` : b))].join('\n\n')
 }
 
 export function llmsFullTxt(): string {

@@ -47,7 +47,7 @@ shares: the home page names the website (published by PT Efolusi Dunia Teknologi
 published by Sugeng Agung Suganda), with its version, systems, free price, licence and the questions the page shows;
 every other page has a breadcrumb, and the docs page a TechArticle. `/llms.txt` (`src/lib/llms.ts`) says what Cuwan is
 and lists every page with its description; `/llms-full.txt` (`src/lib/llms-full.ts`) holds the full text of every page in
-both languages as Markdown, rendered from the page components. `/.well-known/agent-skills/index.json`
+both languages as Markdown, built from the data the pages render (copy, compare and legal). `/.well-known/agent-skills/index.json`
 (`src/lib/agent-skills.ts`) names the agent skill of the release, `skills/cuwan/SKILL.md` at tag `v<RELEASE_VERSION>`, with its digest. All are built from the text the pages show, and tests keep them in line.
 
 The tab icons (`src/app/favicon.ico`, `icon.svg`, `apple-icon.png`) and the icons of `/manifest.webmanifest`
