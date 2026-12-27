@@ -22,7 +22,7 @@ const DIR = process.env.CUWAN_BUILD_DIR
 const ROUTES = [
   '/_not-found', '/apple-icon.png', '/en', '/en/compare', '/en/docs', '/en/download', '/en/pricing', '/en/privacy', '/en/risk', '/en/terms', '/favicon.ico', '/icon.svg',
   '/id', '/id/compare', '/id/docs', '/id/download', '/id/pricing', '/id/privacy', '/id/risk', '/id/terms',
-  '/llms.txt', '/manifest.webmanifest', '/og/en.png', '/og/id.png', '/robots.txt', '/sitemap.xml',
+  '/.well-known/agent-skills/cuwan/SKILL.md', '/.well-known/agent-skills/index.json', '/llms-full.txt', '/llms.txt', '/manifest.webmanifest', '/og/en.png', '/og/id.png', '/robots.txt', '/sitemap.xml',
 ]
 const PAGES = ROUTES.filter((route) => !/\.\w+$/.test(route))
 
