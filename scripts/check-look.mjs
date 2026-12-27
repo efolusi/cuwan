@@ -6,7 +6,7 @@
 //
 //   node scripts/check-look.mjs <site> [picture folder]
 //
-// CHROME names another Chrome binary. Every page in both languages, at 390 and 1280 px wide, light and dark (the
+// CHROME names another Chrome binary (on Linux: CHROME=$(which google-chrome)). Every page in both languages, at 390 and 1280 px wide, light and dark (the
 // header standard also at 1440 and on the legal pages). Each
 // measurement is printed against its rule; any miss, a page that does not answer, or a page where an item it must
 // have is missing (the scene links, the plan table, the FAQ) makes the exit code 1. With a picture folder it saves
@@ -44,7 +44,10 @@ for (const path of PAGES) {
 }
 
 const profile = await mkdtemp(join(tmpdir(), 'check-look-'))
-const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', '--use-mock-keychain', '--password-store=basic', '--hide-scrollbars', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] })
+// Chrome refuses to start as root with its sandbox on (a CI container runs as root). Only then is the sandbox
+// switched off; GitHub's hosted runner and this Mac run as a normal user and keep it.
+const ROOT = process.getuid?.() === 0 ? ['--no-sandbox'] : []
+const chrome = spawn(CHROME, [...ROOT, '--headless=new', '--remote-debugging-port=0', '--use-mock-keychain', '--password-store=basic', '--hide-scrollbars', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] })
 async function stop(code) {
   if (chrome.exitCode === null) {
     chrome.kill()
