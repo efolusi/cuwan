@@ -183,9 +183,18 @@ describe('the header', () => {
     expect(css).toContain('.menu-btn[aria-expanded="true"] .when-closed{display:none}')
   })
 
-  it('draws the theme a press goes to: the moon on a light page, the sun on a dark one', () => {
-    expect(rule('.theme-btn .sun')).toBe('display:none')
-    expect(rule('.theme-btn[data-mode="dark"] .sun')).toBe('display:block')
+  it('draws and names the theme a press goes to from data-theme, or the device with no script: moon on light, sun on dark', () => {
+    expect(rule('.theme-btn .to-light')).toBe('display:none')
+    expect(css).toContain("[data-theme='dark'] .theme-btn .to-light{display:flex}[data-theme='dark'] .theme-btn .to-dark{display:none}")
+    const device = allMedia('(prefers-color-scheme:dark)')
+    expect(device).toContain(":root:not([data-theme='light']) .theme-btn .to-light{display:flex}")
+    expect(device).toContain(":root:not([data-theme='light']) .theme-btn .to-dark{display:none}")
+    expect(css).not.toContain('data-mode')
+  })
+
+  it('shows the theme switch\'s tooltip, the shown pair\'s name, on keyboard focus and on hover', () => {
+    expect(rule('.theme-btn:focus-visible>span::after')).toBe('content:attr(data-name) / ""')
+    expect(allMedia('(hover:hover)')).toContain('.theme-btn:hover>span::after{content:attr(data-name) / ""}')
   })
 
   it('stays on top of the page as it scrolls, and an anchor lands below it', () => {
@@ -257,8 +266,8 @@ describe('the focus ring', () => {
   // Meridian draws one brand ring on every focusable element. A ring of the site's own beside it would draw a second one.
   it("is Meridian's: the site sets no outline or box shadow on focus", () => {
     const focusRules = [...css.matchAll(/([^{}]*:focus-visible[^{}]*)\{([^}]*)\}/g)]
-    // The one rule on focus is the name of an icon-only control ([data-tip]), shown beside it: no ring.
-    expect(focusRules.map((m) => m[1].trim())).toEqual(['[data-tip]:focus-visible::after'])
+    // The rules on focus are the name of an icon-only control ([data-tip], and the theme switch's shown pair), shown beside it: no ring.
+    expect(focusRules.map((m) => m[1].trim())).toEqual(['[data-tip]:focus-visible::after', '.theme-btn:focus-visible>span::after'])
     for (const [, sel, body] of focusRules) expect(body, sel).not.toMatch(/outline|box-shadow/)
   })
 

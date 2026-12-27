@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The look check of the owner's details (Meridian guidelines/details-the-owner-checks.md), measured in a real
-// browser against a running site. It starts its own headless Chrome (--use-mock-keychain --password-store=basic,
+// browser against a running site. It starts its own headless Chrome (--use-mock-keychain --password-store=basic, --hide-scrollbars,
 // the real HOME, a --user-data-dir from mktemp that it removes at the end) and drives it over the DevTools protocol
 // with the WebSocket Node has built in. No test library.
 //
@@ -44,7 +44,7 @@ for (const path of PAGES) {
 }
 
 const profile = await mkdtemp(join(tmpdir(), 'check-look-'))
-const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', '--use-mock-keychain', '--password-store=basic', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] })
+const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', '--use-mock-keychain', '--password-store=basic', '--hide-scrollbars', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] })
 async function stop(code) {
   if (chrome.exitCode === null) {
     chrome.kill()
@@ -73,7 +73,17 @@ const waiting = new Map()
 ws.onmessage = (m) => {
   const msg = JSON.parse(m.data)
   if (msg.id && waiting.has(msg.id)) { waiting.get(msg.id)(msg); waiting.delete(msg.id) }
+  if (msg.method) for (const f of [...(events.get(msg.method) ?? [])]) f(msg.params)
 }
+const events = new Map()
+/** The next `method` event, or an error after `ms`. */
+const once = (method, ms = 15000) => new Promise((ok, no) => {
+  const list = events.get(method) ?? []
+  events.set(method, list)
+  const f = (p) => { clearTimeout(timer); list.splice(list.indexOf(f), 1); ok(p) }
+  const timer = setTimeout(() => { list.splice(list.indexOf(f), 1); no(new Error(`no ${method} in ${ms} ms`)) }, ms)
+  list.push(f)
+})
 const send = (method, params = {}) => new Promise((ok, no) => {
   const id = ++seq
   waiting.set(id, (msg) => (msg.error ? no(new Error(`${method}: ${msg.error.message}`)) : ok(msg.result)))
@@ -89,6 +99,7 @@ await send('Page.enable')
 await send('Runtime.enable')
 await send('DOM.enable')
 await send('CSS.enable')
+await send('Accessibility.enable')
 
 const misses = []
 const lines = []
@@ -125,14 +136,16 @@ const M = {
     document.body.append(probe)
     const control = getComputedStyle(probe).borderTopColor
     probe.remove()
-    const box = (e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return { cls: [...e.classList].find((c) => ['lang', 'theme-btn', 'gh', 'dl', 'menu-btn'].includes(c)) ?? e.className, left: r.left, right: r.right, top: r.top, w: r.width, h: r.height, edge: s.borderTopColor, border: parseFloat(s.borderTopWidth), radius: parseFloat(s.borderTopLeftRadius), padL: parseFloat(s.paddingLeft), icon: Math.max(0, ...[...e.querySelectorAll('svg')].filter(shown).map((v) => v.getBoundingClientRect().width)), text: e.textContent.trim(), name: e.getAttribute('aria-label') ?? e.textContent.trim(), tip: e.getAttribute('title'), primary: e.classList.contains('btn-primary'), href: e.getAttribute('href') } }
+    // the theme switch holds both pairs (icon and name); the one shown is its icon, name and tooltip
+    const pair = (e) => (e.classList.contains('theme-btn') ? [...e.children].find(shown) : null)
+    const box = (e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return { cls: [...e.classList].find((c) => ['lang', 'theme-btn', 'gh', 'dl', 'menu-btn'].includes(c)) ?? e.className, left: r.left, right: r.right, top: r.top, w: r.width, h: r.height, edge: s.borderTopColor, border: parseFloat(s.borderTopWidth), radius: parseFloat(s.borderTopLeftRadius), padL: parseFloat(s.paddingLeft), icon: Math.max(0, ...[...e.querySelectorAll('svg')].filter(shown).map((v) => v.getBoundingClientRect().width)), text: pair(e) ? pair(e).textContent.replace(pair(e).querySelector('.sr').textContent, '').trim() : e.textContent.trim(), name: pair(e)?.querySelector('.sr').textContent ?? e.getAttribute('aria-label') ?? e.textContent.trim(), tip: pair(e)?.dataset.name ?? e.getAttribute('title'), primary: e.classList.contains('btn-primary'), href: e.getAttribute('href') } }
     const bar = document.querySelector('.site-header .bar')
     const navs = [...document.querySelectorAll('.site-header nav')].filter(shown).map((n) => [...n.querySelectorAll('a')].map((a) => { const st = getComputedStyle(a); return { text: a.textContent.trim(), href: a.getAttribute('href'), h: a.getBoundingClientRect().height, w: a.getBoundingClientRect().width, current: a.getAttribute('aria-current'), ground: st.backgroundColor, color: st.color, deco: st.textDecorationLine, under: `${st.borderBottomWidth} ${getComputedStyle(a, '::after').content}`, radius: parseFloat(st.borderTopLeftRadius) } }))
     const menu = document.querySelector('.site-header .menu-btn')
     const th = document.querySelector('.site-header .bar .theme-btn')
     const panel = document.getElementById('mnav')
     const links = shown(panel) ? [...panel.querySelectorAll('nav a')].map((a) => { const st = getComputedStyle(a); return { h: a.getBoundingClientRect().height, icons: a.querySelectorAll('svg').length, ground: st.backgroundColor, divider: `${st.borderBottomWidth} ${st.borderBottomStyle}`, weight: Number(st.fontWeight), current: a.getAttribute('aria-current') } }) : []
-    const icon = th && shown(th) ? [...th.querySelectorAll('span')].filter(shown).map((e) => e.className) : []
+    const icon = th && shown(th) ? [...th.querySelectorAll('svg')].filter(shown).map((e) => e.getAttribute('class')) : []
     const rows = shown(panel) ? [...panel.querySelectorAll('nav a, .mnav-dl a, .mnav-tools > *')].filter(shown).map(box) : []
     const wrap = shown(panel) ? panel.querySelector('.wrap') : null
     const inner = wrap ? wrap.getBoundingClientRect().width - parseFloat(getComputedStyle(wrap).paddingLeft) - parseFloat(getComputedStyle(wrap).paddingRight) : 0
@@ -171,7 +184,7 @@ const M = {
     return { dark: !!dark, page, y: Math.round(head / 2) }
   },
   // rule 7: what the keyboard reaches first, and the tooltip each tool shows on keyboard focus
-  focused: () => { const e = document.activeElement; return { cls: e.className, text: e.textContent.trim(), tip: getComputedStyle(e, '::after').content } },
+  focused: () => { const e = document.activeElement; const tipOf = e.classList.contains('theme-btn') ? [...e.children].find((c) => getComputedStyle(c).display !== 'none') : e; return { cls: e.className, text: e.textContent.trim(), tip: getComputedStyle(tipOf, '::after').content } },
   // rule 1: each link's dashed ends meet the edges of its parts, as the generator wrote them, in screen px
   links: () => [...document.querySelectorAll('svg.iso path.iso-link')].filter((p) => p.getClientRects().length && getComputedStyle(p.closest('.d,.p') ?? p).display !== 'none').map((p) => {
     p.ownerSVGElement.scrollIntoView({ block: 'center' })
@@ -420,7 +433,7 @@ for (const width of [390, FOLD - 1, FOLD, 1280, 1440]) for (const theme of THEME
       if (a.href === curPath) check(a.current === 'page' && a.ground === h.sunken.bg && a.ground !== h.barGround && a.color === h.sunken.fg && near(a.radius, h.sunken.radius) && a.deco === 'none' && a.under === '0px none', `${tag} current nav "${a.text}": ground ${a.ground}, text ${a.color}, corner ${a.radius}, decoration ${a.deco}, under ${a.under}`)
       else check(!a.current && /rgba\(0, 0, 0, 0\)/.test(a.ground), `${tag} nav "${a.text}" not current, no ground`)
     }
-    check(JSON.stringify(h.icon) === JSON.stringify([theme === 'light' ? 'moon' : 'sun']), `${tag} theme switch draws the theme it goes to: ${h.icon}`)
+    check(JSON.stringify(h.icon) === JSON.stringify([theme === 'light' ? 'i i-moon' : 'i i-sun']), `${tag} theme switch draws the theme it goes to: ${h.icon}`)
     // the tooltip on keyboard focus: Tab on through the header to each tool
     const tips = {}
     for (let i = 0; i < 16 && Object.keys(tips).length < 3; i++) {
@@ -507,6 +520,74 @@ for (const width of WIDTHS) for (const theme of THEMES) for (const path of PAGES
   }
   if (path.endsWith('/pricing')) await picture(`table-${path.slice(1).replace('/', '-')}-${width}-${theme}`, '.compare')
   if (path.endsWith('/download')) await picture(`scene-${path.slice(1).replace('/', '-')}-${width}-${theme}`, '.page-hero .art, .art')
+}
+
+// No sideways scroll: on every page at 320, 390 and 430 px, with the menu closed and open, the page is no wider
+// than the window.
+for (const width of [320, 390, 430]) for (const path of HEADER_PAGES) {
+  await open(path, width, 'light')
+  for (const state of ['closed', 'open']) {
+    if (state === 'open') { await evaluate(() => document.querySelector('.site-header .menu-btn').click()); await wait(150) }
+    const s = await evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, open: !document.getElementById('mnav').hidden }))
+    check(s.sw === s.cw && s.open === (state === 'open'), `${path} ${width} menu ${state}: scrollWidth ${s.sw} = clientWidth ${s.cw}`)
+  }
+}
+
+// The theme switch in the first frame. The accessible name is Chrome's own (the accessibility tree), the icon the
+// shown svg; both must be the pair of the theme the page opens in.
+async function themeSwitch() {
+  const { root } = await send('DOM.getDocument', { depth: 0 })
+  const { nodeId } = await send('DOM.querySelector', { nodeId: root.nodeId, selector: '.site-header .bar .theme-btn' })
+  if (!nodeId) return { name: null, icon: [] }
+  const { nodes } = await send('Accessibility.getPartialAXTree', { nodeId, fetchRelatives: false })
+  const icon = []
+  for (const cls of ['i-moon', 'i-sun']) {
+    const { nodeId: svg } = await send('DOM.querySelector', { nodeId, selector: `svg.${cls}` })
+    const { computedStyle } = await send('CSS.getComputedStyleForNode', { nodeId: svg })
+    const display = (n) => computedStyle.find((p) => p.name === n)?.value
+    const { nodeId: holder } = await send('DOM.querySelector', { nodeId, selector: `:scope > span:has(svg.${cls})` })
+    const held = (await send('CSS.getComputedStyleForNode', { nodeId: holder })).computedStyle.find((p) => p.name === 'display')?.value
+    if (display('display') !== 'none' && held !== 'none') icon.push(cls)
+  }
+  return { name: nodes.find((n) => n.role?.value === 'button')?.name?.value ?? null, icon }
+}
+for (const theme of THEMES) for (const path of ['/en', '/id']) {
+  const lang = path.slice(1), want = { name: WORDS[lang].theme[theme], icon: [theme === 'dark' ? 'i-sun' : 'i-moon'] }
+  await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 2, mobile: false })
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: theme }, { name: 'prefers-reduced-motion', value: 'reduce' }] })
+  // JavaScript off: only the markup and the stylesheet decide what shows
+  await send('Emulation.setScriptExecutionDisabled', { value: true })
+  let loaded = once('Page.loadEventFired')
+  await send('Page.navigate', { url: site + path })
+  await loaded
+  const off = await themeSwitch()
+  check(off.name === want.name && JSON.stringify(off.icon) === JSON.stringify(want.icon), `${path} ${theme} script off: theme switch ${off.icon} "${off.name}"`)
+  if (theme === 'dark' && shots) {
+    // the picture without a page script: the box from the DOM domain, not from Runtime.evaluate
+    const { root } = await send('DOM.getDocument', { depth: 0 })
+    const { nodeId } = await send('DOM.querySelector', { nodeId: root.nodeId, selector: '.site-header .bar .head-actions' })
+    const q = (await send('DOM.getBoxModel', { nodeId })).model.border
+    const { data } = await send('Page.captureScreenshot', { format: 'png', clip: { x: q[0], y: q[1], width: q[2] - q[0], height: q[5] - q[1], scale: 1 } })
+    const { writeFile, mkdir } = await import('node:fs/promises')
+    await mkdir(shots, { recursive: true })
+    await writeFile(`${shots}/theme-switch-${lang}-dark-script-off.png`, Buffer.from(data, 'base64'))
+  }
+  await send('Emulation.setScriptExecutionDisabled', { value: false })
+  // JavaScript on: a script set before any of the page's records the switch at the first frame that holds it
+  // (a requestAnimationFrame callback runs right before that frame paints)
+  const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => { const look = () => { const b = document.querySelector('.site-header .bar .theme-btn'); if (!b) return requestAnimationFrame(look); const p = [...b.children].find((c) => getComputedStyle(c).display !== 'none'); window.__firstFrame = { icon: p ? [p.querySelector('svg').getAttribute('class').replace('i ', '')] : [], name: p ? p.querySelector('.sr').textContent : null, theme: document.documentElement.getAttribute('data-theme') } }; requestAnimationFrame(look) })()` })
+  loaded = once('Page.loadEventFired')
+  await send('Page.navigate', { url: site + path })
+  await loaded
+  await wait(200)
+  const first = await evaluate(() => window.__firstFrame ?? null)
+  await send('Page.removeScriptToEvaluateOnNewDocument', { identifier })
+  check(!!first && first.name === want.name && JSON.stringify(first.icon) === JSON.stringify(want.icon) && first.theme === theme, `${path} ${theme} first painted frame: theme switch ${first?.icon} "${first?.name}", data-theme ${first?.theme}`)
+  const on = await themeSwitch()
+  check(on.name === want.name && JSON.stringify(on.icon) === JSON.stringify(want.icon), `${path} ${theme} script on, loaded: theme switch ${on.icon} "${on.name}"`)
+  if (theme === 'dark') {
+    await picture(`theme-switch-${lang}-dark-script-on`, '.site-header .bar .head-actions')
+  }
 }
 
 // rule 4: no row with a hover ground (the doc links) carries a tag; a tag added there must be measured hovered

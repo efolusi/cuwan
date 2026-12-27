@@ -275,10 +275,14 @@ describe.each(LOCALES)('every page (%s)', (lang: Locale) => {
     const bar = /<div class="head-actions">([\s\S]*?)<\/div>\s*<button/.exec(headerOf(html))?.[1] ?? ''
     const kinds = [...bar.matchAll(/<(a|button)\b[^>]*?class="([^"]*)"/g)].map((m) => m[2].split(' ').find((c) => ['lang', 'theme-btn', 'gh', 'dl'].includes(c)))
     expect(kinds).toEqual(['lang', 'theme-btn', 'gh', 'dl'])
-    const theme = /<button([^>]*class="icon-btn theme-btn"[^>]*)>/.exec(bar)?.[1] ?? ''
+    // Both pairs are in the markup, so the first frame and a load with no script show the right one (globals.css).
+    const [, attrs = '', inner = ''] = /<button([^>]*class="icon-btn theme-btn"[^>]*)>([\s\S]*?)<\/button>/.exec(bar) ?? []
+    expect(attrs).not.toMatch(/aria-label|title=|data-tip/)
     const dark = lang === 'en' ? 'Switch to dark theme' : 'Ganti ke tema gelap'
-    for (const name of ['aria-label', 'title', 'data-tip', 'data-dark']) expect(theme).toContain(`${name}="${dark}"`)
-    expect(theme).toContain(`data-light="${lang === 'en' ? 'Switch to light theme' : 'Ganti ke tema terang'}"`)
+    const light = lang === 'en' ? 'Switch to light theme' : 'Ganti ke tema terang'
+    const pairs = [...inner.matchAll(/<span class="(to-dark|to-light)" data-name="([^"]*)">([\s\S]*?)<span class="sr">([^<]*)<\/span><\/span>/g)]
+    expect(pairs.map((m) => [m[1], m[2], m[4]])).toEqual([['to-dark', dark, dark], ['to-light', light, light]])
+    expect(pairs.map((m) => /<svg[^>]*aria-hidden="true"/.test(m[3]))).toEqual([true, true])
     const menu = /<button([^>]*class="icon-btn menu-btn"[^>]*)>/.exec(headerOf(html))?.[1] ?? ''
     expect(menu).toContain(`aria-label="${lang === 'en' ? 'Open menu' : 'Buka menu'}"`)
     expect(menu).toContain('aria-expanded="false"')
@@ -472,9 +476,8 @@ describe('the theme', () => {
     expect(script.match(/localStorage/g)?.length).toBe(script.match(/try\s*\{\s*(?:return\s+)?localStorage/g)?.length)
   })
 
-  it('names the switch for what a press does, from its data-dark and data-light, and never hides it', () => {
-    expect(script).toContain("getAttribute(theme === 'dark' ? 'data-light' : 'data-dark')")
-    for (const name of ['aria-label', 'title', 'data-tip']) expect(script).toContain(`setAttribute('${name}', name)`)
+  it('only sets data-theme: the icon and name of the switch come from the stylesheet, so they are right before it runs', () => {
+    expect(script).not.toMatch(/data-mode|aria-label|setAttribute\('title'|data-tip/)
     expect(script).not.toMatch(/\.hidden\s*=/)
   })
 })

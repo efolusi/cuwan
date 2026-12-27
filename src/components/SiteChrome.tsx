@@ -37,13 +37,17 @@ function Tools({ t, page, place }: { t: Dictionary; page: PagePath; place: 'bar'
         <Icon name="globe" size={20} />
         <span className="w">{t.switchLang.short}</span>
       </a>
-      {/* public/theme.js runs this switch and swaps its name and tooltip (data-dark, data-light) with the theme. */}
-      <button type="button" className="icon-btn theme-btn" data-theme-toggle data-dark={t.nav.theme.toDark} data-light={t.nav.theme.toLight} aria-label={t.nav.theme.toDark} title={t.nav.theme.toDark} data-tip={t.nav.theme.toDark}>
-        <span className="sun">
-          <Icon name="sun" size={20} />
+      {/* Both icons and both names are in the markup; globals.css shows the pair of the theme <html> has before the
+          first paint (data-theme, or the device's theme with no script), so the first frame is right. public/theme.js
+          only switches data-theme. data-name is the tooltip, on hover and on keyboard focus. */}
+      <button type="button" className="icon-btn theme-btn" data-theme-toggle>
+        <span className="to-dark" data-name={t.nav.theme.toDark}>
+          <Icon name="moon" size={20} className="i i-moon" />
+          <span className="sr">{t.nav.theme.toDark}</span>
         </span>
-        <span className="moon">
-          <Icon name="moon" size={20} />
+        <span className="to-light" data-name={t.nav.theme.toLight}>
+          <Icon name="sun" size={20} className="i i-sun" />
+          <span className="sr">{t.nav.theme.toLight}</span>
         </span>
       </button>
       {/* The icon alone, in the theme switch's box. title shows its name on hover; data-tip on keyboard focus. */}

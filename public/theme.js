@@ -22,20 +22,9 @@
     }
   }
 
+  // The switch needs nothing from here: globals.css shows its icon and name from data-theme.
   function apply(theme) {
     root.setAttribute('data-theme', theme)
-    var buttons = document.querySelectorAll('[data-theme-toggle]')
-    for (var i = 0; i < buttons.length; i++) {
-      // The switch names what a press does: on a light page it goes to dark, on a dark page to light.
-      var b = buttons[i]
-      var name = b.getAttribute(theme === 'dark' ? 'data-light' : 'data-dark')
-      b.setAttribute('data-mode', theme)
-      if (name) {
-        b.setAttribute('aria-label', name)
-        b.setAttribute('title', name)
-        b.setAttribute('data-tip', name)
-      }
-    }
   }
 
   root.classList.add('js')
@@ -60,6 +49,5 @@
         })
       })
     }
-    apply(root.getAttribute('data-theme'))
   })
 })()
