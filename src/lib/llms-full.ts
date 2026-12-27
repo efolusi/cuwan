@@ -16,6 +16,27 @@ type Kind = '' | (typeof PAGE_KINDS)[number]
 const SKIP = new Set(['label', 'region', 'regions', 'copy', 'ladder', 'window', 'terminal', 'lang', 'cta'])
 const HEADS = ['title', 'head', 'name', 'lead']
 
+/** The words of links and buttons and the bar of a terminal, by page and path: the page shows them as controls. */
+const CONTROLS: Partial<Record<Kind, string[]>> = {
+  '': ['release.docs', 'close.source', 'risk.cta'],
+  download: ['files.open'],
+  docs: ['first.bar'],
+  pricing: ['licence.cta'],
+  compare: ['source'],
+}
+
+/** A copy of page data without the values at the given dotted paths. */
+export function without<T>(value: T, paths: string[] = []): T {
+  const copy = structuredClone(value) as Record<string, unknown>
+  for (const path of paths) {
+    const keys = path.split('.')
+    const last = keys.pop() as string
+    const parent = keys.reduce<Record<string, unknown> | undefined>((o, k) => o?.[k] as Record<string, unknown> | undefined, copy)
+    if (parent) delete parent[last]
+  }
+  return copy as T
+}
+
 /** The Markdown of a block of page data: a title (or head or name) becomes a heading, strings become paragraphs. */
 export function toMarkdown(value: unknown, depth = 2): string[] {
   if (typeof value === 'string') return [value]
@@ -41,13 +62,13 @@ function compareTable(lang: Locale): string {
 function body(lang: Locale, kind: Kind): string[] {
   const t = copy[lang]
   switch (kind) {
-    case '': return toMarkdown(t.home, 1)
-    case 'download': return toMarkdown(t.download, 1)
-    case 'docs': return toMarkdown(t.docs, 1)
-    case 'pricing': return [...toMarkdown(t.pricing, 1), ...toMarkdown(t.soon, 2)]
+    case '': return toMarkdown(without(t.home, CONTROLS['']), 1)
+    case 'download': return toMarkdown(without(t.download, CONTROLS.download), 1)
+    case 'docs': return toMarkdown(without(t.docs, CONTROLS.docs), 1)
+    case 'pricing': return [...toMarkdown(without(t.pricing, CONTROLS.pricing), 1), ...toMarkdown(t.soon, 2)]
     case 'compare': {
-      const c: Record<string, unknown> = { ...COMPARE[lang] }
-      for (const k of ['caption', 'from', 'note']) delete c[k]
+      // caption, from and note stand with the table, under it.
+      const c = without(COMPARE[lang], ['caption', 'from', 'note', ...(CONTROLS.compare ?? [])])
       return [...toMarkdown(c, 1), compareTable(lang)]
     }
     case 'risk': return [...toMarkdown(t.riskPage, 1), ...toMarkdown(t.riskCards, 2)]
