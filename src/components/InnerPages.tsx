@@ -7,7 +7,7 @@ import { Icon } from './Icon'
 import { Inline } from './Inline'
 import { Art, Quiet, ReadyBadge, SiteFooter, SiteHeader, SoonBadge, SourceLine } from './SiteChrome'
 
-function PageHero({ t, title, lede, art, children }: { t: Dictionary; title: string; lede: string; art: 'download' | 'docs' | 'pricing'; children?: ReactNode }) {
+export function PageHero({ t, title, lede, art, children }: { t: Dictionary; title: string; lede: string; art: 'download' | 'docs' | 'pricing' | 'compare'; children?: ReactNode }) {
   return (
     <section className="page-hero" aria-labelledby="h1">
       <div className="wrap split">

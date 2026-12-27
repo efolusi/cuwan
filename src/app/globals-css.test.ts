@@ -167,8 +167,8 @@ describe('the header', () => {
   })
 
   it('folds the header into the phone menu below 860 px, the floor of the standard', () => {
-    expect(css).toContain('@media (max-width:859.98px){\n  .nav-links,.site-header .bar>.head-actions{display:none}')
-    expect(css).toContain('@media (min-width:860px){.mnav{display:none!important}}')
+    expect(css).toContain('@media (max-width:872.98px){\n  .nav-links,.site-header .bar>.head-actions{display:none}')
+    expect(css).toContain('@media (min-width:873px){.mnav{display:none!important}}')
   })
 
   it('marks the current nav link with a light rounded ground only, no underline', () => {
@@ -341,5 +341,44 @@ describe('the colour scheme', () => {
 
   it('keeps the heading of a page still from the first frame: the entrance moves the parts around it', () => {
     expect(css).toMatch(/\.m-enter \[data-enter\]>\*:not\(h1\)\{animation:rise/)
+  })
+})
+
+describe('the compare table', () => {
+  const rule = (sel: string) => new RegExp(`(^|\\})${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\{([^}]*)\\}`, 'm').exec(css)?.[2] ?? ''
+  it('divides every row with the bottom border of each cell in a separate-border table, so a divider spans the full row', () => {
+    expect(rule('.vs-table')).toMatch(/border-collapse:separate/)
+    expect(rule('.vs-table')).toMatch(/border-spacing:0/)
+    expect(rule('.vs-table th,.vs-table td')).toMatch(/border-bottom:1px solid var\(--border-default\)/)
+    expect(rule('.vs-table th,.vs-table td')).not.toMatch(/border-top/)
+  })
+  it('has fixed column widths, so the next column shows at rest on a phone, and keeps the row headings fixed at the left', () => {
+    expect(rule('.vs-table')).toMatch(/table-layout:fixed/)
+    expect(rule('.vs-table th,.vs-table td')).toMatch(/width:200px/)
+    // .vs-table .vs-corner: a plain .vs-corner lost to the 200 px of .vs-table td, and the row headings took 200 px (pictures, 2026-12-27)
+    const sticky = rule('.vs-table th[scope="row"],.vs-table .vs-corner')
+    expect(sticky).toMatch(/position:sticky/)
+    expect(sticky).toMatch(/inset-inline-start:0/)
+    expect(sticky).toMatch(/width:128px/)
+    expect(sticky).toMatch(/background:var\(--surface-card\)/)
+    // 128 + 200 = 328 px inside a 390 px page (356 px of box): 28 px of the next column show
+    expect(128 + 200).toBeLessThan(390 - 32 - 2 - 16)
+  })
+  it('gives the tinted heading row the strong divider (owner\'s detail 3)', () => {
+    expect(rule('.vs-table thead>tr>*')).toMatch(/border-bottom-color:var\(--border-strong\)/)
+  })
+  it('fits the row headings and the whole Cuwan column on a 320 px phone and shows at least 24 px of the next', () => {
+    const phone = media('(max-width:600px)')
+    const w = (sel: string) => Number(new RegExp(`${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\{width:(\\d+)px\\}`).exec(phone)?.[1])
+    const head = w('.vs-table th[scope="row"],.vs-table .vs-corner'), cuwan = w('.vs-table tr>:nth-child(2)'), other = w('.vs-table th,.vs-table td'), humming = w('.vs-table tr>:nth-child(4),.vs-table tr>:nth-child(6)')
+    expect([head, cuwan, other, humming]).toEqual([112, 146, 180, 240])
+    for (const page of [320, 390]) expect(page - 32 - 2 - head - cuwan).toBeGreaterThanOrEqual(24)
+    expect(phone).toMatch(new RegExp(`\\.vs-table\\{min-width:${head + cuwan + 3 * other + humming + other}px\\}`))
+  })
+  it('scrolls only the table box sideways; its keyboard focus is Meridian\'s ring', () => {
+    expect(rule('.vs-scroll')).toMatch(/overflow-x:auto/)
+  })
+  it('sets no minimum cell width of its own, which made the rows of a phone tall with empty space (Jenis bot, 2026-12-27)', () => {
+    expect(css).not.toMatch(/\.vs-table[^{]*\{[^}]*min-width:1[0-9]{2}px/)
   })
 })

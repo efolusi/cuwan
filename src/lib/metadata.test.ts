@@ -6,12 +6,14 @@ import { describe, expect, it } from 'vitest'
 import { metadata as englishDocs } from '@/app/en/docs/page'
 import { metadata as englishDownload } from '@/app/en/download/page'
 import { metadata as englishPricing } from '@/app/en/pricing/page'
+import { metadata as englishCompare } from '@/app/en/compare/page'
 import { metadata as englishPrivacy } from '@/app/en/privacy/page'
 import { metadata as englishRisk } from '@/app/en/risk/page'
 import { metadata as englishTerms } from '@/app/en/terms/page'
 import { metadata as indonesianDocs } from '@/app/id/docs/page'
 import { metadata as indonesianDownload } from '@/app/id/download/page'
 import { metadata as indonesianPricing } from '@/app/id/pricing/page'
+import { metadata as indonesianCompare } from '@/app/id/compare/page'
 import { metadata as indonesianPrivacy } from '@/app/id/privacy/page'
 import { metadata as indonesianRisk } from '@/app/id/risk/page'
 import { metadata as indonesianTerms } from '@/app/id/terms/page'
@@ -21,8 +23,8 @@ import { PARTS } from './legal'
 import { OG_PATHS, PAGE_KINDS, landingMetadata, pageMetadata, pagePath, siteMetadata, siteViewport } from './metadata'
 
 const PAGES: Record<Locale, Record<(typeof PAGE_KINDS)[number], Metadata>> = {
-  en: { download: englishDownload, docs: englishDocs, pricing: englishPricing, risk: englishRisk, privacy: englishPrivacy, terms: englishTerms },
-  id: { download: indonesianDownload, docs: indonesianDocs, pricing: indonesianPricing, risk: indonesianRisk, privacy: indonesianPrivacy, terms: indonesianTerms },
+  en: { download: englishDownload, docs: englishDocs, pricing: englishPricing, compare: englishCompare, risk: englishRisk, privacy: englishPrivacy, terms: englishTerms },
+  id: { download: indonesianDownload, docs: indonesianDocs, pricing: indonesianPricing, compare: indonesianCompare, risk: indonesianRisk, privacy: indonesianPrivacy, terms: indonesianTerms },
 }
 
 // A page that gives no Open Graph of its own would show the layout's, and a shared link to the

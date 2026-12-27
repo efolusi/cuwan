@@ -232,6 +232,19 @@ export function scene(name, opt) {
     chip(T('free command line', 'Cuwan, gratis'), lap.screen, 20);
     chip(T('hosted bots', 'bot terhosting'), tw, 22, 'soon');
     chip(T('iPhone and iPad', 'iPhone dan iPad'), ph, 30, 'soon');
+  } else if (name === 'compare') {
+    floor = { m: 18 };
+    // Cuwan: your computer with the laptop and the sealed key store; beside it, five other bots on a slab of their own,
+    // plain boxes of different heights (no logo, no claim). No link: the page compares the two, they do not talk to
+    // each other (as Zoyya's compare picture, where each firewall stands on its own island).
+    box('desk', 0, 0, 0, 176, 128, 10, PAL.slab);
+    const lap = laptop('laptop', 16, 34, 'desk', { z: 10 });
+    const vlt = vault('vault', 134, 14, 'desk', 10);
+    box('others', 0, 288, 0, 176, 110, 10, PAL.slab);
+    const bots = [44, 64, 36, 56, 48].map((h, i) => box(`bot${i}`, 14 + i * 31, 326, 10, 25, 34, h, PAL.n, { group: 'others' }));
+    chip('Cuwan', lap.screen, 20);
+    chip(T('keys, sealed', 'kunci tersegel'), vlt, 46);
+    chip(T('five other bots', 'lima bot lain'), bots[1], 24);
   }
 
   // ------------------------------------------------------------ floor, order, chips, checks
@@ -349,6 +362,7 @@ export const ALT = {
   keys: { en: 'Your computer holds Cuwan, the encrypted store in ~/.cuwan and the keychain that seals it; only the link to the Binance API leaves it.', id: 'Komputer Anda memegang Cuwan, penyimpanan terenkripsi di ~/.cuwan, dan rantai kunci yang menyegelnya; hanya sambungan ke API Binance yang keluar darinya.' },
   download: { en: 'One release archive with its signed checksums, linked to a Mac and a Linux machine.', id: 'Satu arsip rilis dengan checksum bertanda tangan, terhubung ke Mac dan mesin Linux.' },
   docs: { en: 'The terminal printing cuwan --help, the README, and the SKILL.md file for AI agents.', id: 'Terminal yang mencetak cuwan --help, README, dan file SKILL.md untuk agen AI.' },
+  compare: { en: 'Your computer with Cuwan and its sealed key store, and beside it five other open-source bots, each a plain box of its own.', id: 'Komputer Anda dengan Cuwan dan penyimpanan kuncinya yang tersegel, dan di sampingnya lima bot open source lain, masing-masing kotak polos tersendiri.' },
   pricing: { en: 'The free command line on your computer with the iPhone and iPad app beside it, linked to the place of the hosted bots. The app and the hosted bots are Coming soon.', id: 'Command line gratis di komputer Anda dengan aplikasi iPhone dan iPad di sampingnya, terhubung ke tempat bot terhosting. Aplikasi dan bot terhosting segera hadir.' },
 };
 

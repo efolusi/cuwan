@@ -42,6 +42,11 @@ describe('/llms.txt', () => {
     }
   })
 
+  it('lists the compare page in both languages', () => {
+    expect(text).toContain('](https://cuwan.efolusi.com/en/compare): ')
+    expect(text).toContain('](https://cuwan.efolusi.com/id/compare): ')
+  })
+
   it('links the guides of the docs page', () => {
     for (const file of ['README.md', 'SECURITY.md', 'skills/cuwan/SKILL.md']) expect(text).toContain(`(https://github.com/sgnd/cuwan/blob/main/${file})`)
   })

@@ -23,7 +23,7 @@ export const RELEASE_FILES = ["/llms.txt", "/sitemap.xml", "/robots.txt", "/mani
 /** Every page of the site in both languages; src/live-pages-check.test.ts holds it to the site's own list. */
 export const PAGES = [
   "/en", "/id", "/en/download", "/id/download", "/en/docs", "/id/docs", "/en/pricing", "/id/pricing",
-  "/en/risk", "/id/risk", "/en/privacy", "/id/privacy", "/en/terms", "/id/terms",
+  "/en/compare", "/id/compare", "/en/risk", "/id/risk", "/en/privacy", "/id/privacy", "/en/terms", "/id/terms",
 ]
 export const PAGE_CACHE_RULE = /^public, max-age=0, must-revalidate$/i
 export const STATIC_CACHE_RULE = /^public, max-age=31536000, immutable$/i

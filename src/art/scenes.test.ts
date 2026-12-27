@@ -35,6 +35,15 @@ function segments(d: string): number[][] {
 describe.each(ALL)('the picture $name ($v, $lang)', (key) => {
   const { svg, faults } = draw(key)
 
+  it('draws no link in the compare picture: the two sides are compared, they do not talk to each other', () => {
+    for (const v of ['d', 'p'] as const) for (const lang of ['en', 'id'] as const) {
+      const out = scene('compare', { v, lang, alt: 'x' })
+      expect(out.svg).not.toContain('iso-link')
+      expect(out.report.links).toEqual([])
+      expect(out.svg).toContain('data-part="others"')
+    }
+  })
+
   it('keeps every link and label rule: the generator finds no fault', () => {
     expect(faults).toEqual([])
   })
