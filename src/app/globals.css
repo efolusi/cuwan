@@ -165,8 +165,16 @@ p code,li code,td code,.t-small code{font-size:.9em;padding:1px 6px;border-radiu
 /* a name for a control that shows only an icon: title gives it on hover, this on keyboard focus */
 [data-tip]{position:relative}
 [data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;top:calc(100% + var(--space-2));inset-inline-end:0;z-index:20;white-space:nowrap;padding:var(--space-1) var(--space-2);border-radius:var(--radius-sm);background:var(--text-primary);color:var(--surface-card);font:var(--weight-medium) var(--text-xs)/1.4 var(--font-sans);pointer-events:none}
-/* the switch draws the theme a press goes to: a moon on a light page, a sun on a dark one */
-.theme-btn .sun{display:none}.theme-btn[data-mode="dark"] .sun{display:block}.theme-btn[data-mode="dark"] .moon{display:none}
+/* the switch draws and names the theme a press goes to: a moon on a light page, a sun on a dark one. It reads the
+   theme <html> has before the first paint, so it is right in the first frame and with no script. */
+.theme-btn{position:relative}
+.theme-btn>span{display:flex}.theme-btn .to-light{display:none}
+[data-theme='dark'] .theme-btn .to-light{display:flex}[data-theme='dark'] .theme-btn .to-dark{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme='light']) .theme-btn .to-light{display:flex}:root:not([data-theme='light']) .theme-btn .to-dark{display:none}}
+/* its tooltip: the name of the pair shown, drawn as the [data-tip] one is, on keyboard focus and on hover */
+.theme-btn>span::after{position:absolute;top:calc(100% + var(--space-2));inset-inline-end:0;z-index:20;white-space:nowrap;padding:var(--space-1) var(--space-2);border-radius:var(--radius-sm);background:var(--text-primary);color:var(--surface-card);font:var(--weight-medium) var(--text-xs)/1.4 var(--font-sans);pointer-events:none}
+.theme-btn:focus-visible>span::after{content:attr(data-name) / ""}
+@media (hover:hover){.theme-btn:hover>span::after{content:attr(data-name) / ""}}
 
 /* badges: Meridian Badge, always a glyph and a word */
 .badge{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:var(--radius-full);font:var(--weight-semibold) var(--text-xs)/1 var(--font-sans);white-space:nowrap;flex-shrink:0}
