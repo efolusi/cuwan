@@ -370,7 +370,7 @@ describe('the compare table', () => {
   it('fits the row headings and the whole Cuwan column on a 320 px phone and shows at least 24 px of the next', () => {
     const phone = media('(max-width:600px)')
     const w = (sel: string) => Number(new RegExp(`${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\{width:(\\d+)px\\}`).exec(phone)?.[1])
-    const head = w('.vs-table th[scope="row"],.vs-table .vs-corner'), cuwan = w('.vs-table tr>:nth-child(2)'), other = w('.vs-table th,.vs-table td'), humming = w('.vs-table tr>:nth-child(4)')
+    const head = w('.vs-table th[scope="row"],.vs-table .vs-corner'), cuwan = w('.vs-table tr>:nth-child(2)'), other = w('.vs-table th,.vs-table td'), humming = w('.vs-table tr>:nth-child(4),.vs-table tr>:nth-child(6)')
     expect([head, cuwan, other, humming]).toEqual([112, 146, 180, 240])
     for (const page of [320, 390]) expect(page - 32 - 2 - head - cuwan).toBeGreaterThanOrEqual(24)
     expect(phone).toMatch(new RegExp(`\\.vs-table\\{min-width:${head + cuwan + 3 * other + humming + other}px\\}`))

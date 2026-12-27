@@ -186,7 +186,7 @@ const M = {
     return { dark: !!dark, page, y: Math.round(head / 2) }
   },
   // rule 7: what the keyboard reaches first, and the tooltip each tool shows on keyboard focus
-  focused: () => { const e = document.activeElement; const tipOf = e.classList.contains('theme-btn') ? [...e.children].find((c) => getComputedStyle(c).display !== 'none') : e; return { cls: e.className, text: e.textContent.trim(), tip: getComputedStyle(tipOf, '::after').content } },
+  focused: () => { const e = document.activeElement; const tipOf = e.classList.contains('theme-btn') ? [...e.children].find((c) => getComputedStyle(c).display !== 'none') : e; return { cls: e.className, text: e.textContent.trim(), tip: getComputedStyle(tipOf, '::after').content.replace(/\s*\/\s*""$/, '') } },
   // rule 1: each link's dashed ends meet the edges of its parts, as the generator wrote them, in screen px
   links: () => [...document.querySelectorAll('svg.iso path.iso-link')].filter((p) => p.getClientRects().length && getComputedStyle(p.closest('.d,.p') ?? p).display !== 'none').map((p) => {
     p.ownerSVGElement.scrollIntoView({ block: 'center' })
