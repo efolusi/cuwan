@@ -6,7 +6,8 @@
 //
 //   node scripts/check-look.mjs <site> [picture folder]
 //
-// CHROME names another Chrome binary. Every page in both languages, at 390 and 1280 px wide, light and dark (the
+// CHROME names another Chrome binary. LOOK_PAGES (comma list) and LOOK_WIDTHS narrow or widen a run; LOOK_FULL=1 also
+// saves a full page picture of each page, width and theme. Every page in both languages, at 390 and 1280 px wide, light and dark (the
 // header standard also at 1440 and on the legal pages). Each
 // measurement is printed against its rule; any miss, a page that does not answer, or a page where an item it must
 // have is missing (the scene links, the plan table, the FAQ) makes the exit code 1. With a picture folder it saves
@@ -22,14 +23,15 @@ if (!site) {
   console.error('usage: node scripts/check-look.mjs <site> [picture folder]')
   process.exit(2)
 }
-const PAGES = ['/en', '/id', '/en/download', '/id/download', '/en/docs', '/id/docs', '/en/pricing', '/id/pricing', '/en/risk', '/id/risk']
-const WIDTHS = [390, 1280]
+const ALL_PAGES = ['/en', '/id', '/en/download', '/id/download', '/en/docs', '/id/docs', '/en/pricing', '/id/pricing', '/en/compare', '/id/compare', '/en/risk', '/id/risk']
+const PAGES = process.env.LOOK_PAGES ? process.env.LOOK_PAGES.split(',') : ALL_PAGES
+const WIDTHS = process.env.LOOK_WIDTHS ? process.env.LOOK_WIDTHS.split(',').map(Number) : [390, 1280]
 const THEMES = ['light', 'dark']
 const TOL = 1
 /** What a page must hold, so a selector that finds nothing fails instead of passing on nothing. */
 const MUST = {
   links: { '/en': 2, '/id': 2, '/en/download': 2, '/id/download': 2, '/en/pricing': 1, '/id/pricing': 1 },
-  tables: { '/en': 1, '/id': 1, '/en/pricing': 1, '/id/pricing': 1 },
+  tables: { '/en': 1, '/id': 1, '/en/pricing': 1, '/id/pricing': 1, '/en/compare': 1, '/id/compare': 1 },
   faq: { '/en': 1, '/id': 1 },
 }
 const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
@@ -311,10 +313,10 @@ function png(buf) {
   }
   return { width, height, at: (x, y) => [...out.subarray(y * stride + x * ch, y * stride + x * ch + 3)] }
 }
-const HEADER_PAGES = [...PAGES, '/en/privacy', '/id/privacy', '/en/terms', '/id/terms']
+const HEADER_PAGES = process.env.LOOK_PAGES ? PAGES : [...PAGES, '/en/privacy', '/id/privacy', '/en/terms', '/id/terms']
 const WORDS = {
-  en: { nav: [['Product', ''], ['Pricing', '/pricing'], ['Docs', '/docs']], lang: ['ID', 'Bahasa Indonesia (ID)', 'Bahasa Indonesia'], theme: { light: 'Switch to dark theme', dark: 'Switch to light theme' }, dl: 'Download', menu: ['Open menu', 'Close menu'], skip: 'Skip to content' },
-  id: { nav: [['Produk', ''], ['Harga', '/pricing'], ['Dokumentasi', '/docs']], lang: ['EN', 'English (EN)', 'English'], theme: { light: 'Ganti ke tema gelap', dark: 'Ganti ke tema terang' }, dl: 'Unduh', menu: ['Buka menu', 'Tutup menu'], skip: 'Lewati ke konten' },
+  en: { nav: [['Product', ''], ['Pricing', '/pricing'], ['Compare', '/compare'], ['Docs', '/docs']], lang: ['ID', 'Bahasa Indonesia (ID)', 'Bahasa Indonesia'], theme: { light: 'Switch to dark theme', dark: 'Switch to light theme' }, dl: 'Download', menu: ['Open menu', 'Close menu'], skip: 'Skip to content' },
+  id: { nav: [['Produk', ''], ['Harga', '/pricing'], ['Perbandingan', '/compare'], ['Dokumentasi', '/docs']], lang: ['EN', 'English (EN)', 'English'], theme: { light: 'Ganti ke tema gelap', dark: 'Ganti ke tema terang' }, dl: 'Unduh', menu: ['Buka menu', 'Tutup menu'], skip: 'Lewati ke konten' },
 }
 const near = (a, b) => Math.abs(a - b) <= TOL
 const tab = async () => {
@@ -324,7 +326,8 @@ const tab = async () => {
 }
 // The fold: the phone bar starts where the open bar of the longer language no longer fits on one row with the
 // standard's gaps (never below 860 px, links never shrunk). FOLD is the breakpoint of globals.css.
-const FOLD = 860
+// Measured with four links on 2026-12-27: 873 px in Indonesian, 825 px in English.
+const FOLD = 873
 for (const path of ['/en', '/id']) {
   await open(path, 1440, 'light')
   const need = await evaluate(() => {
@@ -360,8 +363,8 @@ for (const path of ['/en', '/id']) {
   await key('Enter', 'Enter', 13)
   const order = [(await state()).text]
   for (let i = 0; i < 6; i++) { await key('Tab', 'Tab', 9); st = await state(); order.push(st.text || st.focus) }
-  const w = path === '/en' ? ['Product', 'Pricing', 'Docs', 'Download'] : ['Produk', 'Harga', 'Dokumentasi', 'Unduh']
-  check(JSON.stringify(order.slice(0, 4)) === JSON.stringify(w) && st.open, `${path} keys: Tab walks the open menu ${order.join(' > ')}`)
+  const w = path === '/en' ? ['Product', 'Pricing', 'Compare', 'Docs', 'Download'] : ['Produk', 'Harga', 'Perbandingan', 'Dokumentasi', 'Unduh']
+  check(JSON.stringify(order.slice(0, 5)) === JSON.stringify(w) && st.open, `${path} keys: Tab walks the open menu ${order.join(' > ')}`)
   // a tap: the pointer opens the menu; the first link takes the focus without a ring, and no ring shows anywhere
   await open(path, 390, 'light')
   const mb = await evaluate(() => { const r = document.querySelector('.site-header .menu-btn').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })
@@ -518,6 +521,52 @@ for (const width of WIDTHS) for (const theme of THEMES) for (const path of PAGES
     let i = 0
     for (const sel of ['.hero .stage', '#keys .stage, section:has(svg.iso) .stage']) await picture(`scene-${name}-${++i}`, sel)
   }
+  if (path.endsWith('/compare')) {
+    const v = await evaluate(() => {
+      const box = document.querySelector('.vs-scroll'), table = box.querySelector('table')
+      const tb = table.getBoundingClientRect()
+      // every row's divider: the union of its cells' bottom borders, from the table's inner left edge to its right one
+      const rows = [...table.rows].slice(0, -1).map((tr) => {
+        const cells = [...tr.cells]
+        const drawn = cells.every((c) => parseFloat(getComputedStyle(c).borderBottomWidth) >= 1)
+        return { drawn, left: Math.min(...cells.map((c) => c.getBoundingClientRect().left)), right: Math.max(...cells.map((c) => c.getBoundingClientRect().right)) }
+      })
+      const title = document.getElementById('vs-h'), from = document.querySelector('.vs-from'), card = document.querySelector('.vs-card').getBoundingClientRect()
+      const clipped = [title, from].some((e) => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > card.right + 1 || box.contains(e))
+      const sticky = table.querySelector('th[scope="row"]').getBoundingClientRect()
+      const next = table.rows[1].cells[2].getBoundingClientRect(), view = box.getBoundingClientRect()
+      const scrolls = box.scrollWidth > box.clientWidth
+      // part of the next column shows at rest: at least 16 px of it inside the box, or the table fits
+      const peek = !scrolls || (next.left < view.right - 16)
+      box.scrollLeft = 400
+      const stays = Math.abs(table.querySelector('th[scope="row"]').getBoundingClientRect().left - sticky.left) <= 1
+      box.scrollLeft = 0
+      // the empty space under the content of each Cuwan cell, the column a phone shows at rest
+      const gaps = [...table.tBodies[0].rows].map((tr) => {
+        const c = tr.cells[1], r = c.getBoundingClientRect(), last = [...c.children].at(-1)?.getBoundingClientRect()
+        return { row: tr.cells[0].textContent, gap: last ? r.bottom - parseFloat(getComputedStyle(c).paddingBottom) - last.bottom : 0, line: parseFloat(getComputedStyle(c).lineHeight) }
+      })
+      return { rows, inner: [tb.left + table.clientLeft, tb.left + table.clientLeft + table.clientWidth], clipped, peek, stays, scrolls, region: box.getAttribute('role') === 'region' && box.tabIndex === 0 && !!box.getAttribute('aria-labelledby'), gaps }
+    })
+    check(v.rows.every((r) => r.drawn && near(r.left, v.inner[0]) && near(r.right, v.inner[1])), `${path} ${width} ${theme} every divider of the compare table runs from ${v.inner[0].toFixed(0)} to ${v.inner[1].toFixed(0)}`)
+    check(!v.clipped, `${path} ${width} ${theme} the table's title and source note wrap inside the card, outside the scroll box`)
+    check(v.region && v.peek && (!v.scrolls || v.stays), `${path} ${width} ${theme} the table box is a named region with a keyboard stop, part of the next column shows at rest, the row headings stay fixed`)
+    if (width <= 390) {
+      const fit = await evaluate(() => {
+        const box = document.querySelector('.vs-scroll'), b = box.getBoundingClientRect(), inner = b.left + box.clientLeft + box.clientWidth
+        const row = box.querySelector('tbody tr'), cuwan = row.cells[1].getBoundingClientRect(), next = row.cells[2].getBoundingClientRect()
+        return { cuwanRight: cuwan.right, inner, peek: inner - next.left }
+      })
+      check(fit.cuwanRight <= fit.inner + TOL && fit.peek >= 24 - TOL, `${path} ${width} ${theme} the row headings and the whole Cuwan column fit (Cuwan ends ${fit.cuwanRight.toFixed(0)} of ${fit.inner.toFixed(0)}) and ${fit.peek.toFixed(0)} px of the next column show (24 or more)`)
+      const kinds = v.gaps[1]
+      check(kinds.gap <= TOL + 2, `${path} ${width} ${theme} the bot kinds row leaves no empty space under the Cuwan cell: ${kinds.gap.toFixed(0)} px`)
+    }
+    const tall = v.gaps.filter((g) => g.gap > 2 * g.line + TOL)
+    check(tall.length === 0, `${path} ${width} ${theme} no Cuwan cell has more than two empty lines under it${tall.length ? ': ' + tall.map((g) => `${g.row} ${g.gap.toFixed(0)} px`).join(', ') : ''}`)
+    await picture(`table-${path.slice(1).replace('/', '-')}-${width}-${theme}`, '.vs-card')
+  }
+  if (process.env.LOOK_FULL) await picture(`page-${path.slice(1).replace('/', '-')}-${width}-${theme}`, 'html')
+  if (path.endsWith('/compare') && width >= 1280) await picture(`hero-art-${path.slice(1).replace('/', '-')}-${width}-${theme}`, '.page-hero .stage')
   if (path.endsWith('/pricing')) await picture(`table-${path.slice(1).replace('/', '-')}-${width}-${theme}`, '.compare')
   if (path.endsWith('/download')) await picture(`scene-${path.slice(1).replace('/', '-')}-${width}-${theme}`, '.page-hero .art, .art')
 }

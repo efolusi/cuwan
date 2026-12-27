@@ -5,6 +5,7 @@ import EnglishDocs from '@/app/en/docs/page'
 import EnglishDownload from '@/app/en/download/page'
 import EnglishHome from '@/app/en/page'
 import EnglishPricing from '@/app/en/pricing/page'
+import EnglishCompare from '@/app/en/compare/page'
 import EnglishPrivacy from '@/app/en/privacy/page'
 import EnglishRisk from '@/app/en/risk/page'
 import EnglishTerms from '@/app/en/terms/page'
@@ -12,6 +13,7 @@ import IndonesianDocs from '@/app/id/docs/page'
 import IndonesianDownload from '@/app/id/download/page'
 import IndonesianHome from '@/app/id/page'
 import IndonesianPricing from '@/app/id/pricing/page'
+import IndonesianCompare from '@/app/id/compare/page'
 import IndonesianPrivacy from '@/app/id/privacy/page'
 import IndonesianRisk from '@/app/id/risk/page'
 import IndonesianTerms from '@/app/id/terms/page'
@@ -25,8 +27,8 @@ import { textOf } from './test-support'
  * efolusi/efolusi tools/search-json-ld-note.md). Expected values are written out here, not taken from the module.
  */
 const PAGES: Record<Locale, Record<Page, () => ReactElement>> = {
-  en: { '': EnglishHome, download: EnglishDownload, docs: EnglishDocs, pricing: EnglishPricing, risk: EnglishRisk, privacy: EnglishPrivacy, terms: EnglishTerms },
-  id: { '': IndonesianHome, download: IndonesianDownload, docs: IndonesianDocs, pricing: IndonesianPricing, risk: IndonesianRisk, privacy: IndonesianPrivacy, terms: IndonesianTerms },
+  en: { '': EnglishHome, download: EnglishDownload, docs: EnglishDocs, pricing: EnglishPricing, compare: EnglishCompare, risk: EnglishRisk, privacy: EnglishPrivacy, terms: EnglishTerms },
+  id: { '': IndonesianHome, download: IndonesianDownload, docs: IndonesianDocs, pricing: IndonesianPricing, compare: IndonesianCompare, risk: IndonesianRisk, privacy: IndonesianPrivacy, terms: IndonesianTerms },
 }
 const CASES = LOCALES.flatMap((lang) => (Object.keys(PAGES[lang]) as Page[]).map((page) => ({ lang, page, path: `/${lang}${page ? `/${page}` : ''}` })))
 

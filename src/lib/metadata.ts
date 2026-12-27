@@ -56,7 +56,7 @@ export const siteViewport: Viewport = {
 }
 
 /** The pages below the landing page of each language. */
-export const PAGE_KINDS = ['download', 'docs', 'pricing', 'risk', 'privacy', 'terms'] as const
+export const PAGE_KINDS = ['download', 'docs', 'pricing', 'compare', 'risk', 'privacy', 'terms'] as const
 export type PageKind = (typeof PAGE_KINDS)[number]
 
 /** Where a page of one language lives. */

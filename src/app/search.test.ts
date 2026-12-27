@@ -63,6 +63,7 @@ describe('the sitemap', () => {
   const entries = sitemap()
 
   it('lists every page in both languages, and nothing else', () => {
+    expect(PAGE_PATHS).toContain('/compare')
     const urls = entries.map((e) => e.url).sort()
     expect(urls).toEqual(LOCALES.flatMap((lang) => PAGE_PATHS.map((p) => `${SITE_URL}${PATHS[lang]}${p}`)).sort())
   })
