@@ -74,16 +74,16 @@ jobs:
           done
           cat "$RUNNER_TEMP/next.log"
           exit 1
-      - name: Locate the runner's Chrome
-        id: chrome
-        run: |
-          if path="$(command -v google-chrome)"; then echo "path=$path" >> "$GITHUB_OUTPUT"; fi
-      - if: steps.chrome.outputs.path == ''
-        id: setup-chrome
-        uses: browser-actions/setup-chrome@2dbff04819ebbfd5c974947148805a825b8a07fd # v2.1.0
+      # A pinned Chrome for Testing build, not the runner's google-chrome, whose version drifts.
+      # 158.0.8127.107: stable since 2026-12-01.
+      - id: setup-chrome
+        uses: browser-actions/setup-chrome@b94431e051d1c52dcbe9a7092a4f10f827795416 # v2.1.0
+        with:
+          chrome-version: 158.0.8127.107
+          install-dependencies: true
       - run: node scripts/check-look.mjs http://127.0.0.1:3200 "$RUNNER_TEMP/look-shots"
         env:
-          CHROME: ${{ steps.chrome.outputs.path || steps.setup-chrome.outputs.chrome-path }}
+          CHROME: ${{ steps.setup-chrome.outputs.chrome-path }}
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
