@@ -298,7 +298,7 @@ export const copy: Record<Locale, Dictionary> = {
           { title: 'Look before you trade', body: '`cuwan run start btc-grid --dry-run` counts the orders of the grid and sends nothing; with `CUWAN_AGENT=1` it lists each one.' },
           {
             title: 'You decide what happens at the edge',
-            body: 'When the price leaves the range, `--on-exit pause` waits, `stop` flattens and stops, and `trail` moves the range. `{tp}` and `{sl}` flatten and stop at the prices you set. Cuwan checks them against the last price; they are not orders on the exchange, so the close can fill past them and they do not cap a loss.',
+            body: 'When the price leaves the range, `--on-exit pause` waits, `stop` flattens and stops, and `trail` moves the range. `--take-profit` and `--stop-loss` flatten and stop at the prices you set. Cuwan checks them against the last price; they are not orders on the exchange, so the close can fill past them and they do not cap a loss.',
           },
         ],
         read: '`cuwan orders`, `cuwan positions` and `cuwan balance` read the open orders, positions and balances of an exchange account.',
@@ -665,7 +665,7 @@ export const copy: Record<Locale, Dictionary> = {
           { title: 'Lihat dulu sebelum trading', body: '`cuwan run start btc-grid --dry-run` menghitung order grid dan tidak mengirim apa pun; dengan `CUWAN_AGENT=1`, setiap order tercantum.' },
           {
             title: 'Anda yang menentukan apa yang terjadi di tepi rentang',
-            body: 'Saat harga keluar dari rentang, `--on-exit pause` menunggu, `stop` menutup posisi lalu berhenti, dan `trail` menggeser rentang. `{tp}` dan `{sl}` menutup posisi lalu berhenti pada harga yang Anda tetapkan. Cuwan memeriksanya terhadap harga terakhir; keduanya bukan order di bursa, jadi penutupan bisa terisi melewati harga itu dan keduanya tidak membatasi kerugian.',
+            body: 'Saat harga keluar dari rentang, `--on-exit pause` menunggu, `stop` menutup posisi lalu berhenti, dan `trail` menggeser rentang. `--take-profit` dan `--stop-loss` menutup posisi lalu berhenti pada harga yang Anda tetapkan. Cuwan memeriksanya terhadap harga terakhir; keduanya bukan order di bursa, jadi penutupan bisa terisi melewati harga itu dan keduanya tidak membatasi kerugian.',
           },
         ],
         read: '`cuwan orders`, `cuwan positions`, dan `cuwan balance` membaca order terbuka, posisi, dan saldo di akun bursa.',

@@ -167,8 +167,19 @@ describe('the landing copy', () => {
     return leaves(Object.fromEntries(Object.entries(copy[lang]).filter(([key]) => !skip.has(key))))
   }
 
+  // A flag name in a code span is the command's own word, not a promise: only such spans are left out.
+  const FLAG_SPAN = /`--[a-z][a-z-]*`/g
+  const namesMoney = (lang: Locale, text: string) => MONEY[lang].test(text.replace(FLAG_SPAN, ''))
+
   it.each(LOCALES)('names no gain, return or safety of funds (%s)', (lang) => {
-    expect(landing(lang).filter(([, text]) => MONEY[lang].test(text))).toEqual([])
+    expect(landing(lang).filter(([, text]) => namesMoney(lang, text))).toEqual([])
+  })
+
+  it('still refuses a gain word in plain text, and lets only a flag name in backticks through', () => {
+    expect(namesMoney('en', 'The bot takes profit at the price you set.')).toBe(true)
+    expect(namesMoney('en', 'The bot uses take-profit at the price you set.')).toBe(true)
+    expect(namesMoney('en', '`take-profit` closes the bot.')).toBe(true)
+    expect(namesMoney('en', '`--take-profit` closes the bot at the price you set.')).toBe(false)
   })
 
   it.each(LOCALES)('names a part that is not built only under its Coming soon label (%s)', (lang) => {

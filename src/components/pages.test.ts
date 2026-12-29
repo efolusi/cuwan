@@ -795,11 +795,10 @@ describe.each(LOCALES)('the killer features of the command line (%s)', (lang: Lo
     expect(home).toContain(`stop-loss: ${DEMO_BOT.stopLoss} (flatten and stop)`)
     expect(home).not.toMatch(/(?:take-profit|stop-loss): none/)
     const edge = t.home.grid.points[2].body
-    expect(edge).toContain('`{tp}`')
-    expect(edge).toContain('`{sl}`')
+    expect(edge).toContain('`--take-profit`')
+    expect(edge).toContain('`--stop-loss`')
     const grid = textOf(/<section class="sec" id="grid"[\s\S]*?<\/section>/.exec(render(HOME[lang]))?.[0] ?? '')
     for (const flag of ['--take-profit', '--stop-loss']) expect(grid).toContain(flag)
-    expect(grid).not.toMatch(/\{(?:tp|sl)\}/)
     // It says plainly that the prices are not orders and do not cap a loss.
     expect(edge).toMatch(lang === 'en' ? /do not cap a loss/ : /tidak membatasi kerugian/)
   })
