@@ -64,10 +64,11 @@ export const RELEASE_FILES = [
 
 /**
  * The bot of the README's "First commands": `cuwan bot add btc-grid --exchange binance --symbol BTCUSDT
- * --lower 90000 --upper 110000 --levels 10 --order-size 0.001 --leverage 3`. The grid on the home page draws
+ * --lower 90000 --upper 110000 --levels 10 --order-size 0.001 --leverage 3`, with the take-profit and stop-loss of the
+ * skill's `bot edit` example (`--take-profit 120000 --stop-loss 85000`). The grid on the home page draws
  * its levels, spaced as `dryRun` spaces them (internal/cli/run.go): lower + (upper - lower) / (levels - 1) * i.
  */
-export const DEMO_BOT = { name: 'btc-grid', symbol: 'BTCUSDT', lower: 90000, upper: 110000, levels: 10, orderSize: 0.001, leverage: 3 } as const
+export const DEMO_BOT = { name: 'btc-grid', symbol: 'BTCUSDT', lower: 90000, upper: 110000, levels: 10, orderSize: 0.001, leverage: 3, takeProfit: 120000, stopLoss: 85000 } as const
 
 /** The price levels of DEMO_BOT, highest first. */
 export function gridLevels(bot: { lower: number; upper: number; levels: number } = DEMO_BOT): number[] {
@@ -151,7 +152,7 @@ export type Dictionary = {
     risk: { body: string; cta: string }
     facts: { label: string; exchanges: string }
     /** The picture of the hero: its name for a screen reader comes from src/art/scenes.js. */
-    grid: { title: string; lede: string; points: Point[]; cardTitle: string; foot: string }
+    grid: { title: string; lede: string; points: Point[]; read: string; cardTitle: string; foot: string }
     ladder: { label: string; sell: string; buy: string; filled: string; newSell: string; price: string }
     approve: {
       title: string
@@ -288,7 +289,7 @@ export const copy: Record<Locale, Dictionary> = {
       facts: { label: 'What runs today', exchanges: 'Binance spot and USD-M futures' },
       grid: {
         title: 'A grid buys low and sells one level higher',
-        lede: 'You set the range with `--lower` and `--upper` and the number of levels. Cuwan puts a buy on each level below the price and a sell on each level above it.',
+        lede: 'You set the range with `--lower` and `--upper` and the number of levels. Each order is sized in the base asset with `--order-size`, or in the quote currency with `--quote-amount`. Cuwan puts a buy on each level below the price and a sell on each level above it.',
         points: [
           {
             title: 'A filled order brings its opposite',
@@ -297,9 +298,10 @@ export const copy: Record<Locale, Dictionary> = {
           { title: 'Look before you trade', body: '`cuwan run start btc-grid --dry-run` counts the orders of the grid and sends nothing; with `CUWAN_AGENT=1` it lists each one.' },
           {
             title: 'You decide what happens at the edge',
-            body: 'When the price leaves the range, `--on-exit pause` waits, `stop` flattens and stops, and `trail` moves the range.',
+            body: 'When the price leaves the range, `--on-exit pause` waits, `stop` flattens and stops, and `trail` moves the range. `--take-profit` and `--stop-loss` flatten and stop at the prices you set. Cuwan checks them against the last price; they are not orders on the exchange, so the close can fill past them and they do not cap a loss.',
           },
         ],
+        read: '`cuwan orders`, `cuwan positions` and `cuwan balance` read the open orders, positions and balances of an exchange account.',
         cardTitle: 'btc-grid on BTCUSDT, 10 levels',
         foot: 'The levels of the README\'s bot, as `run.go` spaces them; the refill is `refill` in `internal/live/engine.go`, v1.0.1.',
       },
@@ -439,7 +441,7 @@ export const copy: Record<Locale, Dictionary> = {
       },
       files: {
         title: 'The files of the release',
-        lede: 'Every release carries one archive per system and its signed checksums. To check a download by hand, follow `SECURITY.md`.',
+        lede: 'Every release carries one archive per system and its signed checksums. To check a download by hand, follow `SECURITY.md`. Each release also carries build provenance: `gh attestation verify cuwan_linux_amd64.tar.gz --repo sgnd/cuwan` checks that this repository\'s release workflow built the archive.',
         open: 'Open the release on GitHub',
       },
       after: {
@@ -654,7 +656,7 @@ export const copy: Record<Locale, Dictionary> = {
       facts: { label: 'Yang berjalan sekarang', exchanges: 'Binance spot dan futures USD-M' },
       grid: {
         title: 'Grid membeli di bawah dan menjual satu level lebih tinggi',
-        lede: 'Rentang diatur dengan `--lower` dan `--upper`, beserta jumlah levelnya. Cuwan menempatkan order beli di tiap level di bawah harga dan order jual di tiap level di atasnya.',
+        lede: 'Rentang diatur dengan `--lower` dan `--upper`, beserta jumlah levelnya. Ukuran tiap order ditulis dalam aset dasar dengan `--order-size`, atau dalam mata uang kuotasi dengan `--quote-amount`. Cuwan menempatkan order beli di tiap level di bawah harga dan order jual di tiap level di atasnya.',
         points: [
           {
             title: 'Setiap order yang terisi diikuti lawannya',
@@ -663,9 +665,10 @@ export const copy: Record<Locale, Dictionary> = {
           { title: 'Lihat dulu sebelum trading', body: '`cuwan run start btc-grid --dry-run` menghitung order grid dan tidak mengirim apa pun; dengan `CUWAN_AGENT=1`, setiap order tercantum.' },
           {
             title: 'Anda yang menentukan apa yang terjadi di tepi rentang',
-            body: 'Saat harga keluar dari rentang, `--on-exit pause` menunggu, `stop` menutup posisi lalu berhenti, dan `trail` menggeser rentang.',
+            body: 'Saat harga keluar dari rentang, `--on-exit pause` menunggu, `stop` menutup posisi lalu berhenti, dan `trail` menggeser rentang. `--take-profit` dan `--stop-loss` menutup posisi lalu berhenti pada harga yang Anda tetapkan. Cuwan memeriksanya terhadap harga terakhir; keduanya bukan order di bursa, jadi penutupan bisa terisi melewati harga itu dan keduanya tidak membatasi kerugian.',
           },
         ],
+        read: '`cuwan orders`, `cuwan positions`, dan `cuwan balance` membaca order terbuka, posisi, dan saldo di akun bursa.',
         cardTitle: 'btc-grid di BTCUSDT, 10 level',
         foot: 'Level bot dari README, dengan jarak seperti di `run.go`; pengisian ulang adalah `refill` di `internal/live/engine.go`, v1.0.1.',
       },
@@ -805,7 +808,7 @@ export const copy: Record<Locale, Dictionary> = {
       },
       files: {
         title: 'File rilis',
-        lede: 'Setiap rilis membawa satu arsip per sistem dan checksum bertanda tangannya. Untuk memeriksa unduhan secara manual, ikuti `SECURITY.md`.',
+        lede: 'Setiap rilis membawa satu arsip per sistem dan checksum bertanda tangannya. Untuk memeriksa unduhan secara manual, ikuti `SECURITY.md`. Setiap rilis juga membawa build provenance: `gh attestation verify cuwan_linux_amd64.tar.gz --repo sgnd/cuwan` memeriksa bahwa arsip itu dibuat oleh workflow rilis repositori ini.',
         open: 'Buka rilis di GitHub',
       },
       after: {
