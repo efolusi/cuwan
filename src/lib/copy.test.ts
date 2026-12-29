@@ -316,6 +316,8 @@ describe('no sentence promises to limit a loss', () => {
     const w = WORDS[lang]
     if (w.noLoss.test(sentence)) return true
     return sentence
+      // A CLI flag name in backticks is the command's own word, not a promise (`--stop-loss`).
+      .replace(/`--[a-z][a-z-]*`/g, '')
       .replace(/\bnot only\b/gi, 'also')
       .split(w.split)
       .some((clause) => {
@@ -338,6 +340,7 @@ describe('no sentence promises to limit a loss', () => {
   const PROMISES: Record<Locale, string[]> = {
     en: [
       'Cuwan limits your loss.',
+      'A stop-loss limits your loss.',
       'Cuwan protects you from a large loss.',
       'Cuwan limits your loss, so you never lose everything.',
       'The guard is limiting your loss.',
@@ -384,6 +387,7 @@ describe('no sentence promises to limit a loss', () => {
   }
   const HONEST: Record<Locale, string[]> = {
     en: [
+      '`--take-profit` and `--stop-loss` flatten and stop at the prices you set.',
       "Cuwan doesn't limit your loss.",
       'Cuwan makes no promise of profit and no promise to limit a loss.',
       'The guard is not a limit on losses.',
