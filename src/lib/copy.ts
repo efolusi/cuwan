@@ -90,12 +90,12 @@ export type PagePath = (typeof PAGE_PATHS)[number]
  * Change a date with the text it dates.
  */
 export const TEXT_UPDATED: Record<Exclude<PagePath, '/privacy' | '/terms'>, string> = {
-  '': '2026-12-24',
+  '': '2026-12-30',
   '/download': '2026-12-24',
-  '/docs': '2026-12-24',
+  '/docs': '2026-12-30',
   '/pricing': '2026-12-24',
   '/compare': '2026-12-27',
-  '/risk': '2026-12-23',
+  '/risk': '2026-12-30',
 }
 
 export type Section = { title: string; body: string }
@@ -194,6 +194,7 @@ export type Dictionary = {
     title: string
     lede: string
     first: { title: string; lede: string; bar: string }
+    key: { title: string; lede: string; steps: Array<{ title: string; body: string }> }
     parts: { title: string; cli: string; install: string; commands: string; security: string; skill: string }
     commands: { title: string; lede: string; keys: string; bots: string; running: string; checks: string }
   }
@@ -401,7 +402,7 @@ export const copy: Record<Locale, Dictionary> = {
           },
           {
             title: 'What happens if I close the terminal?',
-            body: "Ctrl-C, a closed terminal or SIGTERM ends the run: Cuwan cancels the bot's orders first, marks it halted and leaves the position open. After a crash the orders stay on the exchange, and `cuwan run start btc-grid` picks up the same run.",
+            body: "Ctrl-C, a closed terminal or SIGTERM ends the run: Cuwan cancels the bot's orders first, marks it halted and leaves the position open. A crash, `kill -9` or a power cut ends it with no cancel: the orders stay on the exchange and nothing is watching them. After a crash, `cuwan run start btc-grid` picks up the same run.",
           },
           {
             title: 'Which exchanges does it trade on?',
@@ -460,6 +461,15 @@ export const copy: Record<Locale, Dictionary> = {
       title: 'Cuwan docs',
       lede: 'From the first command to a running bot. Each part of the product has its docs here; the developer docs stay in the repository.',
       first: { title: 'The first commands', lede: 'From a fresh install to a bot that asks you before it starts.', bar: 'README, First commands' },
+      key: {
+        title: 'Get an exchange key',
+        lede: 'Start on the testnet, where the orders are real but the money is not. Make a live key only after the testnet bot ran the way you expected.',
+        steps: [
+          { title: 'Where to make it', body: 'Testnet keys: `https://testnet.binancefuture.com` for USD-M futures, `https://testnet.binance.vision` for spot. A live key: API Management on the Binance site, `https://www.binance.com/en/my/settings/api-management`.' },
+          { title: 'What it may do', body: 'Turn on reading and trading only (for USD-M, futures trading too). Leave withdrawals off, and leave internal and universal transfers off. On a live key, `cuwan exchange test` and `cuwan run start` refuse a key that can withdraw or transfer funds. A testnet key holds no real money, so Cuwan does not check it.' },
+          { title: 'Where it goes', body: 'Binance shows the API key and its secret key once. Put them in place of `$API_KEY` and `$API_SECRET` in the command below. Cuwan reads them from standard input and keeps them in one sealed file under `~/.cuwan`; the key that seals that file stays in the macOS keychain or the Linux Secret Service.' },
+        ],
+      },
       parts: {
         title: 'Docs by part',
         cli: 'Command line',
@@ -572,7 +582,7 @@ export const copy: Record<Locale, Dictionary> = {
         },
         {
           title: 'The bot runs in your terminal',
-          body: 'A live bot runs in the foreground, in the terminal where you started it. If you close the terminal, stop the process, or the computer sleeps, loses power or loses its network, the orders stay on the exchange and nothing is watching them. Cuwan tells you so in the terminal when it can. If the bot was still running when it ended, starting it again picks up the same run. A bot that halted does not resume: run `cuwan run stop btc-grid` first. Cuwan sends no alert to your phone and has no always-on service.',
+          body: 'A live bot runs in the foreground, in the terminal where you started it. Ctrl-C, a closed terminal or SIGTERM ends the run: Cuwan cancels the bot\'s orders first, marks it halted and leaves the position open. A crash, `kill -9` or a power cut ends it with no cancel: the orders stay on the exchange and nothing is watching them. While the computer sleeps, the bot is paused and its orders wait on the exchange unwatched. When the network drops, the bot halts after six failed steps in a row and tries to cancel; with no network the cancels fail and the orders stay open. Cuwan tells you so in the terminal when it can. If the bot was still running when it ended, starting it again picks up the same run. A bot that halted does not resume: run `cuwan run stop btc-grid` first. Cuwan sends no alert to your phone and has no always-on service.',
         },
         {
           title: 'The keys it needs',
@@ -592,7 +602,7 @@ export const copy: Record<Locale, Dictionary> = {
         },
         {
           title: 'Before the first live order',
-          body: 'Run a dry run first: it prints how many orders the grid would place and sends nothing. To read each order, run `CUWAN_AGENT=1 cuwan run start btc-grid --dry-run`; those prices and sizes are before Cuwan rounds them to the exchange\'s price and size steps. Use the exchange\'s testnet first where it has one. Do not trade with money you cannot afford to lose completely. Then start the bot yourself: a live start asks a question at your terminal, and `y` or `yes` starts it. Cuwan tells an AI agent from a person only by `CUWAN_AGENT=1` or by output that is not a terminal, so a tool that gives a program a real terminal, and does not set the variable, looks like a person to it.',
+          body: 'Run a dry run first: it prints how many orders the grid would place and sends nothing. To read each order, run `CUWAN_AGENT=1 cuwan run start btc-grid --dry-run`; those prices and sizes are before Cuwan rounds them to the exchange\'s price and size steps. Add the exchange with `--testnet` first, and with `--live` only after the testnet bot ran the way you expected. Do not trade with money you cannot afford to lose completely. Then start the bot yourself: a live start asks a question at your terminal, and `y` or `yes` starts it. Cuwan tells an AI agent from a person only by `CUWAN_AGENT=1` or by output that is not a terminal, so a tool that gives a program a real terminal, and does not set the variable, looks like a person to it.',
         },
       ],
     },
@@ -768,7 +778,7 @@ export const copy: Record<Locale, Dictionary> = {
           },
           {
             title: 'Apa yang terjadi jika saya menutup terminal?',
-            body: 'Ctrl-C, terminal yang ditutup, atau SIGTERM mengakhiri jalannya bot: Cuwan membatalkan order bot lebih dulu, menandainya terhenti, dan membiarkan posisi tetap terbuka. Setelah crash, order tetap ada di bursa, dan `cuwan run start btc-grid` melanjutkan jalannya bot yang sama.',
+            body: 'Ctrl-C, terminal yang ditutup, atau SIGTERM mengakhiri jalannya bot: Cuwan membatalkan order bot lebih dulu, menandainya terhenti, dan membiarkan posisi tetap terbuka. Crash, `kill -9`, atau mati listrik mengakhirinya tanpa pembatalan: order tetap ada di bursa dan tidak ada yang mengawasinya. Setelah crash, `cuwan run start btc-grid` melanjutkan jalannya bot yang sama.',
           },
           {
             title: 'Bursa mana saja yang didukung?',
@@ -827,6 +837,15 @@ export const copy: Record<Locale, Dictionary> = {
       title: 'Dokumentasi Cuwan',
       lede: 'Dari perintah pertama sampai bot yang berjalan. Setiap bagian produk punya dokumentasinya di sini; dokumentasi pengembang tetap di repositori.',
       first: { title: 'Perintah pertama', lede: 'Dari pemasangan baru sampai bot yang bertanya kepada Anda sebelum dimulai.', bar: 'README, First commands' },
+      key: {
+        title: 'Buat kunci bursa',
+        lede: 'Mulai di testnet: ordernya sungguhan, uangnya tidak. Buat kunci live hanya setelah bot di testnet berjalan seperti yang Anda harapkan.',
+        steps: [
+          { title: 'Tempat membuatnya', body: 'Kunci testnet: `https://testnet.binancefuture.com` untuk futures USD-M, `https://testnet.binance.vision` untuk spot. Kunci live: API Management di situs Binance, `https://www.binance.com/en/my/settings/api-management`.' },
+          { title: 'Izin yang dinyalakan', body: 'Nyalakan hanya izin membaca dan trading (untuk USD-M, juga trading futures). Biarkan izin penarikan (withdrawal) mati, juga transfer internal dan universal. Untuk kunci live, `cuwan exchange test` dan `cuwan run start` menolak kunci yang bisa menarik atau memindahkan dana. Kunci testnet tidak memegang uang sungguhan, jadi Cuwan tidak memeriksanya.' },
+          { title: 'Tempat menyimpannya', body: 'Binance menampilkan API key dan secret key-nya sekali saja. Pakai keduanya sebagai pengganti `$API_KEY` dan `$API_SECRET` pada perintah di bawah. Cuwan membacanya dari standard input dan menyimpannya dalam satu file tersegel di `~/.cuwan`; kunci penyegel file itu tetap di rantai kunci macOS atau Secret Service Linux.' },
+        ],
+      },
       parts: {
         title: 'Dokumentasi per bagian',
         cli: 'Command line',
@@ -939,7 +958,7 @@ export const copy: Record<Locale, Dictionary> = {
         },
         {
           title: 'Bot berjalan di terminal sendiri',
-          body: 'Bot live berjalan di terminal tempat bot dimulai. Jika terminal ditutup, proses dihentikan, atau komputer tidur, mati listrik, atau kehilangan jaringan, order tetap ada di bursa dan tidak ada yang mengawasinya. Cuwan memberi tahu di terminal bila bisa. Jika proses berakhir saat bot masih berjalan, memulai bot itu lagi melanjutkan jalannya bot yang sama. Bot yang terhenti tidak melanjutkan: jalankan `cuwan run stop btc-grid` lebih dulu. Cuwan tidak mengirim peringatan ke ponsel dan tidak punya layanan yang menyala terus.',
+          body: 'Bot live berjalan di terminal tempat bot dimulai. Ctrl-C, terminal yang ditutup, atau SIGTERM mengakhiri jalannya bot: Cuwan membatalkan order bot lebih dulu, menandainya terhenti, dan membiarkan posisi tetap terbuka. Crash, `kill -9`, atau mati listrik mengakhirinya tanpa pembatalan: order tetap ada di bursa dan tidak ada yang mengawasinya. Selama komputer tidur, bot ikut berhenti sejenak dan ordernya menunggu di bursa tanpa diawasi. Saat jaringan putus, bot terhenti setelah enam langkah gagal berturut-turut dan mencoba membatalkan order; tanpa jaringan, pembatalan gagal dan order tetap terbuka. Cuwan memberi tahu di terminal bila bisa. Jika proses berakhir saat bot masih berjalan, memulai bot itu lagi melanjutkan jalannya bot yang sama. Bot yang terhenti tidak melanjutkan: jalankan `cuwan run stop btc-grid` lebih dulu. Cuwan tidak mengirim peringatan ke ponsel dan tidak punya layanan yang menyala terus.',
         },
         {
           title: 'Kunci yang dibutuhkan',
@@ -959,7 +978,7 @@ export const copy: Record<Locale, Dictionary> = {
         },
         {
           title: 'Sebelum order live pertama',
-          body: 'Jalankan simulasi lebih dulu: simulasi menghitung order yang ditempatkan grid saat berjalan sungguhan, mencetak jumlahnya, dan tidak mengirim apa pun ke bursa. Untuk membaca tiap order, jalankan `CUWAN_AGENT=1 cuwan run start btc-grid --dry-run`; harga dan ukuran di sana belum dibulatkan Cuwan ke langkah harga dan ukuran milik bursa. Pakai testnet bursa lebih dulu bila ada. Jangan trading dengan uang yang tidak sanggup Anda relakan hilang seluruhnya. Lalu mulai bot sendiri: memulai bot live diawali pertanyaan di terminal, dan `y` atau `yes` memulainya. Cuwan hanya membedakan agen AI dari orang lewat `CUWAN_AGENT=1` atau keluaran yang bukan terminal, sehingga alat yang memberi program sebuah terminal sungguhan tanpa mengatur variabel itu tampak seperti orang bagi Cuwan.',
+          body: 'Jalankan simulasi lebih dulu: simulasi menghitung order yang ditempatkan grid saat berjalan sungguhan, mencetak jumlahnya, dan tidak mengirim apa pun ke bursa. Untuk membaca tiap order, jalankan `CUWAN_AGENT=1 cuwan run start btc-grid --dry-run`; harga dan ukuran di sana belum dibulatkan Cuwan ke langkah harga dan ukuran milik bursa. Tambahkan bursa dengan `--testnet` lebih dulu, dan dengan `--live` hanya setelah bot di testnet berjalan seperti yang Anda harapkan. Jangan trading dengan uang yang tidak sanggup Anda relakan hilang seluruhnya. Lalu mulai bot sendiri: memulai bot live diawali pertanyaan di terminal, dan `y` atau `yes` memulainya. Cuwan hanya membedakan agen AI dari orang lewat `CUWAN_AGENT=1` atau keluaran yang bukan terminal, sehingga alat yang memberi program sebuah terminal sungguhan tanpa mengatur variabel itu tampak seperti orang bagi Cuwan.',
         },
       ],
     },
