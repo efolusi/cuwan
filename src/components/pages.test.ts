@@ -845,3 +845,56 @@ describe('the killer features match the command line source', () => {
     expect(security).toContain(PROVENANCE)
   })
 })
+
+// What happens to live orders when a run ends, the testnet-first path and the key step, per language.
+const RUN_END = {
+  en: {
+    cancel: "Ctrl-C, a closed terminal or SIGTERM ends the run: Cuwan cancels the bot's orders first, marks it halted and leaves the position open.",
+    unwatched: 'A crash, `kill -9` or a power cut ends it with no cancel: the orders stay on the exchange and nothing is watching them.',
+  },
+  id: {
+    cancel: 'Ctrl-C, terminal yang ditutup, atau SIGTERM mengakhiri jalannya bot: Cuwan membatalkan order bot lebih dulu, menandainya terhenti, dan membiarkan posisi tetap terbuka.',
+    unwatched: 'Crash, `kill -9`, atau mati listrik mengakhirinya tanpa pembatalan: order tetap ada di bursa dan tidak ada yang mengawasinya.',
+  },
+} as const
+describe.each(LOCALES)('money truths (%s)', (lang: Locale) => {
+  const t = copy[lang]
+  it('says the same thing about a run that ends in the home FAQ and on the risk page', () => {
+    const faq = leaves(t.home).map(([, v]) => v).filter((v) => v.includes('SIGTERM'))
+    const risk = t.riskPage.sections.map((s) => s.body).filter((v) => v.includes('SIGTERM'))
+    expect(faq).toHaveLength(1)
+    expect(risk).toHaveLength(1)
+    for (const body of [faq[0], risk[0]]) {
+      expect(body).toContain(RUN_END[lang].cancel)
+      expect(body).toContain(RUN_END[lang].unwatched)
+    }
+    // The old claim that a closed terminal leaves the orders unwatched is gone.
+    expect(risk[0]).not.toMatch(lang === 'en' ? /If you close the terminal/ : /Jika terminal ditutup/)
+  })
+  it('adds the testnet exchange before the live one on the docs page', () => {
+    const text = textOf(render(PAGES[lang].docs))
+    expect(text).toContain('--testnet')
+    expect(text.indexOf('--testnet')).toBeLessThan(text.indexOf('--live'))
+    expect(text.indexOf(t.docs.key.title)).toBeLessThan(text.indexOf('--testnet'))
+  })
+  it('names the withdrawal permission as off in the key step', () => {
+    const allowed = t.docs.key.steps[1].body
+    expect(allowed).toMatch(lang === 'en' ? /Leave withdrawals off/ : /izin penarikan \(withdrawal\) mati/)
+    expect(textOf(render(PAGES[lang].docs))).toContain(textOf(allowed).slice(0, 40))
+  })
+})
+describe('the money truths match the command line source', () => {
+  it.skipIf(!haveCli)('cancels on SIGINT, SIGTERM and SIGHUP, refuses a key that can withdraw, and takes --testnet and --live', () => {
+    const run = cli('internal/cli/run.go')
+    expect(run).toContain('signal.Notify(c, syscall.SIGINT, syscall.SIGTERM, syscall.SIGHUP)')
+    expect(run).toContain('const maxStepErrors = 6')
+    expect(run).toContain('errors.New("refusing: the key can withdraw or transfer funds")')
+    expect(cli('internal/cli/exchange.go')).toContain('[]string{"testnet", "live"}')
+    const binance = cli('internal/exchangex/binance/binance.go')
+    for (const host of ['https://testnet.binance.vision', 'https://testnet.binancefuture.com']) {
+      expect(binance, host).toContain(`"${host}"`)
+      for (const lang of LOCALES) expect(copy[lang].docs.key.steps[0].body).toContain(host)
+    }
+    expect(binance).toContain('raw.EnableWithdrawals || raw.EnableInternalTransf || raw.PermitsUniversalTran')
+  })
+})

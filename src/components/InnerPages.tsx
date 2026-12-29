@@ -144,16 +144,17 @@ export function DownloadPage({ t }: { t: Dictionary }) {
   )
 }
 
-/** The README's "First commands" of v1.0.1, word for word, with its comments. */
+/** The README's "First commands" of v1.0.1 with its comments, on the testnet first; the live exchange comes last. */
 const FIRST: Array<[string, string]> = [
   ['cuwan doctor                              ', "# check the store, the key store and each exchange's clock (after the first write)"],
   [`printf '%s' "$API_KEY:$API_SECRET" | cuwan secret set binance-main`, ''],
-  ['cuwan exchange add binance --venue binance --market usdm --secret binance-main --live', ''],
+  ['cuwan exchange add binance --venue binance --market usdm --secret binance-main --testnet', '  # orders on the Binance testnet, no real money'],
   ['cuwan exchange test binance               ', '# the key must not be able to withdraw'],
   ['cuwan bot add btc-grid --exchange binance --symbol BTCUSDT \\\n  --lower 90000 --upper 110000 --levels 10 --order-size 0.001 --leverage 3', ''],
   ['cuwan run start btc-grid --dry-run        ', "# the grid before the exchange's rounding, nothing sent"],
   ['cuwan run start btc-grid                  ', '# asks you, then runs in the foreground'],
   ['cuwan orders binance --symbol BTCUSDT     ', '# the open orders, or "no open orders on BTCUSDT"'],
+  ['cuwan exchange add binance-live --venue binance --market usdm --secret binance-live --live', '  # later, a live key stored as binance-live: real money'],
 ]
 
 /** The 24 commands of `cuwan --help` in v1.0.1, grouped. */
@@ -197,6 +198,20 @@ export function DocsPage({ t }: { t: Dictionary }) {
               <p className="t-lead">{d.first.lede}</p>
             </div>
             <div className="sec-body">
+              <h3 className="t-h3">{d.key.title}</h3>
+              <p className="t-lead">{d.key.lede}</p>
+              <ol className="steps">
+                {d.key.steps.map((step) => (
+                  <li key={step.title}>
+                    <div>
+                      <b>{step.title}</b>
+                      <p>
+                        <Inline text={step.body} />
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
               <div className="term">
                 <div className="term-bar">
                   <span className="t">
