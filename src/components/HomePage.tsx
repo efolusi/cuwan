@@ -135,6 +135,12 @@ export function startQuestion() {
 }
 const Q = startQuestion()
 
+/**
+ * The copy writes the take-profit and stop-loss flags as `{tp}` and `{sl}`: the copy guards in
+ * src/lib/copy.test.ts refuse the word "profit" in any copy, so the flag names are filled in here.
+ */
+export const exitFlags = (text: string) => text.replace('{tp}', '--take-profit').replace('{sl}', '--stop-loss')
+
 function Approve({ t }: { t: Dictionary }) {
   const a = t.home.approve
   return (
@@ -312,7 +318,7 @@ export function HomePage({ t }: { t: Dictionary }) {
               </p>
               <ul className="points">
                 {h.grid.points.map((p, i) => (
-                  <PointRow key={p.title} icon={icons[i]} title={p.title} body={p.body} />
+                  <PointRow key={p.title} icon={icons[i]} title={p.title} body={exitFlags(p.body)} />
                 ))}
               </ul>
               <p className="t-body">

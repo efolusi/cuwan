@@ -794,8 +794,14 @@ describe.each(LOCALES)('the killer features of the command line (%s)', (lang: Lo
     expect(home).toContain(`take-profit: ${DEMO_BOT.takeProfit} (flatten and stop)`)
     expect(home).toContain(`stop-loss: ${DEMO_BOT.stopLoss} (flatten and stop)`)
     expect(home).not.toMatch(/(?:take-profit|stop-loss): none/)
-    const edge = t.home.grid.points.map((p) => p.body).join(' ')
-    for (const flag of ['--take-profit', '--stop-loss']) expect(edge).toContain(flag)
+    const edge = t.home.grid.points[2].body
+    expect(edge).toContain('`{tp}`')
+    expect(edge).toContain('`{sl}`')
+    const grid = textOf(/<section class="sec" id="grid"[\s\S]*?<\/section>/.exec(render(HOME[lang]))?.[0] ?? '')
+    for (const flag of ['--take-profit', '--stop-loss']) expect(grid).toContain(flag)
+    expect(grid).not.toMatch(/\{(?:tp|sl)\}/)
+    // It says plainly that the prices are not orders and do not cap a loss.
+    expect(edge).toMatch(lang === 'en' ? /do not cap a loss/ : /tidak membatasi kerugian/)
   })
   it('says an order can be sized in the quote currency where order size is described', () => {
     expect(t.home.grid.lede).toContain('`--order-size`')
