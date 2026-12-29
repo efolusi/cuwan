@@ -126,8 +126,8 @@ export function startQuestion() {
       `range: ${b.lower} to ${b.upper}, ${b.levels} levels`,
       `order size: ${b.orderSize} per order`,
       `most the grid can spend: ${g8(total)} quote, if every level buys (margin about ${g8(total / b.leverage)} at ${b.leverage}x)`,
-      'take-profit: none',
-      'stop-loss: none',
+      `take-profit: ${b.takeProfit} (flatten and stop)`,
+      `stop-loss: ${b.stopLoss} (flatten and stop)`,
       'on exit: pause (cancel the grid while the price is out of range, place it again when it is back)',
     ],
     price: 'price now: about',
@@ -315,6 +315,9 @@ export function HomePage({ t }: { t: Dictionary }) {
                   <PointRow key={p.title} icon={icons[i]} title={p.title} body={p.body} />
                 ))}
               </ul>
+              <p className="t-body">
+                <Inline text={h.grid.read} />
+              </p>
             </div>
             <div className="r">
               <Ladder t={t} />

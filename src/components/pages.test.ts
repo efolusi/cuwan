@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { glyph } from './Icon'
 import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { createElement, type ReactElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
@@ -781,5 +782,61 @@ describe('the Cuwan mark', () => {
     const css = readFileSync('src/app/globals.css', 'utf8')
     expect(css).toContain('--logo-mark:#2D753D;--logo-box:#CFE6D2;--logo-ink:#1F5A2D;')
     expect(css.match(/--logo-mark:#8FCB9A;--logo-box:#A9D6B2;--logo-ink:#173D20;/g)).toHaveLength(2)
+  })
+})
+
+// The killer features of the command line each appear on their page, in both languages (issue #96).
+const PROVENANCE = 'gh attestation verify cuwan_linux_amd64.tar.gz --repo sgnd/cuwan'
+describe.each(LOCALES)('the killer features of the command line (%s)', (lang: Locale) => {
+  const t = copy[lang]
+  const home = textOf(render(HOME[lang]))
+  it('shows take-profit and stop-loss with real values in the start question, and names them where the home page says what a bot does', () => {
+    expect(home).toContain(`take-profit: ${DEMO_BOT.takeProfit} (flatten and stop)`)
+    expect(home).toContain(`stop-loss: ${DEMO_BOT.stopLoss} (flatten and stop)`)
+    expect(home).not.toMatch(/(?:take-profit|stop-loss): none/)
+    const edge = t.home.grid.points.map((p) => p.body).join(' ')
+    for (const flag of ['--take-profit', '--stop-loss']) expect(edge).toContain(flag)
+  })
+  it('says an order can be sized in the quote currency where order size is described', () => {
+    expect(t.home.grid.lede).toContain('`--order-size`')
+    expect(t.home.grid.lede).toContain('`--quote-amount`')
+    expect(t.home.grid.lede).toMatch(lang === 'en' ? /quote currency/ : /mata uang kuotasi/)
+    expect(home).toContain('--quote-amount')
+  })
+  it('names the commands that read the exchange on the home page', () => {
+    for (const c of ['cuwan orders', 'cuwan positions', 'cuwan balance']) expect(home).toContain(c)
+  })
+  it('says beside the signed checksums that each release carries build provenance, with the command to check it', () => {
+    const files = t.download.files.lede
+    expect(files).toContain('checksum')
+    expect(files).toContain('build provenance')
+    expect(files).toContain(`\`${PROVENANCE}\``)
+    expect(textOf(render(PAGES[lang].download))).toContain(PROVENANCE)
+  })
+})
+
+// The same features, read from the command line's source at the tag the page names, where CI checks it out.
+const cliDir = process.env.CUWAN_CLI_DIR
+const haveCli = Boolean(cliDir && existsSync(join(cliDir, 'internal/cli/bot.go')))
+const cli = (file: string) => readFileSync(join(cliDir ?? '', file), 'utf8')
+describe('the killer features match the command line source', () => {
+  it.skipIf(!haveCli)('takes each flag the page names, and prints the take-profit and stop-loss line the window shows', () => {
+    const bot = cli('internal/cli/bot.go')
+    for (const flag of ['take-profit', 'stop-loss', 'quote-amount', 'order-size']) expect(bot, flag).toContain(`"${flag}"`)
+    expect(bot).toContain('(--order-size N | --quote-amount N)')
+    expect(bot).toContain('[--take-profit PRICE] [--stop-loss PRICE]')
+    expect(cli('internal/cli/guide.go')).toContain('--quote-amount (quote asset)')
+    const q = cli('internal/cli/question.go')
+    expect(q).toContain('tp = fmt.Sprintf("%g (flatten and stop)", t.TakeProfit)')
+    expect(q).toContain('sl = fmt.Sprintf("%g (flatten and stop)", t.StopLoss)')
+    expect(DEMO_BOT.stopLoss).toBeLessThan(DEMO_BOT.takeProfit)
+  })
+  it.skipIf(!haveCli)('has the commands that read the exchange', () => {
+    expect(cli('internal/cli/cli.go')).toContain('"orders": cmdOrders, "positions": cmdPositions, "balance": cmdBalance')
+  })
+  it.skipIf(!haveCli)('checks build provenance with the command of SECURITY.md', () => {
+    const security = cli('SECURITY.md')
+    expect(security).toContain('The workflow also stores build\nprovenance for every archive.')
+    expect(security).toContain(PROVENANCE)
   })
 })
