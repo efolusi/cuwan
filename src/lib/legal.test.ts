@@ -199,8 +199,9 @@ describe.each(LOCALES)("Cuwan's part promises nothing that is not there (%s)", (
 
 describe.each(LOCALES)("Cuwan's privacy notice and the site's code (%s)", (lang) => {
   it('names the cookie and the browser storage key that the site really sets', () => {
-    // The middleware writes Meridian's languageCookie (named `lang`); public/theme.js reads Meridian's theme contract.
-    expect(readFileSync('src/middleware.ts', 'utf8')).toContain('languageCookie(current)')
+    // The page's own script writes Meridian's languageCookie (named `lang`); public/theme.js reads Meridian's theme contract.
+    expect(readFileSync('src/lib/language-memory.ts', 'utf8')).toContain('languageCookie(lang)')
+    expect(readFileSync('src/middleware.ts', 'utf8')).not.toContain('Set-Cookie')
     expect(languageCookie('en')).toMatch(/^lang=en;.*Max-Age=31536000/)
     const theme = readFileSync('public/theme.js', 'utf8')
     const key = /var KEY = '([^']+)'/.exec(theme)?.[1]
