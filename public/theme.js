@@ -1,9 +1,11 @@
-// The theme of every page: light or dark, nothing else. A first visit follows the device; a choice made
-// with the switch in the header is kept in this browser. Loaded in <head>, so the page paints in its theme.
+// The theme of every page before the body paints: light or dark, nothing else. It reads Meridian's theme contract, the
+// one the theme button in the header (Meridian's ThemeToggle) writes: the choice in this browser under KEY, then the
+// COOKIE that every Efolusi site shares, then the device. It stores nothing; the button does, when a reader presses it.
 // It also marks <html> with `js` (the pictures run their motion only when a script can play it again on view,
 // hover or focus) and, when the reader has not asked for less motion, with `m-enter` (the entrance of the first screen).
 ;(function () {
-  var KEY = 'cuwan-theme'
+  var KEY = 'efolusi-theme'
+  var COOKIE = 'efolusi_theme'
   var root = document.documentElement
 
   function stored() {
@@ -14,40 +16,13 @@
     }
   }
 
-  function keep(theme) {
-    try {
-      localStorage.setItem(KEY, theme)
-    } catch {
-      // Storage is blocked (a private window, cleared site data): the choice lasts for this page only.
-    }
-  }
-
-  // The switch needs nothing from here: globals.css shows its icon and name from data-theme.
-  function apply(theme) {
-    root.setAttribute('data-theme', theme)
-  }
-
   root.classList.add('js')
   if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) root.classList.add('m-enter')
 
   var choice = stored()
-  var device = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-  apply(choice === 'dark' || choice === 'light' ? choice : device)
-
-  document.addEventListener('DOMContentLoaded', function () {
-    var buttons = document.querySelectorAll('[data-theme-toggle]')
-    for (var i = 0; i < buttons.length; i++) {
-      buttons[i].addEventListener('click', function () {
-        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'
-        // Every transition is off for the swap, so the colours do not smear, and back on after the next frame.
-        root.classList.add('no-tr')
-        apply(next)
-        keep(next)
-        void getComputedStyle(root).opacity
-        requestAnimationFrame(function () {
-          root.classList.remove('no-tr')
-        })
-      })
-    }
-  })
+  if (choice !== 'dark' && choice !== 'light') {
+    var shared = new RegExp('(?:^|;\\s*)' + COOKIE + '=(dark|light)(?:;|$)').exec(document.cookie)
+    choice = shared ? shared[1] : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  }
+  root.setAttribute('data-theme', choice)
 })()
