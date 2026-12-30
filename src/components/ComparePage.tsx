@@ -53,11 +53,6 @@ function CompareTable({ t }: { t: Dictionary }) {
         {c.caption}
       </h2>
       <p className="t-small vs-from">{c.from}</p>
-      {/* Shown while the table is wider than its box (globals.css hides it once all six columns fit). */}
-      <p className="t-small vs-hint">
-        <Icon name="arrow-right" size={16} />
-        {c.scroll}
-      </p>
       {/* The form of Zoyya's compare page: the title outside, the table in a bordered box that scrolls sideways and
           takes a keyboard stop. The row headings stay fixed at the left, and the columns have fixed widths, so at
           390 px part of the next column shows at rest. */}
@@ -88,6 +83,12 @@ function CompareTable({ t }: { t: Dictionary }) {
           </tbody>
         </table>
       </div>
+      {/* Right under the box, as on Kongkow's home table: shown while the table is wider than its box, hidden by
+          globals.css once all six columns fit. */}
+      <p className="t-small vs-hint">
+        <Icon name="arrow-right" size={16} />
+        {c.scroll}
+      </p>
       <p className="t-small vs-note">{c.note}</p>
     </div>
   )

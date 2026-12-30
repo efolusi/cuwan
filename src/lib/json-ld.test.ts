@@ -101,8 +101,8 @@ describe.each(LOCALES)('the home page (%s)', (lang) => {
   })
 
   it('states only what the page shows: the version, the systems, the free price, the licence and the source', () => {
-    expect(software.softwareVersion).toBe('1.0.2')
-    expect(textOf(html)).toContain(lang === 'en' ? 'Version 1.0.2 for macOS and Linux' : 'Versi 1.0.2 untuk macOS dan Linux')
+    expect(software.softwareVersion).toBe('1.0.3')
+    expect(textOf(html)).toContain(lang === 'en' ? 'Version 1.0.3 for macOS and Linux' : 'Versi 1.0.3 untuk macOS dan Linux')
     expect(software.operatingSystem).toBe('macOS, Linux')
     expect(software.offers).toEqual({ '@type': 'Offer', price: '0', priceCurrency: 'IDR' })
     expect(software.license).toBe('https://github.com/sgnd/cuwan/blob/main/LICENSE')

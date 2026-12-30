@@ -4,7 +4,7 @@ import { BrandMark } from './BrandMark'
 import { Icon } from './Icon'
 import { Inline } from './Inline'
 import { MotionReplay } from './client/MotionReplay'
-import { Art, Quiet, ReadyBadge, SiteFooter, SiteHeader, SoonBadge, SourceLine } from './SiteChrome'
+import { Art, InEnglish, Quiet, ReadyBadge, SiteFooter, SiteHeader, SoonBadge, SourceLine } from './SiteChrome'
 
 /** A point: its glyph in a tile, its heading and its line. */
 function PointRow({ icon, title, body, tile = 'disc' }: { icon: string; title: string; body: string; tile?: string }) {
@@ -109,7 +109,7 @@ function Ladder({ t }: { t: Dictionary }) {
 const g8 = (v: number) => String(Number(v.toPrecision(8)))
 
 /**
- * The question of `run start` for the README's bot, as v1.0.2 asks it (internal/cli/question.go, startQuestion and
+ * The question of `run start` for the README's bot, as v1.0.3 asks it (internal/cli/question.go, startQuestion and
  * terms.lines): the terminal, the window and an agent's NEEDS_PERSON all show this text. The last line names the
  * price the exchange reports at the start; the page shows it as a variable, never as a number.
  */
@@ -464,6 +464,7 @@ export function HomePage({ t }: { t: Dictionary }) {
                 <a className="btn btn-secondary" href={REPO_URL}>
                   <Icon name="github" size={18} />
                   {h.close.source}
+                  <InEnglish t={t} />
                 </a>
               </div>
             </div>
@@ -557,7 +558,6 @@ function Guards({ t }: { t: Dictionary }) {
 
 function Where({ t }: { t: Dictionary }) {
   const w = t.home.where
-  const base = PATHS[t.lang]
   const available = <ReadyBadge word={t.badge.available} />
   const soon = <SoonBadge t={t} />
   const binance = <img src="/brands/binance.svg" alt="" width={26} height={26} />
@@ -659,16 +659,17 @@ function Where({ t }: { t: Dictionary }) {
               ['cloud', t.soon.hosted],
             ] as const
           ).map(([icon, part]) => (
-            <Link className="card" href={`${base}/pricing`} prefetch={false} key={part.name}>
+            // Not built yet: a card with no link, so it leads nowhere that only says Coming soon again.
+            <div className="card" key={part.name}>
               <span className="top">
                 <span className="disc disc-soon">
                   <Icon name={icon} size={24} />
                 </span>
                 {soon}
               </span>
-              <b>{part.name}</b>
+              <h3 className="t-h3">{part.name}</h3>
               <p className="t-small">{part.body}</p>
-            </Link>
+            </div>
           ))}
         </div>
       </div>

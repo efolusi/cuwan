@@ -38,7 +38,7 @@ describe.each(PAGES)('$path', ({ path, meta, title }) => {
     expect(meta.alternates?.canonical).toBe(path)
     const languages = meta.alternates?.languages as Record<string, string>
     const page = path.replace(/^\/(en|id)/, '')
-    expect(languages).toEqual({ en: `/en${page}`, id: `/id${page}`, 'x-default': `/en${page}` })
+    expect(languages).toEqual({ en: `/en${page}`, id: `/id${page}`, 'x-default': '/' })
   })
 })
 
@@ -74,7 +74,7 @@ describe('the sitemap', () => {
       expect(e.alternates?.languages).toEqual({
         en: `${SITE_URL}/en${page}`,
         id: `${SITE_URL}/id${page}`,
-        'x-default': `${SITE_URL}/en${page}`,
+        'x-default': `${SITE_URL}/`,
       })
       expect(String(e.lastModified)).toMatch(/^\d{4}-\d{2}-\d{2}$/)
     }

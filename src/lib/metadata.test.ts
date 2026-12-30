@@ -57,7 +57,7 @@ describe.each(LOCALES)('the metadata of the pages below the landing page (%s)', 
     expect(alternates?.languages).toEqual({
       en: `${PATHS.en}/${kind}`,
       id: `${PATHS.id}/${kind}`,
-      'x-default': `${PATHS.en}/${kind}`,
+      'x-default': '/',
     })
   })
 

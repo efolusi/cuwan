@@ -2,10 +2,10 @@ import type { ReactNode } from 'react'
 import Link from 'next/link'
 import '@efolusi/meridian/marketing/FeatureMatrix.css'
 import { FeatureMatrix } from '@efolusi/meridian/marketing/FeatureMatrix.js'
-import { BREW_COMMAND, GUIDE_FILES, INSTALL_COMMAND, PATHS, RELEASE_FILES, RELEASE_URL, RELEASE_VERSION, REPO_URL, SOURCE_COMMAND, releaseFile, repoFile, type Dictionary } from '@/lib/copy'
+import { BREW_COMMAND, CONTACT_EMAIL, GUIDE_FILES, ISSUE_URL, INSTALL_COMMAND, PATHS, RELEASE_FILES, RELEASE_URL, RELEASE_VERSION, REPO_URL, SOURCE_COMMAND, releaseFile, repoFile, type Dictionary } from '@/lib/copy'
 import { Icon } from './Icon'
 import { Inline } from './Inline'
-import { Art, Quiet, ReadyBadge, SiteFooter, SiteHeader, SoonBadge, SourceLine } from './SiteChrome'
+import { Art, InEnglish, Quiet, ReadyBadge, SiteFooter, SiteHeader, SoonBadge, SourceLine } from './SiteChrome'
 
 export function PageHero({ t, title, lede, art, children }: { t: Dictionary; title: string; lede: string; art: 'download' | 'docs' | 'pricing' | 'compare'; children?: ReactNode }) {
   return (
@@ -83,6 +83,7 @@ export function DownloadPage({ t }: { t: Dictionary }) {
                 <a className="btn btn-secondary" href={RELEASE_URL}>
                   <Icon name="external-link" size={18} />
                   {d.files.open}
+                  <InEnglish t={t} />
                 </a>
               </div>
             </div>
@@ -156,38 +157,38 @@ export function DownloadPage({ t }: { t: Dictionary }) {
 }
 
 /**
- * The README's "First commands" of v1.0.2 with its comments, on the testnet first, with the state and the stop of a
- * bot after its start; the live exchange comes last.
+ * The README's "First commands" of v1.0.3, on the testnet first, with the state and the stop of a bot after its
+ * start; the live exchange comes last. Their comments, in the page's language, are docs.first.notes of the copy.
  */
-const FIRST: Array<[string, string]> = [
-  ['cuwan doctor                              ', "# ~/.cuwan; after the first save, also its key and each exchange's clock"],
-  [`printf '%s' "$API_KEY:$API_SECRET" | cuwan secret set binance-main`, ''],
-  ['cuwan exchange add binance --venue binance --market usdm --secret binance-main --testnet', '  # orders on the Binance testnet, no real money'],
-  ['cuwan exchange test binance               ', '# the key must not be able to withdraw'],
-  ['cuwan bot add btc-grid --exchange binance --symbol BTCUSDT \\\n  --lower 90000 --upper 110000 --levels 10 --order-size 0.001 --leverage 3', ''],
-  ['cuwan run start btc-grid --dry-run        ', "# the grid before the exchange's rounding, nothing sent"],
-  ['cuwan run start btc-grid                  ', '# asks you, then runs in the foreground'],
-  ['cuwan run status btc-grid                 ', '# running, halted or stopped; its open orders and net size'],
-  ['cuwan orders binance --symbol BTCUSDT     ', '# the open orders, or "no open orders on BTCUSDT"'],
-  ['cuwan run stop btc-grid                   ', '# asks you, cancels the grid; --flatten also closes its position'],
-  ['cuwan exchange add binance-live --venue binance --market usdm --secret binance-live --live', '  # later, a live key stored as binance-live: real money'],
+const FIRST: string[] = [
+  'cuwan doctor                              ',
+  `printf '%s' "$API_KEY:$API_SECRET" | cuwan secret set binance-main`,
+  'cuwan exchange add binance --venue binance --market usdm --secret binance-main --testnet',
+  'cuwan exchange test binance               ',
+  'cuwan bot add btc-grid --exchange binance --symbol BTCUSDT \\\n  --lower 90000 --upper 110000 --levels 10 --order-size 0.001 --leverage 3',
+  'cuwan run start btc-grid --dry-run        ',
+  'cuwan run start btc-grid                  ',
+  'cuwan run status btc-grid                 ',
+  'cuwan orders binance --symbol BTCUSDT     ',
+  'cuwan run stop btc-grid                   ',
+  'cuwan exchange add binance-live --venue binance --market usdm --secret binance-live --live',
 ]
 
 /**
  * A spot bot on the Binance testnet and a Hyperliquid testnet exchange (usage of `exchange add` and `bot add`,
- * internal/cli/cli.go and bot.go, v1.0.2: spot takes no --leverage; Hyperliquid takes --testnet only and perp by default).
+ * internal/cli/cli.go and bot.go, v1.0.3: spot takes no --leverage; Hyperliquid takes --testnet only and perp by default).
  */
-const MORE: Array<[string, string]> = [
-  [`printf '%s' "$API_KEY:$API_SECRET" | cuwan secret set binance-spot`, '  # a key from testnet.binance.vision'],
-  ['cuwan exchange add binance-spot --venue binance --market spot --secret binance-spot --testnet', ''],
-  ['cuwan bot add btc-spot --exchange binance-spot --symbol BTCUSDT \\\n  --lower 90000 --upper 110000 --levels 10 --order-size 0.001', ''],
-  ['cuwan run start btc-spot --dry-run', ''],
-  [`printf '%s' "$WALLET_ADDRESS:$API_WALLET_KEY" | cuwan secret set hl-test`, ''],
-  ['cuwan exchange add hl-test --venue hyperliquid --secret hl-test --testnet', '  # perp, the only market there'],
+const MORE: string[] = [
+  `printf '%s' "$API_KEY:$API_SECRET" | cuwan secret set binance-spot`,
+  'cuwan exchange add binance-spot --venue binance --market spot --secret binance-spot --testnet',
+  'cuwan bot add btc-spot --exchange binance-spot --symbol BTCUSDT \\\n  --lower 90000 --upper 110000 --levels 10 --order-size 0.001',
+  'cuwan run start btc-spot --dry-run',
+  `printf '%s' "$WALLET_ADDRESS:$API_WALLET_KEY" | cuwan secret set hl-test`,
+  'cuwan exchange add hl-test --venue hyperliquid --secret hl-test --testnet',
 ]
 
-/** A command block of the docs page: each line with its prompt and its comment. */
-function Commands({ bar, lines }: { bar: string; lines: Array<[string, string]> }) {
+/** A command block of the docs page: each line with its prompt and its comment (notes, by line). */
+function Commands({ bar, lines, notes }: { bar: string; lines: string[]; notes: string[] }) {
   return (
     <div className="term">
       <div className="term-bar">
@@ -198,11 +199,11 @@ function Commands({ bar, lines }: { bar: string; lines: Array<[string, string]> 
         <span className="t">v{RELEASE_VERSION}</span>
       </div>
       <pre tabIndex={0} role="region" aria-label={bar}>
-        {lines.map(([cmd, comment], i) => (
+        {lines.map((cmd, i) => (
           <span key={i}>
             <span className="pr">$ </span>
             {cmd}
-            {comment ? <span className="c">{comment}</span> : null}
+            {notes[i] ? <span className="c">{notes[i]}</span> : null}
             {'\n'}
           </span>
         ))}
@@ -211,13 +212,48 @@ function Commands({ bar, lines }: { bar: string; lines: Array<[string, string]> 
   )
 }
 
-/** The 24 commands of `cuwan --help` in v1.0.2, grouped. */
+const BOT_FLAGS = '--exchange EX --symbol SYM --lower N --upper N --levels N (--order-size N | --quote-amount N) [--leverage N] [--on-exit stop|pause|trail] [--take-profit PRICE] [--stop-loss PRICE]'
+
+/**
+ * The 24 commands of `cuwan --help` in v1.0.3, grouped, each with the usage line that `--help` prints for it
+ * (the map `usage` in internal/cli/cli.go and botUsage in internal/cli/bot.go). What each does is in the copy.
+ */
 export const COMMAND_GROUPS = [
-  ['keys', 'key', ['secret set', 'secret list', 'secret show', 'secret rm', 'exchange add', 'exchange list', 'exchange test']],
-  ['bots', 'bot', ['bot add', 'bot edit', 'bot list', 'bot show', 'bot rm']],
-  ['running', 'play', ['run start', 'run status', 'run stop', 'orders', 'positions', 'balance']],
-  ['checks', 'wrench', ['doctor', 'audit', 'schema', 'guide', 'guide install', 'version']],
+  ['keys', 'key', [
+    ['secret set', "printf '%s' VALUE | cuwan secret set NAME"],
+    ['secret list', 'cuwan secret list'],
+    ['secret show', 'cuwan secret show NAME'],
+    ['secret rm', 'cuwan secret rm NAME'],
+    ['exchange add', 'cuwan exchange add NAME --venue binance|hyperliquid --secret SECRET (--live | --testnet) [--market spot|usdm|perp]'],
+    ['exchange list', 'cuwan exchange list'],
+    ['exchange test', 'cuwan exchange test NAME'],
+  ]],
+  ['bots', 'bot', [
+    ['bot add', `cuwan bot add NAME ${BOT_FLAGS}`],
+    ['bot edit', `cuwan bot edit NAME ${BOT_FLAGS}`],
+    ['bot list', 'cuwan bot list'],
+    ['bot show', 'cuwan bot show NAME'],
+    ['bot rm', 'cuwan bot rm NAME'],
+  ]],
+  ['running', 'play', [
+    ['run start', 'cuwan run start NAME [--dry-run]'],
+    ['run status', 'cuwan run status NAME'],
+    ['run stop', 'cuwan run stop NAME [--flatten]'],
+    ['orders', 'cuwan orders EXCHANGE [--symbol SYM]'],
+    ['positions', 'cuwan positions EXCHANGE [--symbol SYM]'],
+    ['balance', 'cuwan balance EXCHANGE [--symbol SYM]'],
+  ]],
+  ['checks', 'wrench', [
+    ['doctor', 'cuwan doctor'],
+    ['audit', 'cuwan audit [--limit N]'],
+    ['schema', 'cuwan schema'],
+    ['guide', 'cuwan guide'],
+    ['guide install', 'cuwan guide install [--project] [--dry-run]'],
+    ['version', 'cuwan version'],
+  ]],
 ] as const
+
+export type CommandName = (typeof COMMAND_GROUPS)[number][2][number][0]
 
 export function DocsPage({ t }: { t: Dictionary }) {
   const d = t.docs
@@ -233,6 +269,7 @@ export function DocsPage({ t }: { t: Dictionary }) {
       ) : (
         <a href={href}>
           {text}
+          <InEnglish t={t} />
           <Icon name="arrow-right" size={16} />
         </a>
       )}
@@ -266,12 +303,13 @@ export function DocsPage({ t }: { t: Dictionary }) {
                   </li>
                 ))}
               </ol>
-              <Commands bar={d.first.bar} lines={FIRST} />
+              <Commands bar={d.first.bar} lines={FIRST} notes={d.first.notes} />
+              <p className="t-body docs-results">{d.results}</p>
               <h3 className="t-h3 docs-more">{d.more.title}</h3>
               <p className="t-lead">
                 <Inline text={d.more.lede} />
               </p>
-              <Commands bar={d.more.bar} lines={MORE} />
+              <Commands bar={d.more.bar} lines={MORE} notes={d.more.notes} />
             </div>
           </div>
         </section>
@@ -336,13 +374,41 @@ export function DocsPage({ t }: { t: Dictionary }) {
                     <Icon name={icon} size={18} />
                     {d.commands[key]}
                   </h3>
-                  <ul>
-                    {commands.map((c) => (
-                      <li key={c}>cuwan {c}</li>
+                  <dl>
+                    {commands.map(([name, line]) => (
+                      <div key={name}>
+                        <dt>
+                          <code>{line}</code>
+                        </dt>
+                        <dd>{d.commands.about[name]}</dd>
+                      </div>
                     ))}
-                  </ul>
+                  </dl>
                 </div>
               ))}
+            </div>
+          </div>
+        </section>
+        <section className="sec sunken" aria-labelledby="help-h">
+          <div className="wrap split">
+            <div className="l">
+              <h2 className="t-h2" id="help-h">
+                {t.help.title}
+              </h2>
+            </div>
+            <div className="r">
+              <p className="t-lead">{t.help.body}</p>
+              <div className="actions">
+                <a className="btn btn-secondary" href={`mailto:${CONTACT_EMAIL}`}>
+                  <Icon name="mail" size={18} />
+                  {CONTACT_EMAIL}
+                </a>
+                <a className="btn btn-secondary" href={ISSUE_URL}>
+                  <Icon name="github" size={18} />
+                  {t.help.issue}
+                  <InEnglish t={t} />
+                </a>
+              </div>
             </div>
           </div>
         </section>
@@ -492,6 +558,7 @@ export function PricingPage({ t }: { t: Dictionary }) {
                 <a className="btn btn-secondary" href={`${REPO_URL}/blob/main/COMMERCIAL_LICENSE.md`}>
                   <Icon name="file-text" size={18} />
                   {p.licence.cta}
+                  <InEnglish t={t} />
                 </a>
               </div>
             </div>

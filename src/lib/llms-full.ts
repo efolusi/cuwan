@@ -16,11 +16,14 @@ type Kind = '' | (typeof PAGE_KINDS)[number]
 const SKIP = new Set(['label', 'region', 'regions', 'copy', 'ladder', 'window', 'terminal', 'lang', 'cta'])
 const HEADS = ['title', 'head', 'name', 'lead']
 
-/** The words of links and buttons and the bar of a terminal, by page and path: the page shows them as controls. */
+/**
+ * The words of links and buttons, the bar and comments of a terminal and the line beside each command, by page and
+ * path: the page shows them as controls or beside a command that the Markdown does not carry.
+ */
 const CONTROLS: Partial<Record<Kind, string[]>> = {
   '': ['release.docs', 'close.source', 'risk.cta'],
   download: ['files.open'],
-  docs: ['first.bar'],
+  docs: ['first.bar', 'first.notes', 'more.notes', 'commands.about'],
   pricing: ['licence.cta'],
   compare: ['source'],
 }

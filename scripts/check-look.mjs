@@ -64,7 +64,7 @@ async function stop(code) {
     chrome.kill()
     await new Promise((ok) => (chrome.exitCode !== null ? ok() : chrome.once('exit', ok)))
   }
-  await rm(profile, { recursive: true, force: true })
+  await rm(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
   process.exit(code)
 }
 // Any failure after Chrome starts still stops it and removes its profile.

@@ -21,7 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         languages: {
           en: `${SITE_URL}${PATHS.en}${page}`,
           id: `${SITE_URL}${PATHS.id}${page}`,
-          'x-default': `${SITE_URL}${PATHS.en}${page}`,
+          'x-default': `${SITE_URL}/`,
         },
       },
     })),

@@ -41,11 +41,13 @@ the browser bar colour in `src/lib/metadata.ts` no longer matches the page colou
 
 Each language is its own root layout (`src/app/en`, `src/app/id`), so every page is prerendered with the right `<html lang>`.
 The language switch in the header goes to the same page in the other language (`/en/risk` to `/id/risk`).
-An address without a language (`/`, `/docs`, `/pricing` and the other pages) has no page: the middleware sends it
-with a `307` and `Cache-Control: private, no-store` to the same page under the language that Meridian's
-`chooseLanguage` (`@efolusi/meridian/lang`) picks: the `lang` cookie, then the browser's `Accept-Language`, then the
-Cloudflare country, then English. So an English browser in Indonesia lands on `/en`. Reading a page under `/en` or
-`/id` stores that language in the `lang` cookie (`languageCookie`, one year).
+The root `/` is only the picker: the middleware sends it with a `307` and `Cache-Control: private, no-store` to the
+language that Meridian's `chooseLanguage` (`@efolusi/meridian/lang`) picks: the `lang` cookie, then the browser's
+`Accept-Language`, then the Cloudflare country, then English. So an English browser in Indonesia lands on `/en`.
+An old address without a prefix (`/docs`, `/pricing` and the other pages) answers a permanent `308` to the same page
+under `/en`, the same for everyone. Pages under `/en` and `/id` never redirect and never set a cookie: once a page has
+loaded, its script stores the language in the `lang` cookie (`languageCookie`, one year), so the root finds the
+reader's choice next time. Every page names `/` as its `x-default` alternate.
 
 ## Search and AI readers
 
