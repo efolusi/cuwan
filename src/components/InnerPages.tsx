@@ -35,6 +35,10 @@ export function DownloadPage({ t }: { t: Dictionary }) {
       <SiteHeader t={t} page="/download" />
       <main id="main" tabIndex={-1}>
         <PageHero t={t} title={d.title} lede={d.lede} art="download">
+          <p className="risk-line">
+            <Icon name="triangle-alert" size={16} />
+            <span>{d.notice}</span>
+          </p>
           <Quiet t={t} command={INSTALL_COMMAND} region="install" />
           <SourceLine text={d.release} />
         </PageHero>

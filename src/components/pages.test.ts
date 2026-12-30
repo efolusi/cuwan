@@ -378,6 +378,19 @@ describe.each(LOCALES)('every page (%s)', (lang: Locale) => {
     expect(textOf(html)).toContain(t.download.watch)
   })
 
+  it('tells a person who runs a bot live to check the exchange, before the first install command', () => {
+    const notice = {
+      en: 'Running a bot live? After a stop or an automatic close, check your position and balance on the exchange. A fix ships in the next release.',
+      id: 'Menjalankan bot live? Setelah stop atau penutupan otomatis, periksa posisi dan saldo Anda di bursa. Perbaikannya ada di rilis berikutnya.',
+    }[lang]
+    const html = render(PAGES[lang].download)
+    const at = html.indexOf(notice)
+    const command = html.indexOf('<div class="quiet">')
+    expect(at).toBeGreaterThan(-1)
+    expect(command).toBeGreaterThan(-1)
+    expect(at).toBeLessThan(command)
+  })
+
   it('shows the docs page with the 24 commands of `cuwan --help` and each part of the product', () => {
     const html = render(PAGES[lang].docs)
     expect(html.match(/<dt><code>(printf [^<]*\| )?cuwan [a-z]+/g)).toHaveLength(24)

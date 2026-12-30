@@ -97,7 +97,7 @@ export type PagePath = (typeof PAGE_PATHS)[number]
  */
 export const TEXT_UPDATED: Record<Exclude<PagePath, '/privacy' | '/terms'>, string> = {
   '': '2026-12-30',
-  '/download': '2026-12-30',
+  '/download': '2026-12-31',
   '/docs': '2026-12-30',
   '/pricing': '2026-12-24',
   '/compare': '2026-12-30',
@@ -190,6 +190,8 @@ export type Dictionary = {
   download: {
     title: string
     lede: string
+    /** For a person who already runs a bot live: shown above the first install command. */
+    notice: string
     release: string
     ways: { title: string; script: Point; brew: Point; source: Point }
     files: { title: string; lede: string; open: string }
@@ -451,6 +453,7 @@ export const copy: Record<Locale, Dictionary> = {
     download: {
       title: 'Download Cuwan 1.0.3',
       lede: "One file for macOS and Linux, on amd64 and arm64. The install script checks the release's signature and the archive's checksum before it installs anything.",
+      notice: 'Running a bot live? After a stop or an automatic close, check your position and balance on the exchange. A fix ships in the next release.',
       release: 'Release v1.0.3, with signed checksums',
       ways: {
         title: 'Three ways to install',
@@ -881,6 +884,7 @@ export const copy: Record<Locale, Dictionary> = {
     download: {
       title: 'Unduh Cuwan 1.0.3',
       lede: 'Satu file untuk macOS dan Linux, di amd64 dan arm64. Skrip pemasangan memeriksa tanda tangan rilis dan checksum arsip sebelum memasang apa pun.',
+      notice: 'Menjalankan bot live? Setelah stop atau penutupan otomatis, periksa posisi dan saldo Anda di bursa. Perbaikannya ada di rilis berikutnya.',
       release: 'Rilis v1.0.3, dengan checksum bertanda tangan',
       ways: {
         title: 'Tiga cara memasang',
