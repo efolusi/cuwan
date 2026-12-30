@@ -1,9 +1,12 @@
+import '@efolusi/meridian/marketing/SiteHeader.css'
+import '@efolusi/meridian/site-header-folds/872.css'
+import { SiteHeader as MeridianSiteHeader } from '@efolusi/meridian/marketing/SiteHeader.js'
 import Link from 'next/link'
 import { ALT, scene } from '@/art/scenes.js'
 import { CONTACT_EMAIL, PATHS, RELEASE_URL, REPO_URL, type Dictionary, type PagePath } from '@/lib/copy'
 import { BrandMark } from './BrandMark'
 import { CopyButton } from './client/CopyButton'
-import { MenuToggle } from './client/MenuToggle'
+import { SiteLink } from './client/SiteLink'
 import { Icon } from './Icon'
 import { Inline, Words } from './Inline'
 
@@ -19,97 +22,41 @@ function navItems(t: Dictionary): Array<[PagePath, string]> {
   ]
 }
 
-function NavLinks({ t, page }: { t: Dictionary; page: PagePath }) {
-  const base = PATHS[t.lang]
-  return navItems(t).map(([path, word]) => (
-    <Link key={path} href={`${base}${path}`} prefetch={false} aria-current={path === page ? 'page' : undefined}>
-      {word}
-    </Link>
-  ))
-}
-
-/** The four tools of the header, in order: the other language, the theme switch, GitHub and Download. */
-function Tools({ t, page, place }: { t: Dictionary; page: PagePath; place: 'bar' | 'menu' }) {
-  const other = `${PATHS[t.switchLang.lang]}${page}`
-  const tools = (
-    <>
-      {/* The two languages are two root layouts, so a plain anchor: the click is a full page load. */}
-      <a className="lang" href={other} hrefLang={t.switchLang.lang} lang={t.switchLang.lang} aria-label={t.switchLang.name} title={t.switchLang.label} data-tip={t.switchLang.label}>
-        <Icon name="globe" size={20} />
-        <span className="w">{t.switchLang.short}</span>
-      </a>
-      {/* Both icons and both names are in the markup; globals.css shows the pair of the theme <html> has before the
-          first paint (data-theme, or the device's theme with no script), so the first frame is right. public/theme.js
-          only switches data-theme. data-name is the tooltip, on hover and on keyboard focus. */}
-      <button type="button" className="icon-btn theme-btn" data-theme-toggle>
-        <span className="to-dark" data-name={t.nav.theme.toDark}>
-          <Icon name="moon" size={20} className="i i-moon" />
-          <span className="sr">{t.nav.theme.toDark}</span>
-        </span>
-        <span className="to-light" data-name={t.nav.theme.toLight}>
-          <Icon name="sun" size={20} className="i i-sun" />
-          <span className="sr">{t.nav.theme.toLight}</span>
-        </span>
-      </button>
-      {/* The icon alone, in the theme switch's box. title shows its name on hover; data-tip on keyboard focus. */}
-      <a className="icon-btn gh" href={REPO_URL} aria-label={t.nav.github} title={t.nav.github} data-tip={t.nav.github}>
-        <Icon name="github" size={20} />
-      </a>
-    </>
-  )
-  const download = (
-    <Link className="btn btn-primary dl" href={`${PATHS[t.lang]}/download`} prefetch={false} aria-current={page === '/download' ? 'page' : undefined}>
-      <Icon name="download" size={20} />
-      {t.nav.download}
-    </Link>
-  )
-  if (place === 'menu') {
-    return (
-      <>
-        <div className="mnav-dl">{download}</div>
-        <div className="mnav-tools">{tools}</div>
-      </>
-    )
-  }
-  return (
-    <div className="head-actions">
-      {tools}
-      {download}
-    </div>
-  )
-}
-
 /**
- * The header of every page: the brand, the four links of the main navigation (Product, Pricing, Compare, Docs; no
- * Download link), and the four tools: the other language (which keeps the page: /en/risk goes to /id/risk), the theme switch,
- * GitHub and the one Download button. Below 873 px (the open bar with four links needs 873 px in Indonesian and 825 px in
- * English, measured 2026-12-27; never below 860) the bar keeps the brand and the menu button; the menu holds the
- * links, then Download full width, then language, theme and GitHub in one row.
+ * The header of every page: Meridian's SiteHeader. The brand, the four links of the main navigation (Product, Pricing,
+ * Compare, Docs; no Download link) and the header tools as data: the other language (which keeps the page: /en/risk
+ * goes to /id/risk), the theme button, GitHub and the one Download button. At 872 px and below (the open bar with
+ * four links needs 873 px in Indonesian and 825 px in English, measured 2026-12-27) the bar keeps the brand and the
+ * menu button; the menu holds the links, then Download full width, then language, theme and GitHub in one row.
+ * Meridian draws the skip link and the one focus ring.
  */
 export function SiteHeader({ t, page }: { t: Dictionary; page: PagePath }) {
   const base = PATHS[t.lang]
+  const other = t.switchLang.lang
   return (
-    <header className="site-header">
-      <div className="wrap bar">
-        <Link className="logo" href={base} prefetch={false} aria-label={t.nav.home} title={t.nav.home}>
+    <MeridianSiteHeader
+      className="site-header"
+      brand={
+        // .logo: the wordmark's own face and size, the same as in the footer
+        <span className="logo">
           <BrandMark size={32} boxed />
           {t.brand}
-        </Link>
-        <nav className="nav-links" aria-label={t.nav.label}>
-          <NavLinks t={t} page={page} />
-        </nav>
-        <Tools t={t} page={page} place="bar" />
-        <MenuToggle controls="mnav" open={t.nav.menu.open} close={t.nav.menu.close} closedIcon={<Icon name="menu" size={20} />} openIcon={<Icon name="x" size={20} />} />
-      </div>
-      <div className="mnav" id="mnav" hidden>
-        <div className="wrap">
-          <nav aria-label={t.nav.label}>
-            <NavLinks t={t} page={page} />
-          </nav>
-          <Tools t={t} page={page} place="menu" />
-        </div>
-      </div>
-    </header>
+        </span>
+      }
+      brandHref={base}
+      brandLabel={t.nav.home}
+      links={navItems(t).map(([path, word]) => ({ label: word, href: `${base}${path}`, current: path === page }))}
+      tools={{
+        // The two languages are two root layouts, so Meridian's plain anchor fits: the click is a full page load.
+        language: { code: other, href: `${PATHS[other]}${page}`, name: t.switchLang.label },
+        github: REPO_URL,
+        primary: { label: t.nav.download, href: `${base}/download` },
+      }}
+      fold={872}
+      linkComponent={SiteLink}
+      lang={t.lang}
+      labels={{ menu: t.nav.menu.open, close: t.nav.menu.close, skip: t.skip, nav: t.nav.label, panel: t.nav.label }}
+    />
   )
 }
 

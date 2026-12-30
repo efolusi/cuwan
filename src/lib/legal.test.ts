@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
+import { languageCookie } from '@efolusi/meridian/lang'
+import { THEME_STORAGE_KEY } from '@efolusi/meridian/theme'
 import { describe, expect, it } from 'vitest'
 import { LOCALES, type Locale } from './copy'
 import { LEGAL, PARTS } from './legal'
@@ -116,12 +118,9 @@ describe.each(LOCALES)("Cuwan's part of the terms and the privacy notice (%s)", 
     expect(partText(lang, 'privacy')).toContain(LOG_PERIOD[lang])
   })
 
-  it('gives the period of the language cookie that src/middleware.ts sets, and besides the request logs and visit statistics no other period', () => {
-    const middleware = readFileSync('src/middleware.ts', 'utf8')
-    const product = /const YEAR = ([\d\s*]+)\n/.exec(middleware)?.[1] ?? ''
-    expect(middleware).toContain('maxAge: YEAR')
-    const days = product.split('*').reduce((n, f) => n * Number(f.trim()), 1) / (60 * 60 * 24)
-    expect(days).toBe(365)
+  it('gives the period of the cookies the site sets (Meridian\'s languageCookie and theme cookie, a year each), and besides the request logs and visit statistics no other period', () => {
+    const maxAge = Number(/Max-Age=(\d+)/.exec(languageCookie('en'))?.[1])
+    expect(maxAge / (60 * 60 * 24)).toBe(365)
     const periods = {
       en: /\b(?:one|two|three|four|five|six|\d+) (?:years?|months?|weeks?|days?)\b/g,
       id: /\b(?:satu|dua|tiga|empat|lima|enam|\d+) (?:tahun|bulan|minggu|hari)\b/g,
@@ -200,12 +199,15 @@ describe.each(LOCALES)("Cuwan's part promises nothing that is not there (%s)", (
 
 describe.each(LOCALES)("Cuwan's privacy notice and the site's code (%s)", (lang) => {
   it('names the cookie and the browser storage key that the site really sets', () => {
-    const cookie = /const COOKIE = '([^']+)'/.exec(readFileSync('src/middleware.ts', 'utf8'))?.[1]
-    const key = /var KEY = '([^']+)'/.exec(readFileSync('public/theme.js', 'utf8'))?.[1]
-    expect([cookie, key]).toEqual(['lang', 'cuwan-theme'])
+    // The middleware writes Meridian's languageCookie (named `lang`); public/theme.js reads Meridian's theme contract.
+    expect(readFileSync('src/middleware.ts', 'utf8')).toContain('languageCookie(current)')
+    expect(languageCookie('en')).toMatch(/^lang=en;.*Max-Age=31536000/)
+    const theme = readFileSync('public/theme.js', 'utf8')
+    const key = /var KEY = '([^']+)'/.exec(theme)?.[1]
+    const cookie = /var COOKIE = '([^']+)'/.exec(theme)?.[1]
+    expect([key, cookie]).toEqual([THEME_STORAGE_KEY, 'efolusi_theme'])
     const privacy = partText(lang, 'privacy')
-    expect(privacy).toContain(`\`${cookie}\``)
-    expect(privacy).toContain(`\`${key}\``)
+    for (const name of ['lang', key, cookie]) expect(privacy).toContain(`\`${name}\``)
   })
 })
 

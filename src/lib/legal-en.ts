@@ -4,7 +4,7 @@
  *
  * Each fact is from the command line at its main branch (docs/plan.md of sgnd/cuwan, sections "Goal" and
  * "Works today") or from this site's own code: src/middleware.ts (the `lang` cookie), public/theme.js
- * (the `cuwan-theme` storage key), next.config.ts (the hosts of Cloudflare Web Analytics, which
+ * (the `efolusi-theme` storage key and the `efolusi_theme` cookie of Meridian's theme button), next.config.ts (the hosts of Cloudflare Web Analytics, which
  * is on; the base's `webAnalytics` item says what it records) and wrangler.jsonc (served by Cloudflare,
  * with its logs on). A part names nothing that is not built.
  */
@@ -104,13 +104,13 @@ export const privacyPart: LegalPart = {
           ul: [
             '**Requests and security:** Cloudflare serves the site. It processes request data such as your IP address and browser to deliver and protect the site, and keeps a log of the requests the site answers. Legal basis: legitimate interests, to run and protect the site. Request logs stay in our Cloudflare account for at most 7 days, and we keep no other copy.',
             webAnalytics,
-            '**Language:** when you open cuwan.efolusi.com with no language in the address, the site picks English or Indonesian from the country that Cloudflare finds for your IP address, and does not keep that country. When you open a page in one language, a cookie named `lang` remembers that language for one year. Legal basis: legitimate interests, to show the site in your language.',
-            '**Theme:** when you choose light or dark with the switch at the top of the page, your browser keeps the choice in its own storage, under `cuwan-theme`. The choice stays in your browser and is not sent to us.',
+            '**Language:** when you open cuwan.efolusi.com with no language in the address, the site picks English or Indonesian: the language you chose before, else the language your browser asks for, else the country that Cloudflare finds for your IP address, else English. It does not keep that country. When you open a page in one language, a cookie named `lang` remembers that language for one year. Legal basis: legitimate interests, to show the site in your language.',
+            '**Theme:** when you choose light or dark with the switch at the top of the page, your browser keeps the choice in its own storage, under `efolusi-theme`, and in a cookie named `efolusi_theme` on efolusi.com, so the other Efolusi sites open in the same theme. The cookie holds only `light` or `dark`.',
           ],
         },
         'The site has no form, so it collects nothing you type. A link to GitHub takes you to GitHub, which handles your visit under its own privacy policy.',
         'How long:',
-        { ul: ['The `lang` cookie: one year.', 'The theme choice: until you clear the storage of your browser.'] },
+        { ul: ['The `lang` cookie: one year.', 'The `efolusi_theme` cookie: one year.', 'The theme choice in the storage of your browser: until you clear it.'] },
         'Service provider for cuwan.efolusi.com: Cloudflare (delivery, protection, request logs and visit statistics).',
       ],
     },

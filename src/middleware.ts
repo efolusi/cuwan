@@ -1,13 +1,16 @@
+import { chooseLanguage, guessRedirectHeaders, languageCookie } from '@efolusi/meridian/lang'
 import { type NextRequest, NextResponse } from 'next/server'
+import { PAGE_PATHS } from '@/lib/copy'
 
-const COOKIE = 'lang'
-const YEAR = 60 * 60 * 24 * 365
+/** The pages without their language prefix: `/` and `/docs`, `/pricing` and the rest of PAGE_PATHS. */
+const BARE_PAGES = new Set<string>(PAGE_PATHS.map((p) => p || '/'))
 
 /**
- * Sends a first-time Indonesian visitor from `/` to the Indonesian landing page.
- * A stored language cookie wins over the Cloudflare country guess. `/` has no page
- * of its own, so this is the only thing that answers it. The language of every other
- * page is fixed by its folder (src/app/en, src/app/id), so nothing here sets it.
+ * The language of an address without one. A page has no address of its own without a language: `/` and `/docs`
+ * are answered here, with a 307 to the same page under the language Meridian's one rule picks (the `lang` cookie,
+ * then the browser's Accept-Language, then the Cloudflare country, then English). The 307 depends on the reader, so
+ * it says `Cache-Control: private, no-store`. Reading a page under /en or /id stores that language in the cookie;
+ * the language switch is a plain link to the same page in the other language.
  */
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -16,27 +19,21 @@ export function middleware(request: NextRequest) {
   if (onLanguagePath) {
     const current = onLanguagePath[1]
     const response = NextResponse.next()
-    if (request.cookies.get(COOKIE)?.value !== current) {
-      response.cookies.set(COOKIE, current, { maxAge: YEAR, path: '/', sameSite: 'lax' })
-    }
+    if (request.cookies.get('lang')?.value !== current) response.headers.append('Set-Cookie', languageCookie(current))
     return response
   }
 
-  if (pathname !== '/') return NextResponse.next()
+  if (!BARE_PAGES.has(pathname)) return NextResponse.next()
 
-  const stored = request.cookies.get(COOKIE)?.value
-  const locale =
-    stored === 'en' || stored === 'id'
-      ? stored
-      : request.headers.get('cf-ipcountry') === 'ID'
-        ? 'id'
-        : 'en'
-
+  const { lang } = chooseLanguage(request)
   const url = request.nextUrl.clone()
-  url.pathname = `/${locale}`
-  return NextResponse.redirect(url, 307)
+  url.pathname = `/${lang}${pathname === '/' ? '' : pathname}`
+  const response = NextResponse.redirect(url, 307)
+  for (const [name, value] of Object.entries(guessRedirectHeaders())) response.headers.set(name, value)
+  return response
 }
 
+// Next reads the matcher as written, so it lists PAGE_PATHS by hand; middleware.test.ts keeps the two equal.
 export const config = {
-  matcher: ['/', '/en/:path*', '/id/:path*'],
+  matcher: ['/', '/download', '/docs', '/pricing', '/compare', '/risk', '/privacy', '/terms', '/en/:path*', '/id/:path*'],
 }

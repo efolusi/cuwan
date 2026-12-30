@@ -32,9 +32,11 @@ const takesPageRule = (path: string) =>
 
 /**
  * An answer for an address of takesPageRule, and a page or RSC payload at any other (the 404 of a path with a dot),
- * leaves with PAGE_CACHE_CONTROL; anything else as it is.
+ * leaves with PAGE_CACHE_CONTROL; anything else as it is. An answer that already says `private` keeps its rule: the
+ * middleware's 307 from an address without a language depends on the reader (`private, no-store`).
  */
 export function withPageCache(response: Response, path: string): Response {
+  if (/\bprivate\b/.test(response.headers.get('cache-control') ?? '')) return response
   const type = response.headers.get('content-type') ?? ''
   const page = type.startsWith('text/html') || type.startsWith('text/x-component')
   if (!page && !takesPageRule(path)) return response

@@ -27,9 +27,8 @@ describe('the root layouts', () => {
     expect(render(IndonesianLayout)).toMatch(/^<html [^>]*data-page-transition="off"/)
   })
 
-  it('start the body with the skip link to the main content, in the language of the page', () => {
-    expect(render(EnglishLayout)).toMatch(new RegExp(`<body[^>]*><a class="skip" href="#main">${copy.en.skip}</a>`))
-    expect(render(IndonesianLayout)).toMatch(new RegExp(`<body[^>]*><a class="skip" href="#main">${copy.id.skip}</a>`))
+  it('leave the skip link to the header, which draws it first (pages.test.ts)', () => {
+    expect(render(EnglishLayout)).not.toContain('href="#main"')
   })
 
   it('describe the site in the language of the layout', () => {
