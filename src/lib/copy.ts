@@ -23,13 +23,17 @@ export const CONTACT_EMAIL = 'hi@efolusi.com'
 export const REPO_URL = 'https://github.com/sgnd/cuwan'
 
 /** The release of the command line the landing page shows, and where it is. */
-export const RELEASE_VERSION = '1.0.1'
+export const RELEASE_VERSION = '1.0.2'
 export const RELEASE_URL = `${REPO_URL}/releases/tag/v${RELEASE_VERSION}`
+/** A file of the command line's repository at the tag of RELEASE_VERSION, so a link shows the text of the release the page names. */
+export const repoFile = (path: string) => `${REPO_URL}/blob/v${RELEASE_VERSION}/${path}`
+/** A file of the release on GitHub, to download. */
+export const releaseFile = (name: string) => `${REPO_URL}/releases/download/v${RELEASE_VERSION}/${name}`
 /** The install line of the command line's README: it installs the newest signed release. */
 export const INSTALL_COMMAND = `curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/sgnd/cuwan/main/install.sh | sh`
 
-/** The commit of the command line the risk page was checked against: the commit of the v1.0.1 release. */
-export const CHECKED_COMMIT = '00349a6'
+/** The commit of the command line the risk page was checked against: the commit of the v1.0.2 release. */
+export const CHECKED_COMMIT = '5bbf9f1'
 
 /*
  * The numbers the risk page states, each from the command line at CHECKED_COMMIT. The test of this
@@ -52,7 +56,7 @@ export const BREW_COMMAND = 'brew install sgnd/tap/cuwan'
 export const GUIDE_FILES = { commands: 'README.md', security: 'SECURITY.md', skill: 'skills/cuwan/SKILL.md' } as const
 /** The source build of the README. */
 export const SOURCE_COMMAND = 'git clone https://github.com/sgnd/cuwan.git && cd cuwan && make build'
-/** The files of every release (the assets of the v1.0.1 release on GitHub). */
+/** The files of every release (the assets of the v1.0.2 release on GitHub). */
 export const RELEASE_FILES = [
   'cuwan_darwin_arm64.tar.gz',
   'cuwan_darwin_amd64.tar.gz',
@@ -91,10 +95,10 @@ export type PagePath = (typeof PAGE_PATHS)[number]
  */
 export const TEXT_UPDATED: Record<Exclude<PagePath, '/privacy' | '/terms'>, string> = {
   '': '2026-12-30',
-  '/download': '2026-12-24',
+  '/download': '2026-12-30',
   '/docs': '2026-12-30',
   '/pricing': '2026-12-24',
-  '/compare': '2026-12-27',
+  '/compare': '2026-12-30',
   '/risk': '2026-12-30',
 }
 
@@ -140,7 +144,7 @@ export type Dictionary = {
       note: string
       /** The name of a command box for a screen reader, one per command. */
       region: string
-      regions: { install: string; skill: string; brew: string; source: string; doctor: string; key: string }
+      regions: { install: string; skill: string; brew: string; source: string; version: string; doctor: string; key: string }
       copy: { label: string; done: string; failed: string; doneStatus: string }
     }
     /** The apps and the paid plan, not built yet, under a "Coming soon" label, with no price, date or sign-up. */
@@ -187,13 +191,15 @@ export type Dictionary = {
     release: string
     ways: { title: string; script: Point; brew: Point; source: Point }
     files: { title: string; lede: string; open: string }
-    after: { title: string; lede: string; check: string; key: string; update: Point }
+    after: { title: string; lede: string; version: Point; check: string; key: string; update: Point }
     watch: string
   }
   docs: {
     title: string
     lede: string
     first: { title: string; lede: string; bar: string }
+    /** The other markets: what --venue and --market mean, a spot bot and a Hyperliquid exchange. */
+    more: { title: string; lede: string; bar: string }
     key: { title: string; lede: string; steps: Array<{ title: string; body: string }> }
     parts: { title: string; cli: string; install: string; commands: string; security: string; skill: string }
     commands: { title: string; lede: string; keys: string; bots: string; running: string; checks: string }
@@ -238,7 +244,7 @@ export const copy: Record<Locale, Dictionary> = {
     meta: {
       title: 'Cuwan, grid trading bots that run on your own computer',
       description:
-        'Cuwan runs grid trading bots on Binance from your own computer, for you and your AI agent. Keys stay on your machine; a person approves each live start. v1.0.1.',
+        'Cuwan runs grid trading bots on Binance from your own computer, for you and your AI agent. Keys stay on your machine; a person approves each live start. v1.0.2.',
       card: 'Grid trading bots that run on your own computer.',
     },
     skip: 'Skip to content',
@@ -259,7 +265,7 @@ export const copy: Record<Locale, Dictionary> = {
     switchLang: { label: 'Bahasa Indonesia', short: 'ID', name: 'Bahasa Indonesia (ID)', lang: 'id' },
     badge: { available: 'Available', recommended: 'Recommended', soon: 'Coming soon' },
     home: {
-      status: 'Version 1.0.1 for macOS and Linux',
+      status: 'Version 1.0.2 for macOS and Linux',
       title: 'Grid trading bots that run on your own computer',
       lede: 'Cuwan places buy orders below the price and sell orders above it on Binance, and refills each side as orders fill. Your exchange keys stay on your machine, and a person approves every live start.',
       install: {
@@ -271,6 +277,7 @@ export const copy: Record<Locale, Dictionary> = {
           skill: 'Skill install command',
           brew: 'Homebrew command',
           source: 'Build from source command',
+          version: 'Version command',
           doctor: 'Check command',
           key: 'Key store command',
         },
@@ -279,7 +286,7 @@ export const copy: Record<Locale, Dictionary> = {
       later: 'Coming soon: free web and phone apps for the bots on your own computer, and a paid plan with hosted bots and sync.',
       open: 'The code is public on GitHub under AGPL-3.0, so you can read every line that places an order with your keys.',
       release: {
-        cta: 'Download Cuwan v1.0.1',
+        cta: 'Download Cuwan v1.0.2',
         docs: 'Read the docs',
         watch: 'To hear when a new version is out, choose Watch, then Custom, then Releases on GitHub. This site asks for no email.',
       },
@@ -296,7 +303,7 @@ export const copy: Record<Locale, Dictionary> = {
             title: 'A filled order brings its opposite',
             body: 'A filled buy gets a sell one level up; a filled sell gets a buy one level down. The grid stays full while the price moves inside the range.',
           },
-          { title: 'Look before you trade', body: '`cuwan run start btc-grid --dry-run` counts the orders of the grid and sends nothing; with `CUWAN_AGENT=1` it lists each one.' },
+          { title: 'Look before you trade', body: '`cuwan run start btc-grid --dry-run` prints how many orders the grid would place around the price now, and sends nothing. With `CUWAN_AGENT=1` it prints each order as JSON.' },
           {
             title: 'You decide what happens at the edge',
             body: 'When the price leaves the range, `--on-exit pause` waits, `stop` flattens and stops, and `trail` moves the range. `--take-profit` and `--stop-loss` flatten and stop at the prices you set. Cuwan checks them against the last price; they are not orders on the exchange, so the close can fill past them and they do not cap a loss.',
@@ -304,7 +311,7 @@ export const copy: Record<Locale, Dictionary> = {
         ],
         read: '`cuwan orders`, `cuwan positions` and `cuwan balance` read the open orders, positions and balances of an exchange account.',
         cardTitle: 'btc-grid on BTCUSDT, 10 levels',
-        foot: 'The levels of the README\'s bot, as `run.go` spaces them; the refill is `refill` in `internal/live/engine.go`, v1.0.1.',
+        foot: 'Source: `internal/cli/run.go` spaces the levels of the README\'s bot, and `internal/live/engine.go` places the opposite order of each fill. v1.0.2.',
       },
       ladder: {
         label: 'The ten price levels of btc-grid, from 110,000 down to 90,000: sell orders above the price, buy orders below it. The buy at 98,889 filled, and one level up, at 101,111, a new sell joins the sell that stands there.',
@@ -325,10 +332,10 @@ export const copy: Record<Locale, Dictionary> = {
         },
         window: {
           label: 'The macOS window titled cuwan, asking to start the live bot btc-grid on the range 90000 to 110000, with the buttons Cancel and Start.',
-          price: 'price',
+          price: 'PRICE',
         },
         terminal: 'terminal',
-        foot: 'The question and the window: `internal/cli/question.go` and `internal/cli/window.go`, v1.0.1. The last line names the price the exchange reports at the start.',
+        foot: 'Source: `internal/cli/question.go` and `internal/cli/window.go`, v1.0.2. PRICE stands for the price the exchange reports at the start; the program prints the number there.',
       },
       keys: {
         title: 'Your keys stay on your computer',
@@ -363,7 +370,7 @@ export const copy: Record<Locale, Dictionary> = {
           leverage: 'Leverage',
           closes: 'Closes at mark',
           none: 'none given',
-          note: 'From the README of v1.0.1; the formula and every case are in `docs/design/guard.md`.',
+          note: 'From the README of v1.0.2. With no liquidation price from the exchange, Cuwan estimates one from the leverage: entry × (1 - 1/(2 × leverage)) for a long and entry × (1 + 1/(2 × leverage)) for a short, so 97.5 and 105 here. It closes before that price by 0.05 × its distance to the entry, and by at least 0.002 × the entry: 97.7 and 104.75. Every case: `docs/design/guard.md`.',
         },
       },
       agents: {
@@ -402,7 +409,11 @@ export const copy: Record<Locale, Dictionary> = {
           },
           {
             title: 'What happens if I close the terminal?',
-            body: "Ctrl-C, a closed terminal or SIGTERM ends the run: Cuwan cancels the bot's orders first, marks it halted and leaves the position open. A crash, `kill -9` or a power cut ends it with no cancel: the orders stay on the exchange and nothing is watching them. After a crash, `cuwan run start btc-grid` picks up the same run.",
+            body: "Ctrl-C, a closed terminal or SIGTERM ends the run: Cuwan cancels the bot's orders first, marks it halted and leaves the position open. A crash inside the bot's loop does the same. `kill -9` or a power cut ends it with no cancel: the orders stay on the exchange and nothing is watching them. `cuwan run status btc-grid` names the state: running, halted or stopped. A halted bot does not resume: `cuwan run stop btc-grid` marks it stopped, and the next `cuwan run start btc-grid` places a new grid. A bot still marked running after `kill -9` or a power cut picks up the same run when you start it again.",
+          },
+          {
+            title: 'How do I see what a bot did?',
+            body: '`cuwan run status btc-grid` prints its state (running, halted or stopped), how many open orders it keeps and its net size: what it bought minus what it sold. `cuwan audit` lists each start, stop, halt and failed step. Cuwan does not total fills, fees or results: the trade history on the exchange shows each fill and the fee the exchange took for it.',
           },
           {
             title: 'Which exchanges does it trade on?',
@@ -416,7 +427,7 @@ export const copy: Record<Locale, Dictionary> = {
       },
       close: {
         title: 'Run your first grid as a dry run',
-        lede: 'Install Cuwan, add a bot, and see the orders of its grid before anything is sent.',
+        lede: 'Install Cuwan, add a bot, and see how many orders its grid places before anything is sent.',
         source: 'Read the source',
       },
     },
@@ -428,16 +439,16 @@ export const copy: Record<Locale, Dictionary> = {
       windows: 'Windows',
     },
     download: {
-      title: 'Download Cuwan 1.0.1',
+      title: 'Download Cuwan 1.0.2',
       lede: "One file for macOS and Linux, on amd64 and arm64. The install script checks the release's signature and the archive's checksum before it installs anything.",
-      release: 'Release v1.0.1, with signed checksums',
+      release: 'Release v1.0.2, with signed checksums',
       ways: {
         title: 'Three ways to install',
         script: {
           title: 'Install script',
-          body: 'Installs to `/usr/local/bin` when you can write there, otherwise to `~/.local/bin`, and never runs `sudo`. It needs OpenSSL 3 or perl, and `sha256sum` or `shasum`.',
+          body: 'Installs to `/usr/local/bin` when you can write there, otherwise to `~/.local/bin`, and never runs `sudo`. Put `CUWAN_INSTALL_DIR=/some/folder` before `sh` to pick the folder, or `CUWAN_VERSION=v1.0.1` to install that version. It needs OpenSSL 3 or perl, and `sha256sum` or `shasum`.',
         },
-        brew: { title: 'Homebrew', body: 'The formula in `sgnd/tap` takes the archive of v1.0.1 for your Mac or Linux machine. Update with `brew upgrade cuwan`.' },
+        brew: { title: 'Homebrew', body: 'The formula in `sgnd/tap` takes the archive of v1.0.2 for your Mac or Linux machine. Update with `brew upgrade cuwan`.' },
         source: { title: 'From source', body: 'Build it yourself with Go; the whole command line is about 5,300 lines, small enough to read in an afternoon.' },
       },
       files: {
@@ -447,12 +458,16 @@ export const copy: Record<Locale, Dictionary> = {
       },
       after: {
         title: 'After the install',
-        lede: "Check the folder, the key store and each exchange's clock first. Then add a key that cannot withdraw.",
+        lede: "`cuwan doctor` shows the Cuwan folder, `~/.cuwan`. Once the first command saves something there, such as `cuwan secret set`, it also opens the encrypted file in that folder, checks the key that seals it and reads each exchange's clock. Then add a key that cannot withdraw.",
+        version: {
+          title: 'Check the install',
+          body: `\`cuwan version\` prints the version, ${RELEASE_VERSION}. If the terminal says the command is not found, the install script printed an \`export PATH=...\` line for the folder it used: run it, and add it to your shell's startup file, such as \`~/.zshrc\`.`,
+        },
         check: 'Check this computer',
         key: 'Store your exchange key',
         update: {
           title: 'Update or remove',
-          body: 'Run the install line again for the newest release, or `brew upgrade cuwan`. To remove Cuwan, delete the `cuwan` file; your bots and keys stay in `~/.cuwan` until you delete that folder, and the key that seals them stays in the macOS keychain or the Linux Secret Service until you remove it there.',
+          body: 'Run the install line again for the newest release, or `brew upgrade cuwan`. To remove Cuwan, delete the `cuwan` file. Your bots and keys stay in `~/.cuwan` until you delete that folder, and the key that seals them stays in the macOS keychain or the Linux Secret Service until you remove it there. `cuwan guide install` wrote the skill to `~/.claude/skills/cuwan/SKILL.md` and `~/.agents/skills/cuwan/SKILL.md`; with `--project`, to `.claude/skills/cuwan/SKILL.md` and `.agents/skills/cuwan/SKILL.md` in the folder where you ran it. Delete those files too.',
         },
       },
       watch: 'To hear when a new version is out, choose Watch, then Custom, then Releases on GitHub. This site asks for no email.',
@@ -461,6 +476,11 @@ export const copy: Record<Locale, Dictionary> = {
       title: 'Cuwan docs',
       lede: 'From the first command to a running bot. Each part of the product has its docs here; the developer docs stay in the repository.',
       first: { title: 'The first commands', lede: 'From a fresh install to a bot that asks you before it starts.', bar: 'README, First commands' },
+      more: {
+        title: 'Spot and Hyperliquid',
+        lede: '`--venue` names whose API Cuwan talks to: `binance` or `hyperliquid`. `--market` picks the market there: `spot` or `usdm` on Binance, `perp` on Hyperliquid; without it, Cuwan takes the first. The name after `exchange add` is your own label, and a bot names it with `--exchange`. A spot bot takes no `--leverage`. Hyperliquid runs on its testnet only, and its secret is ADDRESS:PRIVATE_KEY: the address of your Hyperliquid wallet and the private key of an API wallet made for it.',
+        bar: 'Spot on the Binance testnet, and Hyperliquid',
+      },
       key: {
         title: 'Get an exchange key',
         lede: 'Start on the testnet, where the orders are real but the money is not. Make a live key only after the testnet bot ran the way you expected.',
@@ -480,7 +500,7 @@ export const copy: Record<Locale, Dictionary> = {
       },
       commands: {
         title: 'Every command',
-        lede: 'The 24 commands the help of v1.0.1 lists. `cuwan schema` lists them as JSON for an agent.',
+        lede: 'The 24 commands the help of v1.0.2 lists. `cuwan schema` lists them as JSON for an agent.',
         keys: 'Keys and exchanges',
         bots: 'Bots',
         running: 'Running',
@@ -512,12 +532,12 @@ export const copy: Record<Locale, Dictionary> = {
     },
     pageMeta: {
       download: {
-        title: 'Download v1.0.1 for macOS and Linux',
-        description: 'Install Cuwan 1.0.1 on macOS or Linux, amd64 or arm64: one line that checks the signature, Homebrew, or a build from source. Windows: Coming soon.',
+        title: 'Download v1.0.2 for macOS and Linux',
+        description: 'Install Cuwan 1.0.2 on macOS or Linux, amd64 or arm64: one line that checks the signature, Homebrew, or a build from source. Windows: Coming soon.',
       },
       docs: {
         title: 'Docs: install, commands and the agent skill',
-        description: 'Start with Cuwan: install it, run the first commands from doctor to a dry run, read all 24 commands of v1.0.1 and add the skill for your AI agent.',
+        description: 'Start with Cuwan: install it, run the first commands from doctor to a dry run, read all 24 commands of v1.0.2 and add the skill for your AI agent.',
       },
       pricing: {
         title: 'Pricing: the command line is free',
@@ -582,7 +602,7 @@ export const copy: Record<Locale, Dictionary> = {
         },
         {
           title: 'The bot runs in your terminal',
-          body: 'A live bot runs in the foreground, in the terminal where you started it. Ctrl-C, a closed terminal or SIGTERM ends the run: Cuwan cancels the bot\'s orders first, marks it halted and leaves the position open. A crash, `kill -9` or a power cut ends it with no cancel: the orders stay on the exchange and nothing is watching them. While the computer sleeps, the bot is paused and its orders wait on the exchange unwatched. When the network drops, the bot halts after six failed steps in a row and tries to cancel; with no network the cancels fail and the orders stay open. Cuwan tells you so in the terminal when it can. If the bot was still running when it ended, starting it again picks up the same run. A bot that halted does not resume: run `cuwan run stop btc-grid` first. Cuwan sends no alert to your phone and has no always-on service.',
+          body: 'A live bot runs in the foreground, in the terminal where you started it. Ctrl-C, a closed terminal or SIGTERM ends the run: Cuwan cancels the bot\'s orders first, marks it halted and leaves the position open. A crash inside the bot\'s loop does the same. `kill -9` or a power cut ends it with no cancel: the orders stay on the exchange and nothing is watching them. While the computer sleeps, the bot is paused and its orders wait on the exchange unwatched. When the network drops, the bot halts after six failed steps in a row and tries to cancel; with no network the cancels fail and the orders stay open. Cuwan tells you so in the terminal when it can. A bot is in one of three states, which `cuwan run status btc-grid` names: running, halted or stopped. A bot still marked running after `kill -9` or a power cut picks up the same run when you start it again. A halted bot does not resume: run `cuwan run stop btc-grid` first, which marks it stopped; the next start places a new grid. Cuwan sends no alert to your phone and has no always-on service.',
         },
         {
           title: 'The keys it needs',
@@ -602,7 +622,7 @@ export const copy: Record<Locale, Dictionary> = {
         },
         {
           title: 'Before the first live order',
-          body: 'Run a dry run first: it prints how many orders the grid would place and sends nothing. To read each order, run `CUWAN_AGENT=1 cuwan run start btc-grid --dry-run`; those prices and sizes are before Cuwan rounds them to the exchange\'s price and size steps. Add the exchange with `--testnet` first, and with `--live` only after the testnet bot ran the way you expected. Do not trade with money you cannot afford to lose completely. Then start the bot yourself: a live start asks a question at your terminal, and `y` or `yes` starts it. Cuwan tells an AI agent from a person only by `CUWAN_AGENT=1` or by output that is not a terminal, so a tool that gives a program a real terminal, and does not set the variable, looks like a person to it.',
+          body: 'Run a dry run first: it prints how many orders the grid would place around the price now, and sends nothing. To read each order, run `CUWAN_AGENT=1 cuwan run start btc-grid --dry-run`: it prints each order as JSON, and those prices and sizes are before Cuwan rounds them to the exchange\'s price and size steps. Add the exchange with `--testnet` first, and with `--live` only after the testnet bot ran the way you expected. Do not trade with money you cannot afford to lose completely. Then start the bot yourself: a live start asks a question at your terminal, and `y` or `yes` starts it. Cuwan tells an AI agent from a person only by `CUWAN_AGENT=1` or by output that is not a terminal, so a tool that gives a program a real terminal, and does not set the variable, looks like a person to it.',
         },
       ],
     },
@@ -614,7 +634,7 @@ export const copy: Record<Locale, Dictionary> = {
     meta: {
       title: 'Cuwan, bot grid trading di komputer Anda sendiri',
       description:
-        'Cuwan menjalankan bot grid trading di Binance dari komputer Anda, untuk Anda dan agen AI. Kunci tetap di mesin Anda; setiap mulai live disetujui orang. v1.0.1.',
+        'Cuwan menjalankan bot grid trading di Binance dari komputer Anda, untuk Anda dan agen AI. Kunci tetap di mesin Anda; setiap mulai live disetujui orang. v1.0.2.',
       card: 'Bot grid trading yang berjalan di komputer Anda sendiri.',
     },
     skip: 'Lewati ke konten',
@@ -635,7 +655,7 @@ export const copy: Record<Locale, Dictionary> = {
     switchLang: { label: 'English', short: 'EN', name: 'English (EN)', lang: 'en' },
     badge: { available: 'Tersedia', recommended: 'Disarankan', soon: 'Segera hadir' },
     home: {
-      status: 'Versi 1.0.1 untuk macOS dan Linux',
+      status: 'Versi 1.0.2 untuk macOS dan Linux',
       title: 'Bot grid trading yang berjalan di komputer Anda sendiri',
       lede: 'Cuwan menempatkan order beli di bawah harga dan order jual di atasnya di Binance, lalu mengisi lagi tiap sisi saat order terisi. Kunci bursa tetap di mesin Anda, dan setiap mulai live disetujui oleh orang.',
       install: {
@@ -647,6 +667,7 @@ export const copy: Record<Locale, Dictionary> = {
           skill: 'Perintah pemasangan skill',
           brew: 'Perintah Homebrew',
           source: 'Perintah membangun dari kode sumber',
+          version: 'Perintah versi',
           doctor: 'Perintah pemeriksaan',
           key: 'Perintah penyimpanan kunci',
         },
@@ -655,7 +676,7 @@ export const copy: Record<Locale, Dictionary> = {
       later: 'Segera hadir: aplikasi web dan ponsel gratis untuk bot di komputer Anda, serta paket berbayar dengan bot terhosting dan sinkronisasi.',
       open: 'Kodenya terbuka di GitHub dengan lisensi AGPL-3.0, jadi setiap baris yang menempatkan order dengan kunci Anda bisa dibaca.',
       release: {
-        cta: 'Unduh Cuwan v1.0.1',
+        cta: 'Unduh Cuwan v1.0.2',
         docs: 'Baca dokumentasi',
         watch: 'Untuk tahu saat versi baru keluar, pilih Watch, lalu Custom, lalu Releases di GitHub. Situs ini tidak meminta email.',
       },
@@ -672,7 +693,7 @@ export const copy: Record<Locale, Dictionary> = {
             title: 'Setiap order yang terisi diikuti lawannya',
             body: 'Order beli yang terisi mendapat order jual satu level di atasnya; order jual yang terisi mendapat order beli satu level di bawahnya. Grid tetap penuh selama harga bergerak di dalam rentang.',
           },
-          { title: 'Lihat dulu sebelum trading', body: '`cuwan run start btc-grid --dry-run` menghitung order grid dan tidak mengirim apa pun; dengan `CUWAN_AGENT=1`, setiap order tercantum.' },
+          { title: 'Lihat dulu sebelum trading', body: '`cuwan run start btc-grid --dry-run` mencetak jumlah order yang ditempatkan grid di sekitar harga saat ini, tanpa mengirim apa pun. Dengan `CUWAN_AGENT=1`, setiap order dicetak sebagai JSON.' },
           {
             title: 'Anda yang menentukan apa yang terjadi di tepi rentang',
             body: 'Saat harga keluar dari rentang, `--on-exit pause` menunggu, `stop` menutup posisi lalu berhenti, dan `trail` menggeser rentang. `--take-profit` dan `--stop-loss` menutup posisi lalu berhenti pada harga yang Anda tetapkan. Cuwan memeriksanya terhadap harga terakhir; keduanya bukan order di bursa, jadi penutupan bisa terisi melewati harga itu dan keduanya tidak membatasi kerugian.',
@@ -680,7 +701,7 @@ export const copy: Record<Locale, Dictionary> = {
         ],
         read: '`cuwan orders`, `cuwan positions`, dan `cuwan balance` membaca order terbuka, posisi, dan saldo di akun bursa.',
         cardTitle: 'btc-grid di BTCUSDT, 10 level',
-        foot: 'Level bot dari README, dengan jarak seperti di `run.go`; pengisian ulang adalah `refill` di `internal/live/engine.go`, v1.0.1.',
+        foot: 'Sumber: `internal/cli/run.go` mengatur jarak level bot dari README, dan `internal/live/engine.go` menempatkan order lawan untuk tiap order yang terisi. v1.0.2.',
       },
       ladder: {
         label: 'Sepuluh level harga btc-grid, dari 110.000 turun ke 90.000: order jual di atas harga, order beli di bawahnya. Order beli di 98.889 terisi, dan satu level di atasnya, di 101.111, order jual baru ditambahkan di samping order jual yang sudah ada.',
@@ -701,10 +722,10 @@ export const copy: Record<Locale, Dictionary> = {
         },
         window: {
           label: 'Jendela macOS berjudul cuwan yang meminta persetujuan untuk memulai bot live btc-grid pada rentang 90000 sampai 110000, dengan tombol Cancel dan Start.',
-          price: 'harga',
+          price: 'PRICE',
         },
         terminal: 'terminal',
-        foot: 'Pertanyaan dan jendelanya: `internal/cli/question.go` dan `internal/cli/window.go`, v1.0.1. Baris terakhir menyebut harga yang dilaporkan bursa saat bot dimulai.',
+        foot: 'Sumber: `internal/cli/question.go` dan `internal/cli/window.go`, v1.0.2. PRICE adalah tempat harga yang dilaporkan bursa saat bot dimulai; program mencetak angkanya di sana.',
       },
       keys: {
         title: 'Kunci Anda tetap di komputer Anda',
@@ -739,7 +760,7 @@ export const copy: Record<Locale, Dictionary> = {
           leverage: 'Leverage',
           closes: 'Ditutup pada harga tanda',
           none: 'tidak diberikan',
-          note: 'Dari README v1.0.1; rumus dan setiap kasusnya ada di `docs/design/guard.md`.',
+          note: 'Dari README v1.0.2. Jika bursa tidak memberikan harga likuidasi, Cuwan memperkirakannya dari leverage: harga masuk × (1 - 1/(2 × leverage)) untuk long dan harga masuk × (1 + 1/(2 × leverage)) untuk short, jadi 97,5 dan 105 di sini. Cuwan menutup posisi sebelum harga itu, sejauh 0,05 × jaraknya ke harga masuk dan paling sedikit 0,002 × harga masuk: 97,7 dan 104,75. Setiap kasus: `docs/design/guard.md`.',
         },
       },
       agents: {
@@ -778,7 +799,11 @@ export const copy: Record<Locale, Dictionary> = {
           },
           {
             title: 'Apa yang terjadi jika saya menutup terminal?',
-            body: 'Ctrl-C, terminal yang ditutup, atau SIGTERM mengakhiri jalannya bot: Cuwan membatalkan order bot lebih dulu, menandainya terhenti, dan membiarkan posisi tetap terbuka. Crash, `kill -9`, atau mati listrik mengakhirinya tanpa pembatalan: order tetap ada di bursa dan tidak ada yang mengawasinya. Setelah crash, `cuwan run start btc-grid` melanjutkan jalannya bot yang sama.',
+            body: 'Ctrl-C, terminal yang ditutup, atau SIGTERM mengakhiri jalannya bot: Cuwan membatalkan order bot lebih dulu, menandainya terhenti, dan membiarkan posisi tetap terbuka. Crash di dalam loop bot juga begitu. `kill -9` atau mati listrik mengakhirinya tanpa pembatalan: order tetap ada di bursa dan tidak ada yang mengawasinya. `cuwan run status btc-grid` menyebut statusnya: running, halted, atau stopped. Bot yang terhenti (halted) tidak dilanjutkan: `cuwan run stop btc-grid` menandainya berhenti (stopped), dan `cuwan run start btc-grid` berikutnya menempatkan grid baru. Bot yang masih ditandai running setelah `kill -9` atau mati listrik melanjutkan jalannya yang sama saat Anda memulainya lagi.',
+          },
+          {
+            title: 'Bagaimana melihat apa yang dilakukan bot?',
+            body: '`cuwan run status btc-grid` mencetak statusnya (running, halted, atau stopped), jumlah order terbuka milik bot, dan ukuran bersihnya: yang dibeli dikurangi yang dijual. `cuwan audit` mencantumkan setiap start, stop, halt, dan langkah yang gagal. Cuwan tidak menjumlahkan order yang terisi, biaya, atau hasilnya: riwayat trading di bursa menampilkan setiap order yang terisi dan biaya yang diambil bursa untuknya.',
           },
           {
             title: 'Bursa mana saja yang didukung?',
@@ -792,7 +817,7 @@ export const copy: Record<Locale, Dictionary> = {
       },
       close: {
         title: 'Jalankan grid pertama sebagai simulasi',
-        lede: 'Pasang Cuwan, tambahkan bot, dan lihat order grid-nya sebelum ada yang dikirim.',
+        lede: 'Pasang Cuwan, tambahkan bot, dan lihat jumlah order grid-nya sebelum ada yang dikirim.',
         source: 'Baca kodenya',
       },
     },
@@ -804,16 +829,16 @@ export const copy: Record<Locale, Dictionary> = {
       windows: 'Windows',
     },
     download: {
-      title: 'Unduh Cuwan 1.0.1',
+      title: 'Unduh Cuwan 1.0.2',
       lede: 'Satu file untuk macOS dan Linux, di amd64 dan arm64. Skrip pemasangan memeriksa tanda tangan rilis dan checksum arsip sebelum memasang apa pun.',
-      release: 'Rilis v1.0.1, dengan checksum bertanda tangan',
+      release: 'Rilis v1.0.2, dengan checksum bertanda tangan',
       ways: {
         title: 'Tiga cara memasang',
         script: {
           title: 'Skrip pemasangan',
-          body: 'Memasang ke `/usr/local/bin` jika Anda bisa menulis di sana, jika tidak ke `~/.local/bin`, dan tidak pernah menjalankan `sudo`. Skrip ini membutuhkan OpenSSL 3 atau perl, serta `sha256sum` atau `shasum`.',
+          body: 'Memasang ke `/usr/local/bin` jika Anda bisa menulis di sana, jika tidak ke `~/.local/bin`, dan tidak pernah menjalankan `sudo`. Tulis `CUWAN_INSTALL_DIR=/folder/pilihan` sebelum `sh` untuk memilih folder, atau `CUWAN_VERSION=v1.0.1` untuk memasang versi itu. Skrip ini membutuhkan OpenSSL 3 atau perl, serta `sha256sum` atau `shasum`.',
         },
-        brew: { title: 'Homebrew', body: 'Formula di `sgnd/tap` mengambil arsip v1.0.1 untuk Mac atau mesin Linux Anda. Perbarui dengan `brew upgrade cuwan`.' },
+        brew: { title: 'Homebrew', body: 'Formula di `sgnd/tap` mengambil arsip v1.0.2 untuk Mac atau mesin Linux Anda. Perbarui dengan `brew upgrade cuwan`.' },
         source: { title: 'Dari kode sumber', body: 'Bangun sendiri dengan Go; seluruh command line sekitar 5.300 baris, cukup kecil untuk dibaca dalam satu sore.' },
       },
       files: {
@@ -823,12 +848,16 @@ export const copy: Record<Locale, Dictionary> = {
       },
       after: {
         title: 'Setelah pemasangan',
-        lede: 'Periksa folder, penyimpanan kunci, dan jam tiap bursa lebih dulu. Lalu tambahkan kunci yang tidak bisa menarik dana.',
+        lede: '`cuwan doctor` menampilkan folder Cuwan, `~/.cuwan`. Setelah perintah pertama menyimpan sesuatu di sana, misalnya `cuwan secret set`, doctor juga membuka file terenkripsi di folder itu, memeriksa kunci penyegelnya, dan membaca jam tiap bursa. Lalu tambahkan kunci yang tidak bisa menarik dana.',
+        version: {
+          title: 'Periksa pemasangan',
+          body: `\`cuwan version\` mencetak versinya, ${RELEASE_VERSION}. Jika terminal menyebut perintahnya tidak ditemukan, skrip pemasangan sudah mencetak baris \`export PATH=...\` untuk folder yang dipakainya: jalankan baris itu, lalu tambahkan ke file awal shell Anda, misalnya \`~/.zshrc\`.`,
+        },
         check: 'Periksa komputer ini',
         key: 'Simpan kunci bursa Anda',
         update: {
           title: 'Perbarui atau hapus',
-          body: 'Jalankan baris pemasangan lagi untuk rilis terbaru, atau `brew upgrade cuwan`. Untuk menghapus Cuwan, hapus file `cuwan`; bot dan kunci Anda tetap di `~/.cuwan` sampai folder itu dihapus, dan kunci yang menyegelnya tetap di rantai kunci macOS atau Secret Service Linux sampai Anda menghapusnya di sana.',
+          body: 'Jalankan baris pemasangan lagi untuk rilis terbaru, atau `brew upgrade cuwan`. Untuk menghapus Cuwan, hapus file `cuwan`. Bot dan kunci Anda tetap di `~/.cuwan` sampai folder itu dihapus, dan kunci yang menyegelnya tetap di rantai kunci macOS atau Secret Service Linux sampai Anda menghapusnya di sana. `cuwan guide install` menulis skill ke `~/.claude/skills/cuwan/SKILL.md` dan `~/.agents/skills/cuwan/SKILL.md`; dengan `--project`, ke `.claude/skills/cuwan/SKILL.md` dan `.agents/skills/cuwan/SKILL.md` di folder tempat perintah itu dijalankan. Hapus juga file tersebut.',
         },
       },
       watch: 'Untuk tahu saat versi baru keluar, pilih Watch, lalu Custom, lalu Releases di GitHub. Situs ini tidak meminta email.',
@@ -837,6 +866,11 @@ export const copy: Record<Locale, Dictionary> = {
       title: 'Dokumentasi Cuwan',
       lede: 'Dari perintah pertama sampai bot yang berjalan. Setiap bagian produk punya dokumentasinya di sini; dokumentasi pengembang tetap di repositori.',
       first: { title: 'Perintah pertama', lede: 'Dari pemasangan baru sampai bot yang bertanya kepada Anda sebelum dimulai.', bar: 'README, First commands' },
+      more: {
+        title: 'Spot dan Hyperliquid',
+        lede: '`--venue` menyebut API bursa yang dihubungi Cuwan: `binance` atau `hyperliquid`. `--market` memilih pasar di sana: `spot` atau `usdm` di Binance, `perp` di Hyperliquid; tanpa flag ini, Cuwan memakai yang pertama. Nama setelah `exchange add` adalah label buatan Anda, dan bot menyebutnya dengan `--exchange`. Bot spot tidak memakai `--leverage`. Hyperliquid hanya berjalan di testnet-nya, dan secret-nya berupa ADDRESS:PRIVATE_KEY: alamat dompet Hyperliquid Anda dan private key API wallet yang dibuat untuknya.',
+        bar: 'Spot di testnet Binance, dan Hyperliquid',
+      },
       key: {
         title: 'Buat kunci bursa',
         lede: 'Mulai di testnet: ordernya sungguhan, uangnya tidak. Buat kunci live hanya setelah bot di testnet berjalan seperti yang Anda harapkan.',
@@ -856,7 +890,7 @@ export const copy: Record<Locale, Dictionary> = {
       },
       commands: {
         title: 'Semua perintah',
-        lede: '24 perintah yang dicantumkan bantuan v1.0.1. `cuwan schema` mencantumkannya sebagai JSON untuk agen.',
+        lede: '24 perintah yang dicantumkan bantuan v1.0.2. `cuwan schema` mencantumkannya sebagai JSON untuk agen.',
         keys: 'Kunci dan bursa',
         bots: 'Bot',
         running: 'Menjalankan',
@@ -888,12 +922,12 @@ export const copy: Record<Locale, Dictionary> = {
     },
     pageMeta: {
       download: {
-        title: 'Unduh v1.0.1 untuk macOS dan Linux',
-        description: 'Pasang Cuwan 1.0.1 di macOS atau Linux, amd64 atau arm64: satu baris yang memeriksa tanda tangan, Homebrew, atau dari kode sumber. Windows: segera hadir.',
+        title: 'Unduh v1.0.2 untuk macOS dan Linux',
+        description: 'Pasang Cuwan 1.0.2 di macOS atau Linux, amd64 atau arm64: satu baris yang memeriksa tanda tangan, Homebrew, atau dari kode sumber. Windows: segera hadir.',
       },
       docs: {
         title: 'Dokumentasi: pemasangan, perintah, skill',
-        description: 'Mulai dengan Cuwan: pasang, jalankan perintah pertama dari doctor sampai simulasi, baca 24 perintah v1.0.1, dan tambahkan skill untuk agen AI Anda.',
+        description: 'Mulai dengan Cuwan: pasang, jalankan perintah pertama dari doctor sampai simulasi, baca 24 perintah v1.0.2, dan tambahkan skill untuk agen AI Anda.',
       },
       pricing: {
         title: 'Harga: command line gratis',
@@ -938,11 +972,11 @@ export const copy: Record<Locale, Dictionary> = {
       sections: [
         {
           title: 'Apa itu Cuwan, dan apa yang bukan',
-          body: 'Cuwan adalah program di komputer sendiri. Cuwan menempatkan order beli dan jual di bursa dengan kunci yang diberikan, mengikuti grid yang ditentukan. Cuwan adalah perangkat lunak, bukan nasihat investasi, bukan pialang, bukan dana investasi, dan bukan akun yang dikelola pihak lain. Cuwan tidak memilih rentang harga atau waktu trading: angka yang dimasukkan menentukan apa yang dilakukannya.',
+          body: 'Cuwan adalah program di komputer Anda. Cuwan menempatkan order beli dan jual di bursa dengan kunci yang Anda berikan, mengikuti grid yang Anda tentukan. Cuwan adalah perangkat lunak, bukan nasihat investasi, bukan pialang, bukan dana investasi, dan bukan akun yang dikelola pihak lain. Cuwan tidak memilih rentang harga atau waktu trading untuk Anda: angka yang Anda masukkan menentukan apa yang dilakukannya.',
         },
         {
           title: 'Seluruh uang yang dipakai bisa hilang',
-          body: `Grid membeli saat harga turun melewati levelnya dan menjual saat harga naik. Jika harga turun dan tidak kembali, aset yang dibeli tetap dipegang, dengan kerugian, sampai bot menjualnya. Jika \`--on-exit\` tidak diatur, bot spot menjual setelah harga turun lebih dari ${SPOT_DROP_PERCENT}% di bawah rentangnya; mode keluar di bawah mengubah hal itu. Di futures, leverage mengubah pergerakan kecil menjadi kerugian besar, dan bursa dapat melikuidasi posisi serta mengambil seluruh margin. Cuwan tidak menjanjikan keuntungan dan tidak menjanjikan batas kerugian.`,
+          body: `Grid membeli saat harga turun melewati levelnya dan menjual saat harga naik. Jika harga turun dan tidak kembali, Anda tetap memegang aset yang dibeli, dengan kerugian, sampai bot menjualnya. Jika \`--on-exit\` tidak diatur, bot spot menjual setelah harga turun lebih dari ${SPOT_DROP_PERCENT}% di bawah rentangnya; mode keluar di bawah mengubah hal itu. Di futures, leverage mengubah pergerakan kecil menjadi kerugian besar, dan bursa dapat melikuidasi posisi serta mengambil seluruh margin. Cuwan tidak menjanjikan keuntungan dan tidak menjanjikan batas kerugian.`,
         },
         {
           title: 'Yang dikerjakan pengaman',
@@ -950,35 +984,35 @@ export const copy: Record<Locale, Dictionary> = {
         },
         {
           title: 'Yang dilakukan bot saat harga keluar dari rentang',
-          body: `Mode keluar, yang diatur dengan \`--on-exit\`, menentukan apa yang dilakukan bot saat harga keluar dari rentangnya. Dengan \`pause\`, yang berlaku jika \`--on-exit\` tidak diatur, bot membatalkan grid, tetap memegang yang dimilikinya, dan menempatkan grid lagi saat harga kembali. Dengan \`stop\`, bot menjual atau menutup yang dipegangnya dan berhenti segera setelah harga keluar dari rentangnya. Dengan \`trail\`, rentang bergerak mengikuti harga dalam langkah grid utuh dan bot menempatkan grid baru di sana, sehingga bot terus membeli saat harga turun. Angka ${SPOT_DROP_PERCENT}% pada pengaman lalu dihitung dari rentang yang sudah bergeser, jadi harga yang turun sedikit demi sedikit tidak memicunya. Bot spot dengan \`trail\` menjual dan berhenti saat harga turun lebih dari satu lebar rentang di bawah rentang yang ditentukan (di bawah 70000 untuk rentang 90000 sampai 110000), kecuali pengaman ${SPOT_DROP_PERCENT}% bertindak lebih dulu.`,
+          body: `Mode keluar, yang diatur dengan \`--on-exit\`, menentukan apa yang dilakukan bot saat harga keluar dari rentangnya. Dengan \`pause\`, yang berlaku jika \`--on-exit\` tidak diatur, bot membatalkan grid, tetap memegang yang dimilikinya, dan menempatkan grid lagi saat harga kembali. Dengan \`stop\`, bot menjual atau menutup yang dipegangnya dan berhenti segera setelah harga keluar dari rentangnya. Dengan \`trail\`, rentang bergerak mengikuti harga dalam langkah grid utuh dan bot menempatkan grid baru di sana, sehingga bot terus membeli saat harga turun. Angka ${SPOT_DROP_PERCENT}% pada pengaman lalu dihitung dari rentang yang sudah bergeser, jadi harga yang turun sedikit demi sedikit tidak memicunya. Bot spot dengan \`trail\` menjual dan berhenti saat harga turun lebih dari satu lebar rentang di bawah rentang yang Anda tentukan (di bawah 70000 untuk rentang 90000 sampai 110000), kecuali pengaman ${SPOT_DROP_PERCENT}% bertindak lebih dulu.`,
         },
         {
           title: 'Yang tidak bisa dilakukan pengaman',
           body: `Pengaman melihat harga tiap ${STEP_SECONDS} detik, sehingga pergerakan yang lebih cepat bisa melewati pemicu sebelum pemeriksaan berikutnya. Pengaman memercayai harga yang dilaporkan bursa, jadi jika bursa mati, lambat, atau keliru, pengaman ikut keliru. Pengaman bukan batas kerugian: bot bisa kehilangan sebagian besar uangnya tanpa mendekati likuidasi. Dan pengaman hanya bekerja selama Cuwan berjalan: setelah \`cuwan run stop btc-grid\` tanpa \`--flatten\`, posisi futures tetap terbuka dan tidak ada yang mengawasinya. \`--flatten\` menutup posisi milik bot itu.`,
         },
         {
-          title: 'Bot berjalan di terminal sendiri',
-          body: 'Bot live berjalan di terminal tempat bot dimulai. Ctrl-C, terminal yang ditutup, atau SIGTERM mengakhiri jalannya bot: Cuwan membatalkan order bot lebih dulu, menandainya terhenti, dan membiarkan posisi tetap terbuka. Crash, `kill -9`, atau mati listrik mengakhirinya tanpa pembatalan: order tetap ada di bursa dan tidak ada yang mengawasinya. Selama komputer tidur, bot ikut berhenti sejenak dan ordernya menunggu di bursa tanpa diawasi. Saat jaringan putus, bot terhenti setelah enam langkah gagal berturut-turut dan mencoba membatalkan order; tanpa jaringan, pembatalan gagal dan order tetap terbuka. Cuwan memberi tahu di terminal bila bisa. Jika proses berakhir saat bot masih berjalan, memulai bot itu lagi melanjutkan jalannya bot yang sama. Bot yang terhenti tidak melanjutkan: jalankan `cuwan run stop btc-grid` lebih dulu. Cuwan tidak mengirim peringatan ke ponsel dan tidak punya layanan yang menyala terus.',
+          title: 'Bot berjalan di terminal Anda',
+          body: 'Bot live berjalan di latar depan, di terminal tempat Anda memulainya. Ctrl-C, terminal yang ditutup, atau SIGTERM mengakhiri jalannya bot: Cuwan membatalkan order bot lebih dulu, menandainya terhenti, dan membiarkan posisi tetap terbuka. Crash di dalam loop bot juga begitu. `kill -9` atau mati listrik mengakhirinya tanpa pembatalan: order tetap ada di bursa dan tidak ada yang mengawasinya. Selama komputer tidur, bot ikut berhenti sejenak dan ordernya menunggu di bursa tanpa diawasi. Saat jaringan putus, bot terhenti setelah enam langkah gagal berturut-turut dan mencoba membatalkan order; tanpa jaringan, pembatalan gagal dan order tetap terbuka. Cuwan memberi tahu Anda di terminal bila bisa. Bot punya tiga status, yang disebut `cuwan run status btc-grid`: running, halted, atau stopped. Bot yang masih ditandai running setelah `kill -9` atau mati listrik melanjutkan jalannya yang sama saat Anda memulainya lagi. Bot yang terhenti (halted) tidak dilanjutkan: jalankan `cuwan run stop btc-grid` lebih dulu, yang menandainya berhenti (stopped); start berikutnya menempatkan grid baru. Cuwan tidak mengirim peringatan ke ponsel Anda dan tidak punya layanan yang menyala terus.',
         },
         {
           title: 'Kunci yang dibutuhkan',
-          body: 'Cuwan membutuhkan kunci API dan secret dari bursa, dan kunci dompet untuk Hyperliquid, yang saat ini dipakai Cuwan di testnet Hyperliquid. Hyperliquid mainnet: segera hadir. Buat kunci yang bisa trading tetapi tidak bisa menarik dana. Di Binance, Cuwan memeriksanya, dan menolak memulai bot live jika kunci bisa menarik atau memindahkan dana, atau jika pemeriksaan tidak bisa dilakukan.',
+          body: 'Cuwan membutuhkan kunci API dan secret dari bursa Anda, dan kunci dompet untuk Hyperliquid, yang saat ini dipakai Cuwan di testnet Hyperliquid. Hyperliquid mainnet: segera hadir. Buat kunci yang bisa trading tetapi tidak bisa menarik dana. Di Binance, Cuwan memeriksanya, dan menolak memulai bot live jika kunci bisa menarik atau memindahkan dana, atau jika pemeriksaan tidak bisa dilakukan.',
         },
         {
           title: 'Tempat kunci disimpan',
-          body: 'Kunci dibaca dari input standar, tampil sebagai `[hidden]` di keluaran, dan disimpan dalam satu file terenkripsi di `~/.cuwan`, disegel dengan kunci yang dipegang rantai kunci macOS atau Secret Service Linux. Server yang dihubungi Cuwan hanya host API milik bursa, dan situs ini tidak pernah melihat kunci. Siapa pun yang bisa bertindak sebagai pengguna di komputer itu juga bisa memakainya: di Linux, program apa pun yang berjalan sebagai pengguna bisa membaca kunci penyimpanan selama Secret Service tidak terkunci.',
+          body: 'Kunci dibaca dari input standar, tampil sebagai `[hidden]` di keluaran, dan disimpan dalam satu file terenkripsi di `~/.cuwan`, disegel dengan kunci yang dipegang rantai kunci macOS atau Secret Service Linux. Server yang dihubungi Cuwan hanya host API milik bursa, dan situs ini tidak pernah melihat kunci. Siapa pun yang bisa bertindak sebagai Anda di komputer Anda juga bisa memakainya: di Linux, program apa pun yang berjalan sebagai Anda bisa membaca kunci penyimpanan selama Secret Service tidak terkunci.',
         },
         {
           title: 'Saat bursa atau jaringan gagal',
-          body: 'Langkah yang gagal dicatat di log audit dan dicoba lagi pada pemeriksaan berikutnya. Setelah enam langkah gagal berturut-turut, bot berhenti: membatalkan yang bisa dibatalkan, menandai dirinya terhenti, dan mencetak peringatan di terminal. Pembatalan juga bisa gagal, dan order tetap terbuka. Jika permintaan order kehabisan waktu, Cuwan menyimpannya sebagai tertunda dan mencarinya lagi lewat client order ID. Setelah kegagalan apa pun, buka bursa dan periksa sendiri order terbuka dan posisi.',
+          body: 'Langkah yang gagal dicatat di log audit dan dicoba lagi pada pemeriksaan berikutnya. Setelah enam langkah gagal berturut-turut, bot berhenti: membatalkan yang bisa dibatalkan, menandai dirinya terhenti, dan mencetak peringatan di terminal. Pembatalan juga bisa gagal, dan order tetap terbuka. Jika permintaan order kehabisan waktu, Cuwan menyimpannya sebagai tertunda dan mencarinya lagi lewat client order ID. Setelah kegagalan apa pun, buka bursa dan periksa sendiri order terbuka dan posisi Anda.',
         },
         {
-          title: 'Tanggung jawab ada pada pengguna',
-          body: 'Pengguna bertanggung jawab atas setiap order yang ditempatkan dengan kuncinya, atas akun bursanya, dan atas aturan pajak serta aturan trading yang berlaku di tempat tinggalnya. Sebagian tempat membatasi atau melarang jenis trading tertentu, dan sebagian bursa tidak melayani semua negara. Periksa sebelum trading.',
+          title: 'Tanggung jawab ada pada Anda',
+          body: 'Anda bertanggung jawab atas setiap order yang ditempatkan dengan kunci Anda, atas akun bursa Anda, dan atas aturan pajak serta aturan trading yang berlaku di tempat tinggal Anda. Sebagian tempat membatasi atau melarang jenis trading tertentu, dan sebagian bursa tidak melayani semua negara. Periksa sebelum trading.',
         },
         {
           title: 'Sebelum order live pertama',
-          body: 'Jalankan simulasi lebih dulu: simulasi menghitung order yang ditempatkan grid saat berjalan sungguhan, mencetak jumlahnya, dan tidak mengirim apa pun ke bursa. Untuk membaca tiap order, jalankan `CUWAN_AGENT=1 cuwan run start btc-grid --dry-run`; harga dan ukuran di sana belum dibulatkan Cuwan ke langkah harga dan ukuran milik bursa. Tambahkan bursa dengan `--testnet` lebih dulu, dan dengan `--live` hanya setelah bot di testnet berjalan seperti yang Anda harapkan. Jangan trading dengan uang yang tidak sanggup Anda relakan hilang seluruhnya. Lalu mulai bot sendiri: memulai bot live diawali pertanyaan di terminal, dan `y` atau `yes` memulainya. Cuwan hanya membedakan agen AI dari orang lewat `CUWAN_AGENT=1` atau keluaran yang bukan terminal, sehingga alat yang memberi program sebuah terminal sungguhan tanpa mengatur variabel itu tampak seperti orang bagi Cuwan.',
+          body: 'Jalankan simulasi lebih dulu: simulasi mencetak jumlah order yang ditempatkan grid di sekitar harga saat ini, dan tidak mengirim apa pun ke bursa. Untuk membaca tiap order, jalankan `CUWAN_AGENT=1 cuwan run start btc-grid --dry-run`: setiap order dicetak sebagai JSON; harga dan ukuran di sana belum dibulatkan Cuwan ke langkah harga dan ukuran milik bursa. Tambahkan bursa dengan `--testnet` lebih dulu, dan dengan `--live` hanya setelah bot di testnet berjalan seperti yang Anda harapkan. Jangan trading dengan uang yang tidak sanggup Anda relakan hilang seluruhnya. Lalu mulai bot sendiri: memulai bot live diawali pertanyaan di terminal Anda, dan `y` atau `yes` memulainya. Cuwan hanya membedakan agen AI dari orang lewat `CUWAN_AGENT=1` atau keluaran yang bukan terminal, sehingga alat yang memberi program sebuah terminal sungguhan tanpa mengatur variabel itu tampak seperti orang bagi Cuwan.',
         },
       ],
     },

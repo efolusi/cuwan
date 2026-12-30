@@ -23,8 +23,8 @@ describe('/llms.txt', () => {
   })
 
   it('names the released version, the systems, the free price, the licence, the source and the contact', () => {
-    expect(RELEASE_VERSION).toBe('1.0.1')
-    expect(text).toContain('- Version of the command line: 1.0.1 (https://github.com/sgnd/cuwan/releases/tag/v1.0.1)')
+    expect(RELEASE_VERSION).toBe('1.0.2')
+    expect(text).toContain('- Version of the command line: 1.0.2 (https://github.com/sgnd/cuwan/releases/tag/v1.0.2)')
     expect(text).toContain('- Systems: macOS, Linux, amd64 and arm64; Windows: Coming soon')
     expect(text).toContain('- Licence: AGPL-3.0 (https://github.com/sgnd/cuwan/blob/main/LICENSE)')
     expect(text).toContain('- Source: https://github.com/sgnd/cuwan')

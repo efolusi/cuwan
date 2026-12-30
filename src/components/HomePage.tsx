@@ -109,7 +109,7 @@ function Ladder({ t }: { t: Dictionary }) {
 const g8 = (v: number) => String(Number(v.toPrecision(8)))
 
 /**
- * The question of `run start` for the README's bot, as v1.0.1 asks it (internal/cli/question.go, startQuestion and
+ * The question of `run start` for the README's bot, as v1.0.2 asks it (internal/cli/question.go, startQuestion and
  * terms.lines): the terminal, the window and an agent's NEEDS_PERSON all show this text. The last line names the
  * price the exchange reports at the start; the page shows it as a variable, never as a number.
  */

@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { PROJECTS } from '../lib/compare'
 
 // The unit suite has no browser, so it cannot measure a button or a header. The fit was measured in
 // headless Chromium at 320, 390 and 1440 px in both languages and both themes; these tests pin the rules
@@ -380,5 +381,43 @@ describe('the compare table', () => {
   })
   it('sets no minimum cell width of its own, which made the rows of a phone tall with empty space (Jenis bot, 2026-12-27)', () => {
     expect(css).not.toMatch(/\.vs-table[^{]*\{[^}]*min-width:1[0-9]{2}px/)
+  })
+})
+
+describe('long code and the wide table at the widths of the newcomer walk', () => {
+  it('fits all six columns of the compare table from a 1160 px page, and shows the scroll sign below that', () => {
+    const wide = media('(min-width:1160px)')
+    expect(wide).toMatch(/\.vs-table th,\.vs-table td\{width:auto\}/)
+    expect(wide).toMatch(/\.vs-hint\{display:none\}/)
+    // 1160 - 32 of gutter = 1128, the table's min-width: no scroll from there on.
+    expect(css).toMatch(/\.vs-table\{[^}]*min-width:1128px/)
+    expect(1160 - 32).toBe(1128)
+    expect(rule('.vs-hint')).toMatch(/display:flex/)
+  })
+  it('breaks inline code between its words, so a command in a sentence stays inside the page at 500 px', () => {
+    expect(rule('.cw-code-inline')).toMatch(/white-space:normal/)
+    expect(rule('.cw-word')).toMatch(/white-space:nowrap/)
+  })
+  it('wraps a command block on a phone, so no comment is cut at the right edge', () => {
+    expect(media('(max-width:600px)')).toMatch(/\.term pre\{white-space:pre-wrap;overflow-wrap:anywhere\}/)
+  })
+})
+
+describe('names of other projects', () => {
+  // Only the compare table (src/lib/compare.ts) and the compare page's meta text (copy.ts, pageMeta.compare) name them.
+  const NAMES = new RegExp(PROJECTS.filter((p) => p !== 'Cuwan').join('|'), 'i')
+  const files = (dir: string): string[] =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(`${dir}/${e.name}`) : [`${dir}/${e.name}`]))
+  it('appear nowhere else in the source', () => {
+    const hits = files('src')
+      .filter((f) => /\.(ts|tsx|js|css)$/.test(f) && !/\.test\.ts$/.test(f) && f !== 'src/lib/compare.ts')
+      .flatMap((f) =>
+        readFileSync(f, 'utf8')
+          .split('\n')
+          .map((line, i) => [f, i + 1, line] as const)
+          .filter(([, , line]) => NAMES.test(line)),
+      )
+      .filter(([f, , line]) => !(f === 'src/lib/copy.ts' && /description: '(Cuwan beside|Cuwan disandingkan)/.test(line)))
+    expect(hits).toEqual([])
   })
 })
