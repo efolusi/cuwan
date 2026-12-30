@@ -3,6 +3,7 @@
 // browser against a running site. It starts its own headless Chrome (--use-mock-keychain --password-store=basic, --hide-scrollbars,
 // the real HOME, a --user-data-dir from mktemp that it removes at the end) and drives it over the DevTools protocol
 // with the WebSocket Node has built in. No test library.
+// The same Chrome runs the automatic accessibility check (axe-core, scripts/axe-check.mjs) on every page.
 //
 //   node scripts/check-look.mjs <site> [picture folder]
 //
@@ -17,6 +18,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { inflateSync } from 'node:zlib'
+import { AXE_SOURCE, AXE_TAGS, findings, runAxe } from './axe-check.mjs'
 
 const [site, shots] = process.argv.slice(2)
 if (!site) {
@@ -592,6 +594,21 @@ for (const width of WIDTHS) for (const theme of THEMES) for (const path of PAGES
   if (path.endsWith('/compare') && width >= 1280) await picture(`hero-art-${path.slice(1).replace('/', '-')}-${width}-${theme}`, '.page-hero .stage')
   if (path.endsWith('/pricing')) await picture(`table-${path.slice(1).replace('/', '-')}-${width}-${theme}`, '.compare')
   if (path.endsWith('/download')) await picture(`scene-${path.slice(1).replace('/', '-')}-${width}-${theme}`, '.page-hero .art, .art')
+}
+
+// The automatic accessibility check: axe-core on every page, the legal pages too, in both themes at each width. It finds
+// only part of the problems; the keyboard and screen reader walks still apply. A `serious` or `critical` violation is
+// a miss; the rest is printed. axe runs through the DevTools protocol, so the site's policy stays as it is.
+for (const width of WIDTHS) for (const theme of THEMES) for (const path of HEADER_PAGES) {
+  await open(path, width, theme)
+  const tag = `${path} ${width} ${theme} axe`
+  const shown = await evaluate(() => document.documentElement.getAttribute('data-theme'))
+  await send('Runtime.evaluate', { expression: `${AXE_SOURCE};0` })
+  const result = await evaluate(runAxe, AXE_TAGS)
+  const { failed, noted } = findings(result)
+  check(shown === theme && result.passed > 0, `${tag}: ran in the ${shown} theme, ${result.passed} rules passed`)
+  for (const text of failed) check(false, `${tag} ${text}`)
+  for (const text of noted) lines.push(`info ${tag} ${text}`)
 }
 
 // No sideways scroll: on every page at 320, 390 and 430 px, with the menu closed and open, the page is no wider

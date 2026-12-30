@@ -19,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 26.13.1
@@ -47,11 +49,18 @@ jobs:
       - run: pnpm lint
       - run: pnpm run build
       # Reads the build just made: the security headers are in its routes manifest, every page it wrote
-      # stays inside the Content-Security-Policy, and only /healthz is rendered on demand.
+      # stays inside the Content-Security-Policy, only /healthz is rendered on demand, and the home pages
+      # stay under the first-load limit.
       - run: pnpm run check:build
+      # The same checks on the Worker build, made as the deploy makes it: its page caches and static files.
+      - run: pnpm exec opennextjs-cloudflare build
+      - run: pnpm run check:build
+        env:
+          CUWAN_BUILD_DIR: .open-next
 
   look:
-    # The look check (scripts/check-look.mjs) in a real headless Chrome against the built site. No secrets.
+    # The look check (scripts/check-look.mjs) in a real headless Chrome against the built site, with the automatic
+    # accessibility check (axe-core, WCAG A and AA; serious or critical fails) on every page. No secrets.
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

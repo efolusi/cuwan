@@ -1,8 +1,9 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
+import { gzipSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
-import { CONTENT_SECURITY_POLICY as CSP, SECURITY_HEADERS } from '../next.config'
 import { cssViolations, parsePolicy, violations } from '@/lib/csp-test-support'
+import { CONTENT_SECURITY_POLICY as CSP, SECURITY_HEADERS } from '@/lib/security-headers'
 // @ts-ignore -- a plain Node script; its types come from its JSDoc.
 import { releaseOf } from '../scripts/check-live-pages.mjs'
 
@@ -10,12 +11,12 @@ import { releaseOf } from '../scripts/check-live-pages.mjs'
  * Checks a real build, not the source: `pnpm run check:build` points CUWAN_BUILD_DIR at the output of
  * `next build` (`.next`, the default) or of the Worker build (`.open-next`, after
  * `opennextjs-cloudflare build`). Without CUWAN_BUILD_DIR these tests are skipped, because a plain
- * `pnpm test` runs before there is a build. CI sets it after its build, so there they do run; a
- * directory that is set and empty is a failure, not a skip.
+ * `pnpm test` runs before there is a build. CI runs them on both builds; a directory that is set and
+ * empty is a failure, not a skip.
  *
- * It answers three things the unit tests cannot: the headers of next.config.ts reached the build's
+ * It answers four things the unit tests cannot: the security headers reached the build's
  * routes manifest; every page Next emitted (with the scripts and links Next adds) stays inside the
- * policy; and no page except /healthz is rendered on demand.
+ * policy; no page except /healthz is rendered on demand; and the home pages stay under the first-load limit.
  */
 const DIR = process.env.CUWAN_BUILD_DIR
 
@@ -25,6 +26,9 @@ const ROUTES = [
   '/.well-known/agent-skills/cuwan/SKILL.md', '/.well-known/agent-skills/index.json', '/llms-full.txt', '/llms.txt', '/manifest.webmanifest', '/og/en.png', '/og/id.png', '/robots.txt', '/sitemap.xml',
 ]
 const PAGES = ROUTES.filter((route) => !/\.\w+$/.test(route))
+
+/** The most script a home page may load first, gzipped, in bytes: the figure `next build` prints as First Load JS. */
+const FIRST_LOAD_LIMIT = 115_000
 
 describe.skipIf(!DIR)('the build output', () => {
   const dir = DIR ?? ''
@@ -36,7 +40,11 @@ describe.skipIf(!DIR)('the build output', () => {
   const pageHtml = (route: string) => {
     const name = route.slice(1)
     if (!worker) return readFileSync(join(dir, 'server/app', `${name}.html`), 'utf8')
-    return (JSON.parse(readFileSync(join(dir, 'cache', buildId(), `${name}.cache`), 'utf8')) as { html: string }).html
+    // OpenNext files a page under a key of its own: cache/<build id>/route-cache/APP_PAGE/<hash>/$/en/risk.cache.
+    const files = readdirSync(join(dir, 'cache', buildId()), { recursive: true, encoding: 'utf8' })
+      .filter((file) => `/${file.split(sep).join('/')}`.endsWith(`/$/${name}.cache`))
+    expect(files, `the page cache of ${route}`).toHaveLength(1)
+    return (JSON.parse(readFileSync(join(dir, 'cache', buildId(), files[0]), 'utf8')) as { html: string }).html
   }
   const cssDir = worker ? join(dir, 'assets/_next/static/css') : join(dir, 'static/css')
   const mediaDir = worker ? join(dir, 'assets/_next/static/media') : join(dir, 'static/media')
@@ -45,7 +53,7 @@ describe.skipIf(!DIR)('the build output', () => {
     expect(existsSync(join(nextDir, 'routes-manifest.json')), `no build in ${dir}`).toBe(true)
   })
 
-  it('carries the security headers of next.config.ts on every path', () => {
+  it('carries the security headers on every path', () => {
     const rules = json('routes-manifest.json').headers as Array<{ source: string; headers: Array<{ key: string; value: string }> }>
     expect(rules).toHaveLength(1)
     expect(rules[0].source).toBe('/:path*')
@@ -98,9 +106,18 @@ describe.skipIf(!DIR)('the build output', () => {
     expect(files.filter((file) => !file.startsWith(`${buildId()}/`) && !hashed.test(file))).toEqual([])
   })
 
-  // Only the Worker build holds the files the assets serve; CI builds with `next build` alone.
+  // Only the Worker build holds the files the assets serve.
   it.runIf(worker)('gives the assets the _headers of public/', () => {
     expect(readFileSync(join(dir, 'assets/_headers'), 'utf8')).toBe(readFileSync('public/_headers', 'utf8'))
+  })
+
+  it.each(['/en', '/id'])('%s loads at most 115 kB of script first', (route) => {
+    // The files and the measure of `next build`: each script of the page's entry in the manifest, gzipped, added up.
+    const pages = json('app-build-manifest.json').pages as Record<string, string[]>
+    const scripts = (pages[`${route}/page`] ?? []).filter((file) => file.endsWith('.js'))
+    expect(scripts.length, `the scripts of ${route} in app-build-manifest.json`).toBeGreaterThan(0)
+    const bytes = scripts.map((file) => gzipSync(readFileSync(join(dir, worker ? 'assets/_next' : '', file)), { level: 9 }).length)
+    expect(bytes.reduce((sum, n) => sum + n, 0)).toBeLessThanOrEqual(FIRST_LOAD_LIMIT)
   })
 
   it('has stylesheets that load only the five fonts of the site, from the site', () => {

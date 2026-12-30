@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "cuwan",
-  // OpenNext's worker with the page cache rule on the way out (worker.ts, src/lib/page-cache.ts).
+  // OpenNext's worker with the page cache rule and the security headers on the way out (worker.ts).
   "main": "worker.ts",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
