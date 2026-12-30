@@ -143,6 +143,10 @@ describe('the header', () => {
     expect(rule('.site-header')).toBe('--accent:var(--cw);--accent-edge:var(--cw);--accent-hover:var(--cw-hover);--accent-contrast:var(--cw-on)')
   })
 
+  it('gives the Download the corner of the other tools, as the header standard asks', () => {
+    expect(rule('.site-header .ef-header-tools__primary')).toBe('border-radius:var(--radius-md)')
+  })
+
   it('gives the brand a target of 44 px', () => {
     expect(rule('.logo')).toMatch(/height:44px/)
   })

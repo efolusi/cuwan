@@ -214,6 +214,8 @@ a.card{display:block;transition:transform var(--dur-base) var(--ease-enter),box-
 /* ---------------------------------------------------------------- header: Meridian's SiteHeader (SiteChrome.tsx); the brand mark here */
 /* Meridian's primary button (the header's Download) in Cuwan's green, as every other filled button of the site */
 .site-header{--accent:var(--cw);--accent-edge:var(--cw);--accent-hover:var(--cw-hover);--accent-contrast:var(--cw-on)}
+/* one corner for every tool (header standard): Meridian 2.21.0 gives the Download button --radius-sm, the other tools --radius-md */
+.site-header .ef-header-tools__primary{border-radius:var(--radius-md)}
 .logo{display:flex;align-items:center;gap:10px;height:44px;font:600 22px/1 var(--font-display);letter-spacing:-.02em;color:var(--text-primary)}
 .logo svg{width:32px;height:32px}
 .mark-plain{color:var(--logo-mark)}

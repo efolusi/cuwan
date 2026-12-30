@@ -291,6 +291,9 @@ describe.each(LOCALES)('every page (%s)', (lang: Locale) => {
     const menu = /<button([^>]*class="ef-site-header__menu"[^>]*)>/.exec(html)?.[1] ?? ''
     expect(menu).toContain(`aria-label="${lang === 'en' ? 'Open menu' : 'Buka menu'}"`)
     expect(menu).toContain('aria-expanded="false"')
+    // The two glyphs of the menu button carry data-icon on their span (scripts/check-look.mjs reads them there).
+    const button = /<button[^>]*class="ef-site-header__menu"[\s\S]*?<\/button>/.exec(html)?.[0] ?? ''
+    expect([...button.matchAll(/<span data-icon="([a-z]+)"/g)].map((m) => m[1])).toEqual(['menu', 'x'])
     // Nothing of the header is hidden from assistive technology but its icons and tooltips.
     for (const control of headerOf(html).matchAll(/<(?:a|button)\b([^>]*)>/g)) expect(control[1]).not.toMatch(/\shidden=""|aria-hidden/)
   })

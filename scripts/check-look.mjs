@@ -182,7 +182,8 @@ const M = {
       icon,
       barGround: getComputedStyle(document.querySelector('.site-header')).backgroundColor,
       sunken: (() => { const i = document.createElement('i'); i.style.cssText = 'position:absolute;background:var(--surface-sunken);color:var(--text-primary);border-radius:var(--radius-md)'; document.body.append(i); const st = getComputedStyle(i); const v = { bg: st.backgroundColor, fg: st.color, radius: parseFloat(st.borderTopLeftRadius) }; i.remove(); return v })(),
-      menuIcon: menu ? [...menu.querySelectorAll('svg')].filter(shown).map((e) => e.dataset.icon) : [],
+      // Meridian puts data-icon on the span that holds each glyph, not on the svg
+      menuIcon: menu ? [...menu.querySelectorAll('[data-icon]')].filter(shown).map((e) => e.dataset.icon) : [],
       barTop: bar.getBoundingClientRect().top,
       panelGap: shown(panel) ? (() => { const kids = [...panel.children].filter(shown); const last = kids.at(-1).getBoundingClientRect().bottom; const pr = panel.getBoundingClientRect(); return pr.bottom - last - parseFloat(getComputedStyle(panel).paddingBottom) - parseFloat(getComputedStyle(panel).borderBottomWidth) })() : null,
       inner,
@@ -382,7 +383,9 @@ for (const path of ['/en', '/id']) {
   check(st.expanded === 'false' && !st.open && /ef-site-header__menu/.test(st.focus), `${path} keys: Escape closes it and the focus stays on the button`)
   await key('Enter', 'Enter', 13)
   const order = [(await state()).text]
-  for (let i = 0; i < 6; i++) { await key('Tab', 'Tab', 9); st = await state(); order.push(st.text || st.focus) }
+  // the open panel with each item focused: the picture shows whether its ring is whole
+  await picture(`focus-menu-${path.slice(1)}-390-light-0`, '.site-header .ef-site-header__panel')
+  for (let i = 0; i < 6; i++) { await key('Tab', 'Tab', 9); st = await state(); order.push(st.text || st.focus); await picture(`focus-menu-${path.slice(1)}-390-light-${i + 1}`, '.site-header .ef-site-header__panel') }
   const w = path === '/en' ? ['Product', 'Pricing', 'Compare', 'Docs', 'Download'] : ['Produk', 'Harga', 'Perbandingan', 'Dokumentasi', 'Unduh']
   check(JSON.stringify(order.slice(0, 5)) === JSON.stringify(w) && st.open, `${path} keys: Tab walks the open menu ${order.join(' > ')}`)
   // a tap: the pointer opens the menu; the first link takes the focus without a ring, and no ring shows anywhere
