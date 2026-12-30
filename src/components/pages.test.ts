@@ -980,6 +980,12 @@ describe.each(LOCALES)('what a newcomer needs (%s)', (lang: Locale) => {
     for (const [, text] of leaves(t)) expect(text).not.toMatch(n.oldDry)
   })
 
+  it('shows the exit modes in the spot stop card as code, with no backtick left', () => {
+    const card = render(HOME[lang]).split(`<h3 class="t-h4">${t.home.guards.spot.title}</h3>`)[1]?.split('</div>')[0] ?? ''
+    for (const word of ['--on-exit', 'stop', 'trail']) expect(card).toMatch(new RegExp(`<code[^>]*><span[^>]*>${word}</span></code>`))
+    expect(card).not.toContain('`')
+  })
+
   it('answers what a bot did, with the commands that show it and the fees it does not count', () => {
     const item = t.home.faq.items.find((i) => i.title === n.did)
     expect(item).toBeDefined()
