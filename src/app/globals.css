@@ -245,6 +245,8 @@ a.card{display:block;transition:transform var(--dur-base) var(--ease-enter),box-
 .points li b{display:block;font:600 var(--text-xl)/1.3 var(--font-display);letter-spacing:var(--tracking-tight);margin-bottom:var(--space-1)}
 .points li p{font-size:var(--text-md);line-height:1.55;color:var(--text-secondary)}
 .band .points li p{color:var(--band-muted)}
+/* a paragraph after the list stands as far from it as the risk line from the facts of the hero */
+.points+.t-body{margin-top:var(--space-6)}
 
 /* ---------------------------------------------------------------- hero */
 .hero{padding-block:var(--space-20) var(--space-24);background:linear-gradient(180deg,var(--surface-page),var(--cw-stage))}
