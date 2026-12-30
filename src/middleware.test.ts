@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server'
 import { describe, expect, it } from 'vitest'
 import { PAGE_PATHS } from '@/lib/copy'
+import { rememberLanguage } from '@/lib/language-memory'
 import { config, middleware } from './middleware'
 
 const run = (path: string, headers: Record<string, string> = {}) =>
@@ -43,18 +44,19 @@ describe('an address without a language', () => {
     expect(res.headers.get('vary')).toBe('Cookie, Accept-Language')
   })
 
-  it('sends /docs to the docs in the chosen language, not to a 404', () => {
-    const en = run('/docs')
-    expect(en.status).toBe(307)
-    expect(en.headers.get('cache-control')).toBe('private, no-store')
-    expect(target(en)).toBe('/en/docs')
-    expect(target(run('/docs', { 'accept-language': 'id' }))).toBe('/id/docs')
+  it.each(PAGE_PATHS.filter(Boolean))('sends the old address %s to the English page for good, the same for everyone', (path) => {
+    const readers: Array<Record<string, string>> = [{}, { cookie: 'lang=id', 'accept-language': 'id-ID', 'cf-ipcountry': 'ID' }]
+    for (const headers of readers) {
+      const res = run(path, headers)
+      expect(res.status).toBe(308)
+      expect(target(res)).toBe(`/en${path}`)
+      expect(res.headers.get('vary')).toBeNull()
+      expect(res.headers.get('set-cookie')).toBeNull()
+    }
   })
 
-  it.each(PAGE_PATHS.filter(Boolean))('sends %s to the same page under a language', (path) => {
-    const res = run(path, { 'cf-ipcountry': 'ID' })
-    expect(res.status).toBe(307)
-    expect(target(res)).toBe(`/id${path}`)
+  it('keeps the query of an old address', () => {
+    expect(run('/docs?x=1').headers.get('location')).toBe('https://cuwan.efolusi.com/en/docs?x=1')
   })
 
   it('leaves an address that is no page alone', () => {
@@ -63,30 +65,25 @@ describe('an address without a language', () => {
   })
 })
 
-describe('a language path', () => {
-  it.each([
-    ['/en', 'en'],
-    ['/en/risk', 'en'],
-    ['/id', 'id'],
-    ['/id/risk', 'id'],
-    ['/id/terms', 'id'],
-  ])('remembers the language of %s for a year', (path, lang) => {
-    const res = run(path)
+describe('a language page', () => {
+  it.each(['/en', '/en/risk', '/id', '/id/terms'])('passes %s through with no cookie and no redirect', (path) => {
+    const res = run(path, { 'cf-ipcountry': 'ID', 'accept-language': 'id-ID' })
     expect(res.headers.get('location')).toBeNull()
-    expect(res.headers.get('set-cookie')).toBe(`lang=${lang}; Path=/; Max-Age=31536000; SameSite=Lax; Secure`)
+    expect(res.headers.get('set-cookie')).toBeNull()
   })
 
-  it('does not set the cookie again when it already holds the language', () => {
-    expect(run('/id', { cookie: 'lang=id' }).headers.get('set-cookie')).toBeNull()
-  })
-
-  it('leaves a look-alike path alone', () => {
-    expect(run('/identity').headers.get('set-cookie')).toBeNull()
+  it('lets a reader from Indonesia who opened /en land on /en from the root next time', () => {
+    // The page's script wrote the cookie (LanguageMemory); the browser sends back its name and value, and the
+    // root reads it before the browser language and the country.
+    const page = { cookie: '' }
+    rememberLanguage(page, 'en')
+    const cookie = page.cookie.split(';')[0]
+    expect(target(run('/', { cookie, 'accept-language': 'id-ID', 'cf-ipcountry': 'ID' }))).toBe('/en')
   })
 })
 
 describe('the matcher', () => {
-  it('covers every page without a language and the two language folders', () => {
-    expect(config.matcher).toEqual([...PAGE_PATHS.map((p) => p || '/'), '/en/:path*', '/id/:path*'])
+  it('covers the root and the old addresses only, so no language page passes through the middleware', () => {
+    expect(config.matcher).toEqual(PAGE_PATHS.map((p) => p || '/'))
   })
 })

@@ -85,7 +85,7 @@ export function pageMetadata(lang: Locale, kind: PageKind): Metadata {
     description: doc.description,
     alternates: {
       canonical: url,
-      languages: { en: pagePath('en', kind), id: pagePath('id', kind), 'x-default': pagePath('en', kind) },
+      languages: { en: pagePath('en', kind), id: pagePath('id', kind), 'x-default': '/' },
     },
     openGraph: {
       type: 'website',
@@ -113,7 +113,7 @@ export function landingMetadata(lang: Locale): Metadata {
     description: meta.description,
     alternates: {
       canonical: PATHS[lang],
-      languages: { en: PATHS.en, id: PATHS.id, 'x-default': PATHS.en },
+      languages: { en: PATHS.en, id: PATHS.id, 'x-default': '/' },
     },
     // An openGraph or twitter object replaces the one of the layout, it does not
     // merge with it: the card is named again here.

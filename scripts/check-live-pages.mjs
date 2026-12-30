@@ -90,6 +90,9 @@ async function read(fetchFn, site, path, sha) {
     if (release !== sha) return release ? `is the page of build ${release}` : "carries no release marker"
   }
   if (!PAGE_CACHE_RULE.test(rule)) return `lacks the page cache rule: cache-control: ${rule}`
+  // No answer of a page sets a cookie: the page's own script remembers the language, so a cache may keep the page.
+  const cookie = response.headers.get("set-cookie")
+  if (cookie) return `sets a cookie: ${cookie}`
   return { problem: "", body }
 }
 

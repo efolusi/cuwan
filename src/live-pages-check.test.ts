@@ -18,7 +18,7 @@ const OLD = "f".repeat(40)
 const STATIC = "/_next/static/chunks/main-app-6bc450cd98e72890.js"
 const WORKFLOW = readFileSync(join(process.cwd(), ".github/workflows/deploy.yml"), "utf8")
 
-type Answer = { release?: string; status?: number; cacheControl?: string; cfCache?: string; fail?: boolean; noMeta?: boolean; noScript?: boolean }
+type Answer = { release?: string; status?: number; cacheControl?: string; cfCache?: string; fail?: boolean; noMeta?: boolean; noScript?: boolean; setCookie?: string }
 
 const page = (a: Answer) =>
   new Response(`<!DOCTYPE html><html lang="en"><head>${a.noMeta ? "" : releaseMeta(a.release ?? SHA)}</head><body>${a.noScript ? "" : `<script src="${STATIC}" async=""></script>`}</body></html>`, {
@@ -27,6 +27,7 @@ const page = (a: Answer) =>
       "content-type": "text/html; charset=utf-8",
       "cache-control": a.cacheControl ?? PAGE_CACHE_CONTROL,
       ...(a.cfCache ? { "cf-cache-status": a.cfCache } : {}),
+      ...(a.setCookie ? { "set-cookie": a.setCookie } : {}),
     },
   })
 
@@ -113,6 +114,11 @@ describe("the check after a deploy", () => {
     const { result, urls } = await run((round, path) => (round === 1 && path === "/id" ? { cfCache: "HIT" } : {}))
     await expect(result).rejects.toThrow("/id was answered by a Cloudflare cache: cf-cache-status: HIT")
     expect(urls).toHaveLength(3)
+  })
+
+  it("fails when a page at the end sets a cookie: the page's own script remembers the language", async () => {
+    const { result } = await run((_round, path) => (path === "/id/docs" ? { setCookie: "lang=id; Path=/" } : {}))
+    await expect(result).rejects.toThrow("/id/docs sets a cookie: lang=id; Path=/")
   })
 
   it("fails when a page at the end leaves with a shared-cache lifetime, as OpenNext sets it", async () => {

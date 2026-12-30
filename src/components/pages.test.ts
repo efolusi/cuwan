@@ -32,6 +32,7 @@ import {
   EXCHANGES_LIVE,
   EXCHANGES_SOON,
   INSTALL_COMMAND,
+  ISSUE_URL,
   LOCALES,
   PAGE_PATHS,
   PATHS,
@@ -47,6 +48,11 @@ import {
 import { landingMetadata } from '@/lib/metadata'
 import { COMPARE, NOT_STATED, PROJECTS, ROWS, SOURCES } from '@/lib/compare'
 import { leaves, textOf } from '@/lib/test-support'
+import { COMMAND_GROUPS } from '@/components/InnerPages'
+import { SECURITY_EMAIL } from '../lib/legal-base-en.js'
+
+// The mailbox the legal base names, as a mailto link.
+const SECURITY_MAILTO = SECURITY_EMAIL.replace(/^.*\((mailto:[^)]+)\)$/, '$1')
 
 const render = (Page: () => ReactElement) => renderToStaticMarkup(createElement(Page))
 
@@ -158,7 +164,7 @@ describe.each(LOCALES)('the landing page (%s)', (lang: Locale) => {
     expect(textOf(level)).toContain(t.home.ladder.newSell)
   })
 
-  it('shows the question of a live start as v1.0.2 asks it, without a price that could read as a live one', () => {
+  it('shows the question of a live start as v1.0.3 asks it, without a price that could read as a live one', () => {
     const win = /<div class="win"[\s\S]*?<div class="win-btns">/.exec(main)?.[0] ?? ''
     const question = textOf(/<div class="win-q">([\s\S]*?)<\/div>/.exec(win)?.[1] ?? '')
     expect(question).toContain(`LIVE, REAL MONEY: start bot "${DEMO_BOT.name}" and place its grid?`)
@@ -193,7 +199,7 @@ describe.each(LOCALES)('the landing page (%s)', (lang: Locale) => {
   it('names every part that is not built only beside the Coming soon label', () => {
     const text = textOf(main)
     for (const part of [t.soon.web, t.soon.apps, t.soon.hosted]) {
-      const card = [...main.matchAll(/<a class="card"[\s\S]*?<\/a>/g)].map((m) => m[0]).find((c) => textOf(c).includes(part.name))
+      const card = [...main.matchAll(/<div class="card">[\s\S]*?<\/p><\/div>/g)].map((m) => m[0]).find((c) => textOf(c).includes(part.name))
       expect(card, part.name).toBeDefined()
       expect(card).toContain('badge-soon')
     }
@@ -233,7 +239,8 @@ describe.each(LOCALES)('every page (%s)', (lang: Locale) => {
     Object.values(SOURCES).includes(href) ||
     href === 'https://github.com/efolusi/cuwan' ||
     href === `mailto:${CONTACT_EMAIL}` ||
-    href === 'mailto:security@efolusi.com' ||
+    href === ISSUE_URL ||
+    href === SECURITY_MAILTO ||
     href === 'https://efolusi.com' ||
     href === 'https://komando.efolusi.com'
 
@@ -373,7 +380,7 @@ describe.each(LOCALES)('every page (%s)', (lang: Locale) => {
 
   it('shows the docs page with the 24 commands of `cuwan --help` and each part of the product', () => {
     const html = render(PAGES[lang].docs)
-    expect(html.match(/<li>cuwan [a-z ]+<\/li>/g)).toHaveLength(24)
+    expect(html.match(/<dt><code>(printf [^<]*\| )?cuwan [a-z]+/g)).toHaveLength(24)
     for (const part of [t.soon.web, t.soon.apps, t.soon.hosted]) expect(textOf(html)).toContain(part.name)
   })
 
@@ -528,6 +535,12 @@ describe.each(LOCALES)('the compare page (%s)', (lang: Locale) => {
     expect(html.indexOf('vs-from')).toBeLessThan(html.indexOf('class="vs-scroll"'))
   })
 
+  it('says right under the scroll box that the table scrolls sideways', () => {
+    const after = html.slice(html.indexOf('</table></div>'))
+    expect(after).toMatch(/^<\/table><\/div><p class="t-small vs-hint">/)
+    expect(textOf(/<p class="t-small vs-hint">([\s\S]*?)<\/p>/.exec(html)?.[1] ?? '')).toBe(c.scroll)
+  })
+
   it('names the table by what it compares, and says where its text comes from in a note under the name', () => {
     expect(c.caption).not.toMatch(/README|2026|Desember/)
     expect(c.caption).toMatch(/Cuwan/)
@@ -671,7 +684,7 @@ describe.each(LOCALES)('the privacy and terms pages (%s)', (lang: Locale) => {
     // The base text names its own security mailbox (legal-base-en.js, SECURITY_EMAIL); the footer names the
     // repository's files, efolusi.com and komando.
     const outside = (href: string) =>
-      [REPO_URL, RELEASE_URL, 'https://github.com/efolusi/cuwan', `mailto:${CONTACT_EMAIL}`, 'mailto:security@efolusi.com', 'https://efolusi.com', 'https://komando.efolusi.com'].includes(href) ||
+      [REPO_URL, RELEASE_URL, ISSUE_URL, 'https://github.com/efolusi/cuwan', `mailto:${CONTACT_EMAIL}`, SECURITY_MAILTO, 'https://efolusi.com', 'https://komando.efolusi.com'].includes(href) ||
       href.startsWith(`${REPO_URL}/blob/main/`)
     const anchors = anchorsOf(html)
     // The contents list alone links every section; the header and the footer have more than six links.
@@ -730,7 +743,7 @@ describe.each(LOCALES)('landing metadata (%s)', (lang: Locale) => {
   it('lists both languages as alternates and names its own description', () => {
     const meta = landingMetadata(lang)
     expect(meta.alternates?.canonical).toBe(PATHS[lang])
-    expect(meta.alternates?.languages).toEqual({ en: '/en', id: '/id', 'x-default': '/en' })
+    expect(meta.alternates?.languages).toEqual({ en: '/en', id: '/id', 'x-default': '/' })
     expect(meta.description).toBe(copy[lang].meta.description)
   })
 })
@@ -1089,6 +1102,110 @@ describe('the newcomer fixes match the command line source', () => {
           expect(existsSync(join(cliDir ?? '', path)), path).toBe(true)
         }
       }
+    }
+  })
+})
+
+describe.each(LOCALES)('what a newcomer finds on the docs and around them (%s)', (lang: Locale) => {
+  const t = copy[lang]
+  const docs = render(PAGES[lang].docs)
+  const commands = COMMAND_GROUPS.flatMap(([, , list]) => list.map(([name, line]) => ({ name, line })))
+
+  it('lists each of the 24 commands with its flags and one line on what it does', () => {
+    expect(commands).toHaveLength(24)
+    for (const { name, line } of commands) {
+      expect(line, name).toContain(`cuwan ${name}`)
+      expect(t.docs.commands.about[name], name).toBeTruthy()
+      expect(docs).toContain(`<dt><code>${line.replace(/&/g, '&amp;').replace(/'/g, '&#x27;').replace(/</g, '&lt;')}</code></dt>`)
+    }
+    expect(Object.keys(t.docs.commands.about).sort()).toEqual(commands.map((c) => c.name).sort())
+    expect(commands.find((c) => c.name === 'bot add')!.line).toMatch(/--order-size N \| --quote-amount N.*--stop-loss PRICE/)
+    expect(commands.find((c) => c.name === 'run stop')!.line).toContain('[--flatten]')
+  })
+
+  it.skipIf(!haveCli)('takes each usage line from the usage map of the command line, v1.0.3', () => {
+    const source = cli('internal/cli/cli.go') + cli('internal/cli/bot.go') + cli('internal/cli/guide_install.go')
+    for (const { name, line } of commands) {
+      if (name === 'bot add' || name === 'bot edit') {
+        expect(source).toContain(line.replace(`cuwan ${name}`, 'cuwan bot add'))
+      } else {
+        expect(source, name).toContain(line)
+      }
+    }
+  })
+
+  it('says in one sentence that v1.0.3 shows no earnings or fees, and that the exchange trade history does', () => {
+    expect(textOf(docs)).toContain(t.docs.results)
+    expect(t.docs.results).toContain('v1.0.3')
+    expect(t.docs.results).toMatch(lang === 'en' ? /trade history on the exchange/ : /riwayat transaksi di bursa/)
+    expect(t.docs.results).not.toMatch(/\b20\d\d\b|soon|segera|v1\.1/i)
+  })
+
+  it('writes the comments of the command blocks in the language of the page, one per line', () => {
+    expect(t.docs.first.notes).toHaveLength(11)
+    expect(t.docs.more.notes).toHaveLength(6)
+    const comments = [...docs.matchAll(/<span class="c">([\s\S]*?)<\/span>/g)].map((m) => textOf(m[1]))
+    expect(comments).toEqual([...t.docs.first.notes, ...t.docs.more.notes].filter(Boolean).map((n) => textOf(n)))
+    if (lang === 'id') {
+      expect(t.docs.first.bar).not.toBe(copy.en.docs.first.bar)
+      for (const [i, note] of t.docs.first.notes.entries()) if (note) expect(note).not.toBe(copy.en.docs.first.notes[i])
+    }
+  })
+
+  it('gives a place for help: the contact address, labelled, and Open an issue on GitHub', () => {
+    for (const html of [docs, render(HOME[lang])]) {
+      const footer = /<footer[\s\S]*<\/footer>/.exec(html)?.[0] ?? ''
+      const mail = anchorsOf(footer).find((a) => a.href === `mailto:${CONTACT_EMAIL}`)
+      expect(mail?.text).toBe(`${t.help.mail}: ${CONTACT_EMAIL}`)
+      expect(anchorsOf(footer).find((a) => a.href === ISSUE_URL)?.text).toMatch(new RegExp(`^${t.help.issue}`))
+    }
+    const help = /<section[^>]*aria-labelledby="help-h"[\s\S]*?<\/section>/.exec(docs)?.[0] ?? ''
+    expect(textOf(help)).toContain(t.help.title)
+    expect(anchorsOf(help).map((a) => a.href)).toEqual([`mailto:${CONTACT_EMAIL}`, ISSUE_URL])
+  })
+
+  it('has no card that leads to a page which only says Coming soon again', () => {
+    const home = render(HOME[lang])
+    const paid = /<div class="paid">([\s\S]*?)<\/section>/.exec(home)?.[1] ?? ''
+    expect(paid.match(/class="card"/g)).toHaveLength(3)
+    expect(anchorsOf(paid)).toHaveLength(0)
+    for (const card of paid.split('class="card"').slice(1)) expect(card).toContain('badge-soon')
+    for (const html of ALL(lang).map(([, page]) => page)) {
+      for (const a of anchorsOf(html)) {
+        if (a.attrs.includes('class="card')) expect(a.attrs + a.text).not.toContain('badge-soon')
+      }
+    }
+  })
+
+  it('says on an Indonesian page when a link leads to English, and never on an English page', () => {
+    const marked = ALL(lang).flatMap(([, page]) => anchorsOf(page).filter((a) => a.text.includes('(bahasa Inggris)')))
+    if (lang === 'en') {
+      expect(t.inEnglish).toBe('')
+      expect(marked).toHaveLength(0)
+      return
+    }
+    expect(t.inEnglish).toBe('bahasa Inggris')
+    // Every link to the repository's pages (README, SECURITY.md, the skill, the release, an issue) says so. The
+    // legal text is not changed here, so the terms and the privacy notice are left out.
+    const github = ALL(lang).filter(([path]) => path !== '/privacy' && path !== '/terms').flatMap(([, page]) =>
+      // The header's GitHub button is Meridian's icon tool: its name says GitHub, and it leads to the code.
+      anchorsOf(page.replace(/<header[\s\S]*?<\/header>/, '')).filter((a) => a.href.startsWith(REPO_URL) && !a.href.includes('/releases/download/') && !Object.values(SOURCES).includes(a.href) && a.text && !/\.(go|md)$/.test(a.text)),
+    )
+    expect(github.length).toBeGreaterThan(5)
+    for (const a of github) {
+      if (a.href === REPO_URL && a.attrs.includes('btn-m')) continue // the star button is an action, not a page to read
+      expect(a.text, a.href).toContain('(bahasa Inggris)')
+    }
+    expect(COMPARE.id.from).toMatch(/berbahasa Inggris/)
+  })
+
+  it('shows no invented proof of use: no user counts, ratings, testimonials, stars or results', () => {
+    const proof = lang === 'en'
+      ? /\b(\d[\d,.]*\+?\s*(users|traders|downloads|installs|bots running|stars)|trusted by|used by|loved by|testimonial|rating|reviews?\b|customers|join (the )?\d|thousands of|millions of|returns? of|profit of|earned \d|\+\d+(\.\d+)?%)/i
+      : /\b(\d[\d.,]*\+?\s*(pengguna|trader|unduhan|bintang)|dipercaya|dipakai oleh|digunakan oleh|testimoni|ulasan|rating|pelanggan|ribuan|jutaan|keuntungan sebesar|untung \d|\+\d+(,\d+)?%)/i
+    for (const [path, page] of ALL(lang)) {
+      if (path === '/privacy' || path === '/terms') continue // the legal text is not changed here
+      expect(textOf(page), path).not.toMatch(proof)
     }
   })
 })

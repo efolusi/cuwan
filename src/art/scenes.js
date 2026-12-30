@@ -1,4 +1,4 @@
-// The isometric pictures of the Cuwan site, drawn from the released command line (sgnd/cuwan v1.0.2).
+// The isometric pictures of the Cuwan site, drawn from the released command line (sgnd/cuwan v1.0.3).
 // The world: your computer (a desk slab with the laptop and the sealed key store), the exchange (a tower), and the
 // grid as a ladder of price levels on a rail: buy plates on the lower levels, sell plates on the upper ones, the
 // price as an ink rod below the buy that just filled, and the sell one level above it (refill, internal/live/engine.go).

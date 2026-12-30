@@ -298,6 +298,13 @@ describe('the colour scheme', () => {
 
 describe('the compare table', () => {
   const rule = (sel: string) => new RegExp(`(^|\\})${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\{([^}]*)\\}`, 'm').exec(css)?.[2] ?? ''
+
+  it('says it scrolls below the width where all six columns fit, in readable text, and hides the hint above it', () => {
+    expect(rule('.vs-hint')).toMatch(/display:flex/)
+    expect(rule('.vs-hint')).toMatch(/color:var\(--text-secondary\)/)
+    expect(css).toMatch(/@media \(min-width:1200px\)\{[^}]*\}\.vs-hint\{display:none\}\}/)
+  })
+
   it('divides every row with the bottom border of each cell in a separate-border table, so a divider spans the full row', () => {
     expect(rule('.vs-table')).toMatch(/border-collapse:separate/)
     expect(rule('.vs-table')).toMatch(/border-spacing:0/)

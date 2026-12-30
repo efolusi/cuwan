@@ -410,10 +410,13 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--text-md)}
 .vsoon li .badge{margin-inline-start:auto}
 .win-body var{font:italic var(--weight-medium) .95em var(--font-mono);color:var(--text-muted);padding:0 4px;border-radius:var(--radius-xs);border:1px dashed var(--border-strong)}
 .term var{font-style:italic;color:var(--code-ink-muted);border-bottom:1px dashed var(--code-ink-muted)}
+/* After a link on an Indonesian page that leads to English: quieter than the link, and spaced in a flex link too. */
+.in-en{margin-inline-start:.3em;font-size:.875em;color:var(--text-secondary)}
+.docs-results{margin-top:var(--space-4);color:var(--text-secondary);max-width:720px}
 .paid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);margin-top:var(--gap)}
 .paid .card{display:flex;flex-direction:column;gap:var(--space-3)}
 .paid .card .top{display:flex;justify-content:space-between;align-items:center}
-.paid .card b{font:600 var(--text-xl)/1.3 var(--font-display)}
+.paid .card h3{font:600 var(--text-xl)/1.3 var(--font-display)}
 
 /* ---------------------------------------------------------------- risk strip, FAQ, close */
 .risk{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:var(--space-6);align-items:center;padding:var(--space-8);border-radius:var(--radius-xl);background:var(--status-warning-bg);border:1px solid var(--status-warning-border)}
@@ -482,12 +485,14 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--text-md)}
 .doc-links a svg{width:16px;height:16px;color:var(--text-muted);transition:transform var(--dur-fast) var(--ease-enter)}
 @media (hover:hover){.doc-links a:hover{background:var(--surface-sunken)}.doc-links a:hover svg{transform:translateX(2px)}}
 .doc-links .soon{display:flex;align-items:center;justify-content:space-between;min-height:44px;color:var(--text-secondary)}
-.cmd-groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
+.cmd-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
 .cmd-groups .card{padding:var(--space-6)}
 .cmd-groups h3{display:flex;align-items:center;gap:var(--space-2);font:600 var(--text-lg)/1.3 var(--font-display)}
 .cmd-groups h3 svg{width:18px;height:18px;color:var(--cw-ink)}
-.cmd-groups ul{list-style:none;display:grid;gap:var(--space-2);margin-top:var(--space-4)}
-.cmd-groups li{font:var(--text-sm)/1.4 var(--font-mono);color:var(--text-secondary)}
+.cmd-groups dl{display:grid;gap:var(--space-4);margin-top:var(--space-4)}
+/* A usage line breaks anywhere, so its flags wrap inside the card instead of leaving it. */
+.cmd-groups dt{font:var(--text-sm)/1.5 var(--font-mono);color:var(--text-primary);overflow-wrap:anywhere}
+.cmd-groups dd{margin:var(--space-1) 0 0;font-size:var(--text-sm);line-height:1.5;color:var(--text-secondary)}
 .plans{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gap)}
 .plans .free{grid-column:span 5}.plans .later{grid-column:span 7;align-self:start}
 .plan-name{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)}
@@ -520,8 +525,8 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--text-md)}
 .vs-table td[data-stated="no"]{color:var(--text-muted)}
 .vs-note{padding-top:var(--space-4);color:var(--text-muted)}
 /* The sign that the table scrolls: shown while the table is wider than its box, hidden once all six columns fit. */
-.vs-hint{display:flex;align-items:center;gap:var(--space-2);margin-top:var(--space-2);color:var(--text-muted)}
-.vs-hint svg{width:16px;height:16px;flex:none}
+.vs-hint{display:flex;align-items:center;gap:var(--space-2);margin-top:var(--space-3);color:var(--text-secondary)}
+.vs-hint svg{width:16px;height:16px;flex:none;color:var(--cw-ink)}
 /* From a 1200 px page the box is at least 1128 px wide inside its 1 px borders, also with a 17 px page scrollbar: the six project columns share it after the 128 px row
    headings, so the sixth column is whole at 1440 and nothing scrolls. */
 @media (min-width:1200px){.vs-table th,.vs-table td{width:auto}.vs-hint{display:none}}
@@ -598,7 +603,6 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--text-md)}
   .guard-grid>.card:nth-child(1),.guard-grid>.card:nth-child(2),.guard-grid>.card:nth-child(3){grid-column:span 12}
   .exits,.paid,.ways,.risk-sum{grid-template-columns:minmax(0,1fr)}
   .venues,.docs-groups{grid-template-columns:minmax(0,1fr)}
-  .cmd-groups{grid-template-columns:repeat(2,minmax(0,1fr))}
   .plans .free,.plans .later{grid-column:1/-1}
   .foot-brand{grid-column:1/-1}
   .foot-col{grid-column:span 4}

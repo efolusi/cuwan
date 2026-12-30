@@ -249,7 +249,7 @@ export const COMPARE: Record<Locale, CompareText> = {
     lede: 'Cuwan menjalankan bot grid di komputer Anda sendiri. Bot gratis lain punya lebih banyak fitur: lebih banyak bursa, backtest, paper trading, tampilan web. Halaman ini menyandingkan fitur tiap proyek agar Anda bisa memilih alat yang tepat. Setiap baris punya tautan sumber.',
     risk: 'Trading bisa menghabiskan seluruh uang yang dipakai. Bot grid bisa rugi saat harga turun atau naik. Pengaman Cuwan membatasi sebagian kerugian, tetapi tidak mencegahnya. Cuwan adalah perangkat lunak, bukan nasihat investasi.',
     caption: 'Cuwan dan lima bot lain, fitur demi fitur',
-    from: 'Isi tabel diambil dari README atau dokumentasi tiap proyek per 27 Desember 2026.',
+    from: 'Isi tabel diambil dari README atau dokumentasi tiap proyek per 27 Desember 2026. Tautan sumbernya mengarah ke halaman berbahasa Inggris.',
     note: '"Tidak disebut" berarti kami tidak menemukannya di dokumen yang kami baca, bukan berarti fiturnya tidak ada.',
     scroll: 'Geser tabel ke samping untuk melihat keenam proyek.',
     source: 'Sumber',

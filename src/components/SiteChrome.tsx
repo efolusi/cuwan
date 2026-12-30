@@ -3,7 +3,7 @@ import '@efolusi/meridian/site-header-folds/872.css'
 import { SiteHeader as MeridianSiteHeader } from '@efolusi/meridian/marketing/SiteHeader.js'
 import Link from 'next/link'
 import { ALT, scene } from '@/art/scenes.js'
-import { CONTACT_EMAIL, PATHS, RELEASE_URL, REPO_URL, type Dictionary, type PagePath } from '@/lib/copy'
+import { CONTACT_EMAIL, ISSUE_URL, PATHS, RELEASE_URL, REPO_URL, type Dictionary, type PagePath } from '@/lib/copy'
 import { BrandMark } from './BrandMark'
 import { CopyButton } from './client/CopyButton'
 import { SiteLink } from './client/SiteLink'
@@ -88,15 +88,31 @@ export function SiteFooter({ t }: { t: Dictionary }) {
             <Link href={`${base}/download`} prefetch={false}>
               {t.nav.download}
             </Link>
-            <a href={RELEASE_URL}>{f.notes}</a>
+            <a href={RELEASE_URL}>
+              {f.notes}
+              <InEnglish t={t} />
+            </a>
           </nav>
           <nav className="foot-col" aria-label={f.docs}>
             <b>{f.docs}</b>
             <Link href={`${base}/docs`} prefetch={false}>
               {t.docs.title}
             </Link>
-            <a href={`${REPO_URL}/blob/main/skills/cuwan/SKILL.md`}>{f.agents}</a>
-            <a href={`${REPO_URL}/blob/main/SECURITY.md`}>{f.security}</a>
+            <a href={`${REPO_URL}/blob/main/skills/cuwan/SKILL.md`}>
+              {f.agents}
+              <InEnglish t={t} />
+            </a>
+            <a href={`${REPO_URL}/blob/main/SECURITY.md`}>
+              {f.security}
+              <InEnglish t={t} />
+            </a>
+            <a href={`mailto:${CONTACT_EMAIL}`}>
+              {t.help.mail}: {CONTACT_EMAIL}
+            </a>
+            <a href={ISSUE_URL}>
+              {t.help.issue}
+              <InEnglish t={t} />
+            </a>
           </nav>
           <nav className="foot-col" aria-label={f.trust}>
             <b>{f.trust}</b>
@@ -114,7 +130,6 @@ export function SiteFooter({ t }: { t: Dictionary }) {
             <b>Efolusi</b>
             <a href="https://efolusi.com">efolusi.com</a>
             <a href="https://komando.efolusi.com">Komando</a>
-            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
           </nav>
         </div>
         <div className="foot-bottom">
@@ -150,6 +165,11 @@ export function Quiet({ t, command, label, region }: { t: Dictionary; command: s
       />
     </div>
   )
+}
+
+/** After a link on an Indonesian page that leads to a page in English: says so. Nothing on an English page. */
+export function InEnglish({ t }: { t: Dictionary }) {
+  return t.inEnglish ? <span className="in-en"> ({t.inEnglish})</span> : null
 }
 
 export function SoonBadge({ t }: { t: Dictionary }) {

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import '@/app/globals.css'
 import type { Locale } from '@/lib/copy'
+import { LanguageMemory } from './client/LanguageMemory'
 
 /**
  * The <html> of every page. A root layout is a file, not a request: src/app/en and
@@ -13,6 +14,9 @@ import type { Locale } from '@/lib/copy'
  *
  * The skip link is the first thing of the header (Meridian's SiteHeader), so it is not here.
  *
+ * LanguageMemory stores the page's language in the `lang` cookie from the page's own script file, so no page
+ * answer carries a Set-Cookie and the root picker finds the reader's choice.
+ *
  * `data-page-transition="off"`: Meridian fades every same-origin change of page; a link here opens its page at once.
  */
 export function RootDocument({ lang, children }: { lang: Locale; children: ReactNode }) {
@@ -23,6 +27,7 @@ export function RootDocument({ lang, children }: { lang: Locale; children: React
       </head>
       <body suppressHydrationWarning>
         {children}
+        <LanguageMemory lang={lang} />
       </body>
     </html>
   )
