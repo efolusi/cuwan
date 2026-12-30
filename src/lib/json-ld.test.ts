@@ -101,8 +101,8 @@ describe.each(LOCALES)('the home page (%s)', (lang) => {
   })
 
   it('states only what the page shows: the version, the systems, the free price, the licence and the source', () => {
-    expect(software.softwareVersion).toBe('1.0.1')
-    expect(textOf(html)).toContain(lang === 'en' ? 'Version 1.0.1 for macOS and Linux' : 'Versi 1.0.1 untuk macOS dan Linux')
+    expect(software.softwareVersion).toBe('1.0.2')
+    expect(textOf(html)).toContain(lang === 'en' ? 'Version 1.0.2 for macOS and Linux' : 'Versi 1.0.2 untuk macOS dan Linux')
     expect(software.operatingSystem).toBe('macOS, Linux')
     expect(software.offers).toEqual({ '@type': 'Offer', price: '0', priceCurrency: 'IDR' })
     expect(software.license).toBe('https://github.com/sgnd/cuwan/blob/main/LICENSE')
@@ -115,7 +115,7 @@ describe.each(LOCALES)('the home page (%s)', (lang) => {
   it('marks up the questions the page shows, each answer as the page writes it', () => {
     const [faq] = typed(graph, 'FAQPage')
     const items = faq.mainEntity as Array<{ name: string; acceptedAnswer: { text: string } }>
-    expect(items).toHaveLength(5)
+    expect(items).toHaveLength(6)
     const shown = textOf(/<section class="sec sunken" id="faq"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '')
     for (const q of items) {
       expect(shown).toContain(q.name)

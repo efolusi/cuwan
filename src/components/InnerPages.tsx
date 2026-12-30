@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import Link from 'next/link'
 import '@efolusi/meridian/marketing/FeatureMatrix.css'
 import { FeatureMatrix } from '@efolusi/meridian/marketing/FeatureMatrix.js'
-import { BREW_COMMAND, GUIDE_FILES, INSTALL_COMMAND, PATHS, RELEASE_FILES, RELEASE_URL, RELEASE_VERSION, REPO_URL, SOURCE_COMMAND, type Dictionary } from '@/lib/copy'
+import { BREW_COMMAND, GUIDE_FILES, INSTALL_COMMAND, PATHS, RELEASE_FILES, RELEASE_URL, RELEASE_VERSION, REPO_URL, SOURCE_COMMAND, releaseFile, repoFile, type Dictionary } from '@/lib/copy'
 import { Icon } from './Icon'
 import { Inline } from './Inline'
 import { Art, Quiet, ReadyBadge, SiteFooter, SiteHeader, SoonBadge, SourceLine } from './SiteChrome'
@@ -91,7 +91,7 @@ export function DownloadPage({ t }: { t: Dictionary }) {
                 {RELEASE_FILES.map((f) => (
                   <li key={f}>
                     <Icon name={f.endsWith('.sig') ? 'shield-check' : f.endsWith('.txt') ? 'file-text' : 'archive'} size={18} />
-                    <span>{f}</span>
+                    <a href={releaseFile(f)}>{f}</a>
                   </li>
                 ))}
                 <li>
@@ -109,11 +109,22 @@ export function DownloadPage({ t }: { t: Dictionary }) {
               <h2 className="t-h2" id="after-h">
                 {d.after.title}
               </h2>
-              <p className="t-lead">{d.after.lede}</p>
+              <p className="t-lead">
+                <Inline text={d.after.lede} />
+              </p>
               <p className="t-small after-watch">{d.watch}</p>
             </div>
             <div className="sec-body">
               <ol className="steps">
+                <li>
+                  <div>
+                    <b>{d.after.version.title}</b>
+                    <Quiet t={t} command="cuwan version" region="version" />
+                    <p>
+                      <Inline text={d.after.version.body} />
+                    </p>
+                  </div>
+                </li>
                 <li>
                   <div>
                     <b>{d.after.check}</b>
@@ -144,20 +155,63 @@ export function DownloadPage({ t }: { t: Dictionary }) {
   )
 }
 
-/** The README's "First commands" of v1.0.1 with its comments, on the testnet first; the live exchange comes last. */
+/**
+ * The README's "First commands" of v1.0.2 with its comments, on the testnet first, with the state and the stop of a
+ * bot after its start; the live exchange comes last.
+ */
 const FIRST: Array<[string, string]> = [
-  ['cuwan doctor                              ', "# check the store, the key store and each exchange's clock (after the first write)"],
+  ['cuwan doctor                              ', "# ~/.cuwan; after the first save, also its key and each exchange's clock"],
   [`printf '%s' "$API_KEY:$API_SECRET" | cuwan secret set binance-main`, ''],
   ['cuwan exchange add binance --venue binance --market usdm --secret binance-main --testnet', '  # orders on the Binance testnet, no real money'],
   ['cuwan exchange test binance               ', '# the key must not be able to withdraw'],
   ['cuwan bot add btc-grid --exchange binance --symbol BTCUSDT \\\n  --lower 90000 --upper 110000 --levels 10 --order-size 0.001 --leverage 3', ''],
   ['cuwan run start btc-grid --dry-run        ', "# the grid before the exchange's rounding, nothing sent"],
   ['cuwan run start btc-grid                  ', '# asks you, then runs in the foreground'],
+  ['cuwan run status btc-grid                 ', '# running, halted or stopped; its open orders and net size'],
   ['cuwan orders binance --symbol BTCUSDT     ', '# the open orders, or "no open orders on BTCUSDT"'],
+  ['cuwan run stop btc-grid                   ', '# asks you, cancels the grid; --flatten also closes its position'],
   ['cuwan exchange add binance-live --venue binance --market usdm --secret binance-live --live', '  # later, a live key stored as binance-live: real money'],
 ]
 
-/** The 24 commands of `cuwan --help` in v1.0.1, grouped. */
+/**
+ * A spot bot on the Binance testnet and a Hyperliquid testnet exchange (usage of `exchange add` and `bot add`,
+ * internal/cli/cli.go and bot.go, v1.0.2: spot takes no --leverage; Hyperliquid takes --testnet only and perp by default).
+ */
+const MORE: Array<[string, string]> = [
+  [`printf '%s' "$API_KEY:$API_SECRET" | cuwan secret set binance-spot`, '  # a key from testnet.binance.vision'],
+  ['cuwan exchange add binance-spot --venue binance --market spot --secret binance-spot --testnet', ''],
+  ['cuwan bot add btc-spot --exchange binance-spot --symbol BTCUSDT \\\n  --lower 90000 --upper 110000 --levels 10 --order-size 0.001', ''],
+  ['cuwan run start btc-spot --dry-run', ''],
+  [`printf '%s' "$WALLET_ADDRESS:$API_WALLET_KEY" | cuwan secret set hl-test`, ''],
+  ['cuwan exchange add hl-test --venue hyperliquid --secret hl-test --testnet', '  # perp, the only market there'],
+]
+
+/** A command block of the docs page: each line with its prompt and its comment. */
+function Commands({ bar, lines }: { bar: string; lines: Array<[string, string]> }) {
+  return (
+    <div className="term">
+      <div className="term-bar">
+        <span className="t">
+          <Icon name="terminal" size={14} />
+          {bar}
+        </span>
+        <span className="t">v{RELEASE_VERSION}</span>
+      </div>
+      <pre tabIndex={0} role="region" aria-label={bar}>
+        {lines.map(([cmd, comment], i) => (
+          <span key={i}>
+            <span className="pr">$ </span>
+            {cmd}
+            {comment ? <span className="c">{comment}</span> : null}
+            {'\n'}
+          </span>
+        ))}
+      </pre>
+    </div>
+  )
+}
+
+/** The 24 commands of `cuwan --help` in v1.0.2, grouped. */
 export const COMMAND_GROUPS = [
   ['keys', 'key', ['secret set', 'secret list', 'secret show', 'secret rm', 'exchange add', 'exchange list', 'exchange test']],
   ['bots', 'bot', ['bot add', 'bot edit', 'bot list', 'bot show', 'bot rm']],
@@ -168,7 +222,7 @@ export const COMMAND_GROUPS = [
 export function DocsPage({ t }: { t: Dictionary }) {
   const d = t.docs
   const base = PATHS[t.lang]
-  const gh = (p: string) => `${REPO_URL}/blob/main/${p}`
+  const gh = repoFile
   const row = (text: string, href: string, internal = false) => (
     <li>
       {internal ? (
@@ -212,25 +266,12 @@ export function DocsPage({ t }: { t: Dictionary }) {
                   </li>
                 ))}
               </ol>
-              <div className="term">
-                <div className="term-bar">
-                  <span className="t">
-                    <Icon name="terminal" size={14} />
-                    {d.first.bar}
-                  </span>
-                  <span className="t">v{RELEASE_VERSION}</span>
-                </div>
-                <pre tabIndex={0} role="region" aria-label={t.home.approve.terminal}>
-                  {FIRST.map(([cmd, comment], i) => (
-                    <span key={i}>
-                      <span className="pr">$ </span>
-                      {cmd}
-                      {comment ? <span className="c">{comment}</span> : null}
-                      {'\n'}
-                    </span>
-                  ))}
-                </pre>
-              </div>
+              <Commands bar={d.first.bar} lines={FIRST} />
+              <h3 className="t-h3 docs-more">{d.more.title}</h3>
+              <p className="t-lead">
+                <Inline text={d.more.lede} />
+              </p>
+              <Commands bar={d.more.bar} lines={MORE} />
             </div>
           </div>
         </section>

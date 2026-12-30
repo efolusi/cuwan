@@ -142,6 +142,9 @@ code,.mono{font-family:var(--font-mono)}
 .t-label{font-size:var(--text-sm);line-height:1.4;font-weight:var(--weight-semibold);color:var(--text-muted)}
 .t-num{font-variant-numeric:tabular-nums}
 p code,li code,td code,.t-small code{font-size:.9em;padding:1px 6px;border-radius:var(--radius-xs);background:var(--surface-sunken);border:1px solid var(--border-default);color:var(--text-primary);white-space:nowrap}
+/* Inline code of several words breaks between them (each word keeps .cw-word's nowrap), so a command in a
+   sentence stays inside its box at 500 px. Same weight as the rule above and after it, so it wins in captions too. */
+code.cw-code-inline{white-space:normal}
 .band p code,.band li code{background:var(--band-raised);border-color:var(--band-edge);color:var(--band-ink)}
 .link{color:var(--cw-ink);font-weight:var(--weight-semibold);text-decoration:underline;text-decoration-thickness:from-font;text-underline-offset:3px;text-decoration-color:var(--cw-subtle-edge);transition:text-decoration-color var(--dur-fast)}
 @media (hover:hover){.link:hover{text-decoration-color:currentColor}}
@@ -195,6 +198,8 @@ p code,li code,td code,.t-small code{font-size:.9em;padding:1px 6px;border-radiu
 .term-bar .t{display:flex;align-items:center;gap:var(--space-2);min-width:0}
 .term-bar svg{width:14px;height:14px}
 .term pre{margin:0;padding:var(--space-4) var(--space-4) var(--space-6);font:var(--text-md)/1.7 var(--font-mono);overflow-x:auto;white-space:pre;tab-size:2}
+/* the second command block of the docs page stands apart from the first */
+.docs-more{margin-top:var(--space-12)}
 .term .c{color:var(--code-ink-muted)}.term .pr{color:var(--code-ink-subtle);user-select:none}.term .g{color:var(--code-green)}.term .y{color:var(--copper-300)}.term .k{color:var(--code-ink-bright)}
 
 /* surfaces */
@@ -461,6 +466,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--text-md)}
 .files li{display:flex;align-items:center;gap:var(--space-3);min-height:56px;padding:0 var(--space-4);border-radius:var(--radius-md-minus);background:var(--surface-card);border:1px solid var(--border-default);font:var(--text-sm)/1.3 var(--font-mono)}
 .files li svg{width:18px;height:18px;color:var(--cw-ink)}
 .files li .badge{margin-inline-start:auto}
+.files li a{color:inherit;overflow-wrap:anywhere}
 .steps{list-style:none;counter-reset:s;display:grid;gap:var(--space-4)}
 .steps li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:var(--space-4);align-items:start}
 .steps li::before{content:counter(s);width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--cw-subtle);color:var(--cw-ink);border:1px solid var(--cw-subtle-edge);font:var(--weight-semibold) var(--text-md)/1 var(--font-sans)}
@@ -513,6 +519,12 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--text-md)}
 .vs-table td{color:var(--text-secondary)}
 .vs-table td[data-stated="no"]{color:var(--text-muted)}
 .vs-note{padding-top:var(--space-4);color:var(--text-muted)}
+/* The sign that the table scrolls: shown while the table is wider than its box, hidden once all six columns fit. */
+.vs-hint{display:flex;align-items:center;gap:var(--space-2);margin-top:var(--space-2);color:var(--text-muted)}
+.vs-hint svg{width:16px;height:16px;flex:none}
+/* From a 1200 px page the box is at least 1128 px wide inside its 1 px borders, also with a 17 px page scrollbar: the six project columns share it after the 128 px row
+   headings, so the sixth column is whole at 1440 and nothing scrolls. */
+@media (min-width:1200px){.vs-table th,.vs-table td{width:auto}.vs-hint{display:none}}
 .vs-text{display:block}
 .vs-soon{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
 /* a chip after running text stands at least --space-4 below it (owner's detail 2, 2026-12-26) */
@@ -610,12 +622,14 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--text-md)}
   .ladder{padding:var(--space-4) var(--space-3) var(--space-6)}
   .cmd-groups{grid-template-columns:minmax(0,1fr)}
   .files{grid-template-columns:minmax(0,1fr)}
+  /* A command block wraps its long lines on a phone, so no comment is cut at the right edge. */
+  .term pre{white-space:pre-wrap;overflow-wrap:anywhere}
   .vsoon{grid-template-columns:minmax(0,1fr)}
   .risk{grid-template-columns:minmax(0,1fr);padding:var(--space-6)}
   .risk .btn{width:100%}
   .vs-risk,.vs-picks{grid-template-columns:minmax(0,1fr)}
   /* Phone widths: the row headings (112) and the WHOLE Cuwan column (146) fit a 320 px page (286 px of box) and
-     leave 28 px of the next column showing; 94 px at 390. hummingbot gets 240 px, so its "bot kinds" cell wraps to
+     leave 28 px of the next column showing; 94 px at 390. The fourth column gets 240 px, so its "bot kinds" cell wraps to
      as many lines as Cuwan's and leaves no empty space under the column a phone shows (the Jenis bot row). */
   .vs-table{min-width:1218px}
   .vs-table th,.vs-table td{width:180px}

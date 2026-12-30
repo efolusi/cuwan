@@ -35,9 +35,13 @@ import {
   LOCALES,
   PAGE_PATHS,
   PATHS,
+  RELEASE_FILES,
   RELEASE_URL,
+  RELEASE_VERSION,
   REPO_URL,
   copy,
+  releaseFile,
+  repoFile,
   type Locale,
 } from '@/lib/copy'
 import { landingMetadata } from '@/lib/metadata'
@@ -154,7 +158,7 @@ describe.each(LOCALES)('the landing page (%s)', (lang: Locale) => {
     expect(textOf(level)).toContain(t.home.ladder.newSell)
   })
 
-  it('shows the question of a live start as v1.0.1 asks it, without a price that could read as a live one', () => {
+  it('shows the question of a live start as v1.0.2 asks it, without a price that could read as a live one', () => {
     const win = /<div class="win"[\s\S]*?<div class="win-btns">/.exec(main)?.[0] ?? ''
     const question = textOf(/<div class="win-q">([\s\S]*?)<\/div>/.exec(win)?.[1] ?? '')
     expect(question).toContain(`LIVE, REAL MONEY: start bot "${DEMO_BOT.name}" and place its grid?`)
@@ -222,6 +226,9 @@ describe.each(LOCALES)('every page (%s)', (lang: Locale) => {
     href === REPO_URL ||
     href === RELEASE_URL ||
     href.startsWith(`${REPO_URL}/blob/main/`) ||
+    // a file of the command line at the tag the site shows, and a file of that release
+    href.startsWith(`${REPO_URL}/blob/v${RELEASE_VERSION}/`) ||
+    href.startsWith(`${REPO_URL}/releases/download/v${RELEASE_VERSION}/`) ||
     // the compare page cites the command line at the commit the site checks, and the competitors' own docs
     Object.values(SOURCES).includes(href) ||
     href === 'https://github.com/efolusi/cuwan' ||
@@ -845,11 +852,15 @@ describe('the killer features match the command line source', () => {
 const RUN_END = {
   en: {
     cancel: "Ctrl-C, a closed terminal or SIGTERM ends the run: Cuwan cancels the bot's orders first, marks it halted and leaves the position open.",
-    unwatched: 'A crash, `kill -9` or a power cut ends it with no cancel: the orders stay on the exchange and nothing is watching them.',
+    crash: "A crash inside the bot's loop does the same.",
+    unwatched: '`kill -9` or a power cut ends it with no cancel: the orders stay on the exchange and nothing is watching them.',
+    oldCrash: /A crash, `kill -9`|After a crash/,
   },
   id: {
     cancel: 'Ctrl-C, terminal yang ditutup, atau SIGTERM mengakhiri jalannya bot: Cuwan membatalkan order bot lebih dulu, menandainya terhenti, dan membiarkan posisi tetap terbuka.',
-    unwatched: 'Crash, `kill -9`, atau mati listrik mengakhirinya tanpa pembatalan: order tetap ada di bursa dan tidak ada yang mengawasinya.',
+    crash: 'Crash di dalam loop bot juga begitu.',
+    unwatched: '`kill -9` atau mati listrik mengakhirinya tanpa pembatalan: order tetap ada di bursa dan tidak ada yang mengawasinya.',
+    oldCrash: /Crash, `kill -9`|Setelah crash/,
   },
 } as const
 describe.each(LOCALES)('money truths (%s)', (lang: Locale) => {
@@ -862,6 +873,9 @@ describe.each(LOCALES)('money truths (%s)', (lang: Locale) => {
     for (const body of [faq[0], risk[0]]) {
       expect(body).toContain(RUN_END[lang].cancel)
       expect(body).toContain(RUN_END[lang].unwatched)
+      // Since v1.0.2 a crash inside the loop cancels first (runLoop's recover, internal/cli/run.go).
+      expect(body).toContain(RUN_END[lang].crash)
+      expect(body).not.toMatch(RUN_END[lang].oldCrash)
     }
     // The old claim that a closed terminal leaves the orders unwatched is gone.
     expect(risk[0]).not.toMatch(lang === 'en' ? /If you close the terminal/ : /Jika terminal ditutup/)
@@ -891,5 +905,190 @@ describe('the money truths match the command line source', () => {
       for (const lang of LOCALES) expect(copy[lang].docs.key.steps[0].body).toContain(host)
     }
     expect(binance).toContain('raw.EnableWithdrawals || raw.EnableInternalTransf || raw.PermitsUniversalTran')
+  })
+})
+
+// The newcomer walk of the site (2026-12-29) and of the command line (2026-12-30): what a first reader needs, per language.
+const NEWCOMER = {
+  en: {
+    count: 'prints how many orders the grid would place around the price now',
+    json: 'prints each order as JSON',
+    oldDry: /counts the orders of the grid|lists each one|see the orders of its grid/,
+    did: 'How do I see what a bot did?',
+    fees: /fees/,
+    states: ['running', 'halted', 'stopped'],
+    oldDoctor: /the store|the folder, the key store|first write/,
+    oldVoice: null,
+    oldPick: 'You want to test before you spend.',
+  },
+  id: {
+    count: 'mencetak jumlah order yang ditempatkan grid di sekitar harga saat ini',
+    json: 'setiap order dicetak sebagai JSON',
+    oldDry: /menghitung order grid|setiap order tercantum|lihat order grid-nya/,
+    did: 'Bagaimana melihat apa yang dilakukan bot?',
+    fees: /biaya/,
+    states: ['running', 'halted', 'stopped'],
+    oldDoctor: /penyimpanan kunci, dan jam|first write/,
+    // The impersonal voice the risk page mixed with "Anda" (bahasa-indonesia skill, voice.md).
+    oldVoice: /pengguna|komputer sendiri|kunci yang diberikan|grid yang ditentukan|angka yang dimasukkan|terminal sendiri/,
+    oldPick: 'Anda ingin menguji dulu sebelum memakai uang.',
+  },
+} as const
+
+describe.each(LOCALES)('what a newcomer needs (%s)', (lang: Locale) => {
+  const t = copy[lang]
+  const n = NEWCOMER[lang]
+  const home = textOf(render(HOME[lang]))
+  const docs = render(PAGES[lang].docs)
+  const download = render(PAGES[lang].download)
+  const compare = textOf(render(PAGES[lang].compare))
+
+  it('describes the dry run one way on every page: a count for a person, each order as JSON for an agent', () => {
+    // dryRun (internal/cli/run.go): "dry run NAME: N orders around PRICE, nothing sent"; the JSON form carries the orders.
+    const dry = [t.home.grid.points[1].body, t.riskPage.sections[10].body]
+    for (const body of dry) {
+      expect(body).toContain(n.count)
+      expect(body).toContain(n.json)
+    }
+    expect(t.home.close.lede).not.toMatch(n.oldDry)
+    for (const [, text] of leaves(t)) expect(text).not.toMatch(n.oldDry)
+  })
+
+  it('answers what a bot did, with the commands that show it and the fees it does not count', () => {
+    const item = t.home.faq.items.find((i) => i.title === n.did)
+    expect(item).toBeDefined()
+    expect(item!.body).toContain('`cuwan run status btc-grid`')
+    expect(item!.body).toContain('`cuwan audit`')
+    expect(item!.body).toMatch(n.fees)
+    expect(home).toContain(n.did)
+  })
+
+  it('names the three states of a bot and the step from halted to a new run, in the FAQ and on the risk page', () => {
+    const faq = t.home.faq.items.find((i) => i.body.includes('SIGTERM'))!.body
+    const risk = t.riskPage.sections[5].body
+    for (const body of [faq, risk]) {
+      for (const state of n.states) expect(body).toContain(state)
+      expect(body).toContain('`cuwan run status btc-grid`')
+      expect(body).toContain('`cuwan run stop btc-grid`')
+    }
+  })
+
+  it('shows the price line of the question as the program prints it, with one placeholder in both languages', () => {
+    expect(t.home.approve.window.price).toBe('PRICE')
+    expect(t.home.approve.foot).toContain('PRICE')
+    expect(home).not.toMatch(/about harga/)
+  })
+
+  it('links every file of the command line it names to that file at the release tag', () => {
+    for (const html of [render(HOME[lang]), download]) {
+      const files = anchorsOf(html).filter((a) => a.href.startsWith(`${REPO_URL}/blob/v${RELEASE_VERSION}/`))
+      for (const path of ['internal/cli/run.go', 'internal/live/engine.go', 'internal/cli/question.go', 'internal/cli/window.go', 'docs/design/guard.md', 'SECURITY.md']) {
+        if (!textOf(html).includes(path)) continue
+        expect(files.map((a) => a.href), path).toContain(repoFile(path))
+      }
+    }
+    // A home or project folder in code is not a repository file.
+    expect(download).not.toContain(`href="${repoFile('.claude/skills/cuwan/SKILL.md')}"`)
+    expect(repoFile('SECURITY.md')).toBe(`https://github.com/sgnd/cuwan/blob/v${RELEASE_VERSION}/SECURITY.md`)
+  })
+
+  it('gives the reason for the "none given" rows of the preventive close', () => {
+    // docs/design/guard.md: estimate E × (1 - 1/(2L)) long, E × (1 + 1/(2L)) short; gap max(5% of the distance, 0.2% of E).
+    const note = t.home.guards.table.note
+    expect(note).toContain('1 - 1/(2 × leverage)')
+    expect(note).toContain('1 + 1/(2 × leverage)')
+    expect(note).toContain(lang === 'en' ? '97.5 and 105' : '97,5 dan 105')
+    expect(note).toContain(lang === 'en' ? '0.002 × the entry' : '0,002 × harga masuk')
+    expect(note).toContain(lang === 'en' ? '97.7 and 104.75' : '97,7 dan 104,75')
+  })
+
+  it('pins the docs links to the release the site shows', () => {
+    // The page's own links; the footer is shared by every page and is not the docs.
+    const links = anchorsOf(/<main[^>]*>([\s\S]*?)<\/main>/.exec(docs)?.[1] ?? '').map((a) => a.href)
+    expect(links).toContain(repoFile('README.md'))
+    expect(links).toContain(repoFile('SECURITY.md'))
+    expect(links).toContain(repoFile('skills/cuwan/SKILL.md'))
+    expect(links.filter((href) => href.startsWith(`${REPO_URL}/blob/main/`))).toEqual([])
+  })
+
+  it('shows the state and the stop of a bot, a spot bot and a Hyperliquid exchange in the docs, with the values of --venue and --market', () => {
+    const text = textOf(docs)
+    expect(text).toContain('cuwan run status btc-grid')
+    expect(text).toContain('cuwan run stop btc-grid')
+    expect(text).toContain('--flatten')
+    const spotAdd = /cuwan exchange add binance-spot --venue binance --market spot --secret binance-spot --testnet/
+    expect(text).toMatch(spotAdd)
+    const spotBot = /cuwan bot add btc-spot [^$]*/.exec(text)?.[0] ?? ''
+    expect(spotBot).toContain('--exchange binance-spot')
+    expect(spotBot).not.toContain('--leverage')
+    expect(text).toContain('cuwan exchange add hl-test --venue hyperliquid --secret hl-test --testnet')
+    for (const word of ['`binance`', '`hyperliquid`', '`spot`', '`usdm`', '`perp`']) expect(t.docs.more.lede).toContain(word)
+    expect(t.docs.more.lede).toContain('ADDRESS:PRIVATE_KEY')
+  })
+
+  it('says what doctor checks with one word for the folder', () => {
+    expect(t.download.after.lede).toContain('`~/.cuwan`')
+    expect(t.download.after.lede).toContain('`cuwan secret set`')
+    expect(t.download.after.lede).not.toMatch(n.oldDoctor)
+  })
+
+  it('names the install variables, the step after the install, every skill file to remove, and links each release file', () => {
+    const text = textOf(download)
+    for (const word of ['CUWAN_INSTALL_DIR=', 'CUWAN_VERSION=v', 'cuwan version', 'export PATH=']) expect(text).toContain(word)
+    for (const file of ['~/.claude/skills/cuwan/SKILL.md', '~/.agents/skills/cuwan/SKILL.md', '.claude/skills/cuwan/SKILL.md', '.agents/skills/cuwan/SKILL.md'])
+      expect(t.download.after.update.body).toContain(`\`${file}\``)
+    expect(t.download.after.update.body).toContain('`--project`')
+    const links = anchorsOf(download).map((a) => a.href)
+    for (const file of RELEASE_FILES) expect(links).toContain(releaseFile(file))
+    expect(releaseFile('checksums.txt')).toBe(`https://github.com/sgnd/cuwan/releases/download/v${RELEASE_VERSION}/checksums.txt`)
+  })
+
+  it('agrees with the home page on what Cuwan can test, and says the table scrolls', () => {
+    expect(compare).not.toContain(n.oldPick)
+    const pick = COMPARE[lang].other.items[1].body
+    expect(pick).toMatch(lang === 'en' ? /dry run/ : /simulasi/)
+    expect(pick).toMatch(/testnet/)
+    expect(compare).toContain(COMPARE[lang].scroll)
+  })
+
+  it('keeps one voice on the Indonesian risk page', () => {
+    if (n.oldVoice === null) return
+    const risk = t.riskPage.sections.map((s) => `${s.title} ${s.body}`).join('\n')
+    expect(risk).not.toMatch(n.oldVoice)
+    expect(t.riskPage.sections[9].title).toBe(t.riskCards[2].title)
+  })
+})
+
+describe('the newcomer fixes match the command line source', () => {
+  it.skipIf(!haveCli)('cancels on a crash inside the loop, names the install variables, the skill folders, the markets and the states', () => {
+    const run = cli('internal/cli/run.go')
+    expect(run).toContain('code = halt(e, bot, drv, rt, fmt.Sprintf("the loop stopped on a panic: %v", r))')
+    expect(run).toContain('rt.Status = "halted"')
+    expect(run).toContain('rt.Status = "stopped"')
+    expect(run).toContain('only a running bot resumes; run `cuwan run stop %s` first')
+    expect(run).toContain('fmt.Sprintf("dry run %s: %d orders around %g, nothing sent"')
+    expect(run).toContain('fmt.Sprintf("%s status=%s orders=%d net=%g"')
+    const install = cli('install.sh')
+    expect(install).toContain('if [ -n "${CUWAN_INSTALL_DIR:-}" ]; then')
+    expect(install).toContain('if [ -n "${CUWAN_VERSION:-}" ]; then')
+    expect(install).toContain('echo "  export PATH=\\"$dir:\\$PATH\\""')
+    expect(cli('internal/cli/guide_install.go')).toContain('var skillDirs = []string{".claude/skills", ".agents/skills"}')
+    const exchange = cli('internal/cli/exchange.go')
+    expect(exchange).toContain('"binance":     {exchangex.MarketSpot, exchangex.MarketUSDM},')
+    expect(exchange).toContain('"hyperliquid": {exchangex.MarketPerp},')
+    expect(cli('internal/cli/bot.go')).toContain('errors.New("--leverage is for futures; this exchange is spot")')
+    expect(cli('internal/cli/guide.go')).toContain('"store": "missing (made on the first write)"')
+    expect(cli('internal/cli/question.go')).toContain('now := fmt.Sprintf("price now: about %g", price)')
+  })
+  it.skipIf(!haveCli)('links only files that the command line has', () => {
+    for (const lang of LOCALES) {
+      for (const [, html] of ALL(lang)) {
+        for (const { href } of anchorsOf(html)) {
+          if (!href.startsWith(`${REPO_URL}/blob/v${RELEASE_VERSION}/`)) continue
+          const path = href.slice(`${REPO_URL}/blob/v${RELEASE_VERSION}/`.length)
+          expect(existsSync(join(cliDir ?? '', path)), path).toBe(true)
+        }
+      }
+    }
   })
 })

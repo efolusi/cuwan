@@ -209,6 +209,8 @@ export type CompareText = {
   /** Where the text of the table comes from, a note under its name. */
   from: string
   note: string
+  /** Under the table while it is wider than its box: the sign that it scrolls. */
+  scroll: string
   /** The visible word of a source link. */
   source: string
   other: { title: string; items: Pick[] }
@@ -223,12 +225,13 @@ export const COMPARE: Record<Locale, CompareText> = {
     caption: 'Cuwan and five other bots, feature by feature',
     from: 'What each project says in its own README or docs, as of 2026-12-27.',
     note: '"Not stated" means we did not find it in the docs we read; it does not mean the feature is missing.',
+    scroll: 'Scroll the table sideways to see all six projects.',
     source: 'Source',
     other: {
       title: 'When to pick something else',
       items: [
         { lead: 'You want to write your own strategy.', body: 'Pick freqtrade or jesse. Cuwan runs grids only and runs no code you write.' },
-        { lead: 'You want to test before you spend.', body: "Today, pick freqtrade, jesse or passivbot: they have backtests. Cuwan's backtest and paper trading are Coming soon." },
+        { lead: 'You want to test a strategy on past prices.', body: "Pick freqtrade, jesse or passivbot: they have backtests. Cuwan tests a grid with a dry run, which counts its orders and sends nothing, and on the Binance testnet, with real orders and no real money. Cuwan's backtest and paper trading are Coming soon." },
         { lead: 'Your exchange is not Binance.', body: 'Pick freqtrade or hummingbot. Cuwan trades on Binance only for now; Hyperliquid live is Coming soon.' },
         { lead: 'You want market making or DEX trading.', body: 'Pick hummingbot.' },
         { lead: 'You want DCA bots.', body: 'Pick hummingbot. Cuwan has no DCA bot.' },
@@ -248,12 +251,13 @@ export const COMPARE: Record<Locale, CompareText> = {
     caption: 'Cuwan dan lima bot lain, fitur demi fitur',
     from: 'Isi tabel diambil dari README atau dokumentasi tiap proyek per 27 Desember 2026.',
     note: '"Tidak disebut" berarti kami tidak menemukannya di dokumen yang kami baca, bukan berarti fiturnya tidak ada.',
+    scroll: 'Geser tabel ke samping untuk melihat keenam proyek.',
     source: 'Sumber',
     other: {
       title: 'Kapan memilih yang lain',
       items: [
         { lead: 'Anda ingin menulis strategi sendiri.', body: 'Pilih freqtrade atau jesse. Cuwan hanya menjalankan grid dan tidak menjalankan kode buatan Anda.' },
-        { lead: 'Anda ingin menguji dulu sebelum memakai uang.', body: 'Saat ini, pilih freqtrade, jesse, atau passivbot: semuanya punya backtest. Backtest dan paper trading Cuwan segera hadir.' },
+        { lead: 'Anda ingin menguji strategi dengan harga masa lalu.', body: 'Pilih freqtrade, jesse, atau passivbot: semuanya punya backtest. Cuwan menguji grid lewat simulasi, yang menghitung order tanpa mengirim apa pun, dan di testnet Binance, dengan order sungguhan tanpa uang sungguhan. Backtest dan paper trading Cuwan segera hadir.' },
         { lead: 'Bursa Anda bukan Binance.', body: 'Pilih freqtrade atau hummingbot. Cuwan untuk sementara hanya di Binance; Hyperliquid live segera hadir.' },
         { lead: 'Anda ingin market making atau trading di DEX.', body: 'Pilih hummingbot.' },
         { lead: 'Anda ingin bot DCA.', body: 'Pilih hummingbot. Cuwan tidak punya bot DCA.' },

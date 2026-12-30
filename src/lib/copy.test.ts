@@ -688,7 +688,7 @@ describe('what a dry run and a live start do', () => {
         'Dengan `stop`, bot menjual atau menutup yang dipegangnya dan berhenti segera setelah harga keluar dari rentangnya.',
         'rentang bergerak mengikuti harga dalam langkah grid utuh dan bot menempatkan grid baru di sana, sehingga bot terus membeli saat harga turun.',
         'Angka 5% pada pengaman lalu dihitung dari rentang yang sudah bergeser, jadi harga yang turun sedikit demi sedikit tidak memicunya.',
-        `Bot spot dengan \`trail\` menjual dan berhenti saat harga turun lebih dari satu lebar rentang di bawah rentang yang ditentukan (di bawah ${trailLimit} untuk rentang ${lower} sampai ${upper}), kecuali pengaman 5% bertindak lebih dulu.`,
+        `Bot spot dengan \`trail\` menjual dan berhenti saat harga turun lebih dari satu lebar rentang di bawah rentang yang Anda tentukan (di bawah ${trailLimit} untuk rentang ${lower} sampai ${upper}), kecuali pengaman 5% bertindak lebih dulu.`,
       ],
     }
     for (const part of parts[lang]) expect(body).toContain(part)
@@ -768,8 +768,8 @@ describe('the risk page about Hyperliquid', () => {
 describe('the risk page about a bot that was still running', () => {
   it('says it is the process that ends when a bot is still running, in Indonesian as in English', () => {
     const sentence = {
-      en: 'If the bot was still running when it ended, starting it again picks up the same run.',
-      id: 'Jika proses berakhir saat bot masih berjalan, memulai bot itu lagi melanjutkan jalannya bot yang sama.',
+      en: 'A bot still marked running after `kill -9` or a power cut picks up the same run when you start it again.',
+      id: 'Bot yang masih ditandai running setelah `kill -9` atau mati listrik melanjutkan jalannya yang sama saat Anda memulainya lagi.',
     }
     for (const lang of LOCALES) expect(copy[lang].riskPage.sections[RISK.terminal].body).toContain(sentence[lang])
     expect(copy.id.riskPage.sections[RISK.terminal].body).not.toContain('saat berhenti')
