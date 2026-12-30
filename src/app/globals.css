@@ -112,8 +112,9 @@
 }}
 
 /* ---------------------------------------------------------------- base */
-/* In the base layer, which is under Meridian's: outside every layer the reset would take each Meridian component's padding. */
-@layer base{*{box-sizing:border-box;margin:0;padding:0}}
+/* In the base layer, which is under Meridian's: outside every layer the reset would take each Meridian component's padding,
+   and the link colour the colour of a Meridian button that is a link (the header's Download). */
+@layer base{*{box-sizing:border-box;margin:0;padding:0}a{color:inherit;text-decoration:none}}
 [hidden]{display:none!important}
 /* A control that waits for the script keeps its box, so nothing moves when it shows. */
 .cpy[hidden]{display:inline-flex!important;visibility:hidden}
@@ -121,15 +122,12 @@
 html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-size-adjust:100%;scroll-padding-top:calc(var(--header-h) + 16px)}
 html,body{overflow-x:clip}
 body{background:var(--surface-page);color:var(--text-primary);font:var(--weight-regular) var(--text-lg)/var(--leading-normal) var(--font-sans)}
-a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit}
 img{display:block;max-width:100%}
 svg.i{flex-shrink:0;display:block}
 code,.mono{font-family:var(--font-mono)}
 .wrap{width:min(var(--container-max),100% - 32px);margin-inline:auto}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.skip{position:absolute;inset-inline-start:16px;top:-64px;z-index:60;height:44px;padding:0 16px;display:flex;align-items:center;border-radius:var(--radius-sm);background:var(--text-primary);color:var(--surface-page);font-weight:var(--weight-semibold)}
-.skip:focus{top:14px}
 ::selection{background:var(--cw-subtle-edge);color:var(--text-primary)}
 
 /* type roles */
@@ -162,22 +160,6 @@ code.cw-code-inline{white-space:normal}
 .btn:not(:disabled):active{transform:scale(.96)}
 @media (hover:hover){.btn-primary:hover{background:var(--cw-hover);transform:translateY(-1px)}.btn-secondary:hover{border-color:var(--text-muted);transform:translateY(-1px)}.band .btn-secondary:hover{border-color:var(--band-muted)}}
 .actions{display:flex;flex-wrap:wrap;gap:var(--space-4);align-items:center}
-.icon-btn{width:44px;height:44px;border-radius:var(--radius-md-minus);border:1px solid var(--border-default);background:var(--surface-card);color:var(--text-secondary);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:transform var(--dur-fast) var(--ease-enter),color var(--dur-fast),border-color var(--dur-fast)}
-.icon-btn:active{transform:scale(.96)}
-@media (hover:hover){.icon-btn:hover{color:var(--text-primary);border-color:var(--border-hover)}}
-/* a name for a control that shows only an icon: title gives it on hover, this on keyboard focus */
-[data-tip]{position:relative}
-[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;top:calc(100% + var(--space-2));inset-inline-end:0;z-index:20;white-space:nowrap;padding:var(--space-1) var(--space-2);border-radius:var(--radius-sm);background:var(--text-primary);color:var(--surface-card);font:var(--weight-medium) var(--text-xs)/1.4 var(--font-sans);pointer-events:none}
-/* the switch draws and names the theme a press goes to: a moon on a light page, a sun on a dark one. It reads the
-   theme <html> has before the first paint, so it is right in the first frame and with no script. */
-.theme-btn{position:relative}
-.theme-btn>span{display:flex}.theme-btn .to-light{display:none}
-[data-theme='dark'] .theme-btn .to-light{display:flex}[data-theme='dark'] .theme-btn .to-dark{display:none}
-@media (prefers-color-scheme:dark){:root:not([data-theme='light']) .theme-btn .to-light{display:flex}:root:not([data-theme='light']) .theme-btn .to-dark{display:none}}
-/* its tooltip: the name of the pair shown, drawn as the [data-tip] one is, on keyboard focus and on hover */
-.theme-btn>span::after{position:absolute;top:calc(100% + var(--space-2));inset-inline-end:0;z-index:20;white-space:nowrap;padding:var(--space-1) var(--space-2);border-radius:var(--radius-sm);background:var(--text-primary);color:var(--surface-card);font:var(--weight-medium) var(--text-xs)/1.4 var(--font-sans);pointer-events:none}
-.theme-btn:focus-visible>span::after{content:attr(data-name) / ""}
-@media (hover:hover){.theme-btn:hover>span::after{content:attr(data-name) / ""}}
 
 /* badges: Meridian Badge, always a glyph and a word */
 .badge{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:var(--radius-full);font:var(--weight-semibold) var(--text-xs)/1 var(--font-sans);white-space:nowrap;flex-shrink:0}
@@ -234,37 +216,15 @@ a.card{display:block;transition:transform var(--dur-base) var(--ease-enter),box-
 :root[data-theme="dark"] .ink-mark{filter:invert(1) hue-rotate(180deg)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ink-mark{filter:invert(1) hue-rotate(180deg)}}
 
-/* ---------------------------------------------------------------- header */
-/* an even, opaque ground whatever scrolls under it (header standard) */
-.site-header{position:sticky;top:0;z-index:var(--z-sticky);background:var(--surface-page);border-bottom:1px solid var(--border-default)}
-.site-header .bar{position:relative;height:var(--header-h);display:flex;align-items:center;gap:var(--space-8)}
+/* ---------------------------------------------------------------- header: Meridian's SiteHeader (SiteChrome.tsx); the brand mark here */
+/* Meridian's primary button (the header's Download) in Cuwan's green, as every other filled button of the site */
+.site-header{--accent:var(--cw);--accent-edge:var(--cw);--accent-hover:var(--cw-hover);--accent-contrast:var(--cw-on)}
+/* one corner for every tool (header standard): Meridian 2.21.0 gives the Download button --radius-sm, the other tools --radius-md */
+.site-header .ef-header-tools__primary{border-radius:var(--radius-md)}
 .logo{display:flex;align-items:center;gap:10px;height:44px;font:600 22px/1 var(--font-display);letter-spacing:-.02em;color:var(--text-primary)}
 .logo svg{width:32px;height:32px}
 .mark-plain{color:var(--logo-mark)}
 .mark-boxed rect{fill:var(--logo-box)}.mark-boxed path{fill:var(--logo-ink)}
-.nav-links{display:flex;gap:4px}
-.nav-links a{position:relative;height:44px;display:flex;align-items:center;padding:10px 14px;border-radius:var(--radius-md);font:var(--weight-medium) var(--text-md)/1 var(--font-sans);color:var(--text-secondary);transition:background-color var(--dur-fast),color var(--dur-fast)}
-/* the current page: a light rounded ground only, no underline or bar (header standard) */
-.nav-links a[aria-current]{color:var(--text-primary);font-weight:var(--weight-semibold);background:var(--surface-sunken)}
-@media (hover:hover){.nav-links a:hover{color:var(--text-primary);background:var(--surface-sunken)}}
-/* The four tools: 44 px high, 8 px apart; language, theme and GitHub share one edge (--border-control) and corner. */
-.head-actions{display:flex;gap:var(--space-2);align-items:center;margin-inline-start:auto}
-.head-actions .icon-btn,.mnav-tools .icon-btn{border:1px solid var(--border-control);border-radius:var(--radius-md)}
-.head-actions .icon-btn svg,.mnav-tools .icon-btn svg,.lang svg,.site-header .dl svg{width:20px;height:20px}
-.site-header .dl{height:44px;padding:0 var(--space-4);gap:var(--space-2);border-radius:var(--radius-md)}
-.lang{height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;border-radius:var(--radius-md);border:1px solid var(--border-control);background:var(--surface-card);font:var(--weight-semibold) var(--text-sm)/1 var(--font-sans);color:var(--text-secondary);transition:color var(--dur-fast),border-color var(--dur-fast),transform var(--dur-fast) var(--ease-enter)}
-.lang:active{transform:scale(.96)}
-@media (hover:hover){.lang:hover{color:var(--text-primary);border-color:var(--border-hover)}}
-.menu-btn{display:none;border:1px solid var(--border-control);border-radius:var(--radius-md)}
-.menu-btn .when-open{display:none}.menu-btn[aria-expanded="true"] .when-open{display:block}.menu-btn[aria-expanded="true"] .when-closed{display:none}
-.mnav{border-top:1px solid var(--border-default);background:var(--surface-page);padding:var(--space-4) 0 var(--space-6)}
-.mnav nav{display:flex;flex-direction:column}
-/* the phone menu rows: plain links, a divider under each, the current page in semibold only */
-.mnav nav a{min-height:52px;display:flex;align-items:center;padding:14px 4px;font:var(--weight-regular) 17px/1.4 var(--font-sans);color:var(--text-primary);background:none;border-bottom:1px solid var(--border-default)}
-.mnav nav a[aria-current]{font-weight:var(--weight-semibold);color:var(--text-primary)}
-.mnav-dl{margin-top:var(--space-6)}
-.mnav-dl .btn{width:100%}
-.mnav-tools{margin-top:var(--space-4);display:flex;gap:var(--space-2);align-items:center}
 
 /* ---------------------------------------------------------------- sections */
 .sec{padding-block:var(--sec)}
@@ -624,19 +584,10 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--text-md)}
 }
 @keyframes rise{from{opacity:0;transform:translateY(12px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
 @keyframes rise-art{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
-.no-tr *,.no-tr *::before,.no-tr *::after{transition:none!important}
 
 /* a finger needs 44 px: every list link grows on a touch screen */
 @media (pointer:coarse){.foot-col a,.toc a,.doc-links a,.doc-links .soon{min-height:44px}}
 
-/* ---------------------------------------------------------------- narrower */
-/* a phone header: the brand and the menu button; the links and the tools move into the menu.
-   The fold is where the open bar of four links no longer fits one row: 873 px in Indonesian, measured 2026-12-27. */
-@media (max-width:872.98px){
-  .nav-links,.site-header .bar>.head-actions{display:none}
-  .menu-btn{display:inline-flex;margin-inline-start:auto}
-}
-@media (min-width:873px){.mnav{display:none!important}}
 @media (max-width:960px){
   :root{--sec:96px;--head-gap:40px}
   .t-display{font-size:var(--text-6xl)}

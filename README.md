@@ -20,24 +20,32 @@ labels of 11 px and more on a phone.
 The text lives in one typed file, `src/lib/copy.ts`. A test keeps every command and flag in the text in line with the
 command line's own command list. The site holds no keys, runs no bots and has no sign-in.
 
-The theme is light or dark. `public/theme.js` sets it before the page paints: the device's theme on a first visit, the
-choice made with the switch in the header after that. Without JavaScript the device's theme decides and the
-switch is hidden.
+The theme is light or dark. `public/theme.js` sets it before the page paints, from Meridian's theme contract: the
+choice made with the theme button in the header (`efolusi-theme` in this browser, then the `efolusi_theme` cookie
+that every Efolusi site shares), else the device's theme. Without JavaScript the device's theme decides.
+
+The header is Meridian's `SiteHeader` (`src/components/SiteChrome.tsx`): the brand, four links, and the header tools
+given as data (`tools`: the language button, the theme button, GitHub and the one Download button), folding into the
+phone menu at 872 px and below (`fold={872}` with `site-header-folds/872.css`). It also draws the skip link.
 
 Colours, type, spacing and corners come from the Meridian design system (`@efolusi/meridian`, pinned to an exact
 version in `package.json`). `src/app/globals.css` imports its tokens and base layer (`base.css`, which also draws the
-focus ring) and reads the tokens by name; Cuwan's green is mixed from `--success-600`, as Meridian has no green ramp,
+one focus ring of every control; the site draws no ring of its own and only sets `--focus-ring-color`) and reads the tokens by name; Cuwan's green is mixed from `--success-600`, as Meridian has no green ramp,
 and the pictures take Meridian's `--illustration-*` tokens. Icons are Meridian's, drawn on the server
 (`src/components/Icon.tsx`); the three Meridian does not have are drawn there on its grid. The table of the two plans
 on the pricing page is Meridian's `FeatureMatrix`: a phone shows one plan at a time, also without JavaScript. The
 reset of margin and padding sits in the `base` layer, under Meridian's, so its components keep their spacing. The copy
-buttons, the phone menu and the pause buttons of the moving pictures are small client components
+buttons and the pause buttons of the moving pictures are small client components
 (`src/components/client`) that show only once JavaScript runs. A test fails when a token it reads is not in the installed version, and another when
 the browser bar colour in `src/lib/metadata.ts` no longer matches the page colour.
 
 Each language is its own root layout (`src/app/en`, `src/app/id`), so every page is prerendered with the right `<html lang>`.
 The language switch in the header goes to the same page in the other language (`/en/risk` to `/id/risk`).
-`/` has no page: the middleware sends it to `/en` or `/id` from a stored language or the visitor's country.
+An address without a language (`/`, `/docs`, `/pricing` and the other pages) has no page: the middleware sends it
+with a `307` and `Cache-Control: private, no-store` to the same page under the language that Meridian's
+`chooseLanguage` (`@efolusi/meridian/lang`) picks: the `lang` cookie, then the browser's `Accept-Language`, then the
+Cloudflare country, then English. So an English browser in Indonesia lands on `/en`. Reading a page under `/en` or
+`/id` stores that language in the `lang` cookie (`languageCookie`, one year).
 
 ## Search and AI readers
 

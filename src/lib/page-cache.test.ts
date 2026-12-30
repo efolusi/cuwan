@@ -73,6 +73,12 @@ describe('the cache rule on the way out of the Worker', () => {
     }
   })
 
+  it('leaves the 307 of an address without a language private, as the middleware sends it', () => {
+    const guess = new Response(null, { status: 307, headers: { location: '/id/docs', 'cache-control': 'private, no-store' } })
+    expect(withPageCache(guess, '/docs').headers.get('cache-control')).toBe('private, no-store')
+    expect(withPageCache(guess, '/').headers.get('cache-control')).toBe('private, no-store')
+  })
+
   it('leaves /healthz as the route answers it, never stored', () => {
     const health = GET()
     expect(withPageCache(health, '/healthz')).toBe(health)

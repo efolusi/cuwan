@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import '@/app/globals.css'
-import { copy, type Locale } from '@/lib/copy'
+import type { Locale } from '@/lib/copy'
 
 /**
  * The <html> of every page. A root layout is a file, not a request: src/app/en and
@@ -11,6 +11,8 @@ import { copy, type Locale } from '@/lib/copy'
  * data-theme) and the document differ on that one attribute: hence suppressHydrationWarning. It is a
  * file of the site, not an inline script, because the policy allows inline scripts for Next's page data only.
  *
+ * The skip link is the first thing of the header (Meridian's SiteHeader), so it is not here.
+ *
  * `data-page-transition="off"`: Meridian fades every same-origin change of page; a link here opens its page at once.
  */
 export function RootDocument({ lang, children }: { lang: Locale; children: ReactNode }) {
@@ -20,9 +22,6 @@ export function RootDocument({ lang, children }: { lang: Locale; children: React
         <script src="/theme.js"></script>
       </head>
       <body suppressHydrationWarning>
-        <a className="skip" href="#main">
-          {copy[lang].skip}
-        </a>
         {children}
       </body>
     </html>

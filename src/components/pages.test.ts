@@ -1,5 +1,4 @@
 import { createHash } from 'node:crypto'
-import { glyph } from './Icon'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createElement, type ReactElement } from 'react'
@@ -238,13 +237,14 @@ describe.each(LOCALES)('every page (%s)', (lang: Locale) => {
     href === 'https://efolusi.com' ||
     href === 'https://komando.efolusi.com'
 
-  it('names the language link with the language and its visible code, and shows the language as its tooltip', () => {
-    // The header standard (2026-12-26); WCAG 2.5.3: the name holds the text on the button.
+  it('names the language button with the language and its visible code, and shows the language as its tooltip', () => {
+    // The header standard (2026-12-26), drawn by Meridian's SiteHeaderTools; WCAG 2.5.3: the name holds the text on the button.
     const html = pages[0][1]
-    const link = /<a class="lang"([^>]*)>[\s\S]*?<span class="w">([^<]+)<\/span>/.exec(html)
-    expect(link?.[2]).toBe(lang === 'en' ? 'ID' : 'EN')
-    expect(link?.[1]).toContain(`aria-label="${lang === 'en' ? 'Bahasa Indonesia (ID)' : 'English (EN)'}"`)
-    for (const name of ['title', 'data-tip']) expect(link?.[1]).toContain(`${name}="${lang === 'en' ? 'Bahasa Indonesia' : 'English'}"`)
+    const link = /<a class="ef-header-tools__button ef-header-tools__language"([^>]*)>([\s\S]*?)<\/a>/.exec(headerOf(html))
+    const other = lang === 'en' ? ['ID', 'Bahasa Indonesia'] : ['EN', 'English']
+    expect(/class="ef-header-tools__code"[^>]*>([^<]+)</.exec(link?.[2] ?? '')?.[1]).toBe(other[0])
+    expect(/class="ef-header-tools__tip"[^>]*>([^<]+)</.exec(link?.[2] ?? '')?.[1]).toBe(other[1])
+    expect(link?.[1]).toContain(`aria-label="${other[1]} (${other[0]})"`)
   })
 
   it('has one page per path of the sitemap', () => {
@@ -266,7 +266,7 @@ describe.each(LOCALES)('every page (%s)', (lang: Locale) => {
 
   it.each(PAGE_PATHS)('%s marks its own item of the main navigation as the current page', (path) => {
     const html = pages.find(([p]) => p === path)![1]
-    const nav = /<nav class="nav-links"[^>]*>([\s\S]*?)<\/nav>/.exec(html)?.[1] ?? ''
+    const nav = /<nav class="ef-site-header__nav"[^>]*>([\s\S]*?)<\/nav>/.exec(html)?.[1] ?? ''
     const current = anchorsOf(nav).filter((a) => /aria-current="page"/.test(a.attrs))
     const inNav = ['', '/pricing', '/compare', '/docs'].includes(path)
     expect(current.map((a) => a.href)).toEqual(inNav ? [`${PATHS[lang]}${path}`] : [])
@@ -286,66 +286,54 @@ describe.each(LOCALES)('every page (%s)', (lang: Locale) => {
     }
   })
 
-  it.each(PAGE_PATHS)('%s has the four tools in order, with the names and tooltips of the header standard', (path) => {
+  it.each(PAGE_PATHS)('%s has the four tools in order, with the names of the header standard, and folds at 872 px', (path) => {
     const html = pages.find(([p]) => p === path)![1]
-    const bar = /<div class="head-actions">([\s\S]*?)<\/div>\s*<button/.exec(headerOf(html))?.[1] ?? ''
-    const kinds = [...bar.matchAll(/<(a|button)\b[^>]*?class="([^"]*)"/g)].map((m) => m[2].split(' ').find((c) => ['lang', 'theme-btn', 'gh', 'dl'].includes(c)))
-    expect(kinds).toEqual(['lang', 'theme-btn', 'gh', 'dl'])
-    // Both pairs are in the markup, so the first frame and a load with no script show the right one (globals.css).
-    const [, attrs = '', inner = ''] = /<button([^>]*class="icon-btn theme-btn"[^>]*)>([\s\S]*?)<\/button>/.exec(bar) ?? []
-    expect(attrs).not.toMatch(/aria-label|title=|data-tip/)
-    const dark = lang === 'en' ? 'Switch to dark theme' : 'Ganti ke tema gelap'
-    const light = lang === 'en' ? 'Switch to light theme' : 'Ganti ke tema terang'
-    const pairs = [...inner.matchAll(/<span class="(to-dark|to-light)" data-name="([^"]*)">([\s\S]*?)<span class="sr">([^<]*)<\/span><\/span>/g)]
-    expect(pairs.map((m) => [m[1], m[2], m[4]])).toEqual([['to-dark', dark, dark], ['to-light', light, light]])
-    expect(pairs.map((m) => /<svg[^>]*aria-hidden="true"/.test(m[3]))).toEqual([true, true])
-    const menu = /<button([^>]*class="icon-btn menu-btn"[^>]*)>/.exec(headerOf(html))?.[1] ?? ''
+    const header = /<header[^>]*>/.exec(html)?.[0] ?? ''
+    expect(header).toContain('data-fold="872"')
+    const bar = /<div class="ef-site-header__inner">([\s\S]*?)<div[^>]*class="ef-site-header__panel"/.exec(html)?.[1] ?? ''
+    const tools = /data-slot="header-tools"[\s\S]*/.exec(bar)?.[0] ?? ''
+    const kinds = [...tools.matchAll(/<(a|button)\b[^>]*?class="([^"]*)"/g)].map((m) => m[2]).filter((c) => /ef-header-tools__(language|github|primary)|theme-toggle|ef-site-header__menu/.test(c) || /data-slot="theme-toggle"/.test(c))
+    expect(kinds.map((c) => /language/.test(c) ? 'lang' : /github/.test(c) ? 'gh' : /primary/.test(c) ? 'dl' : /menu/.test(c) ? 'menu' : 'theme')).toEqual(['lang', 'theme', 'gh', 'dl', 'menu'])
+    expect(tools).toMatch(/<button[^>]*data-slot="theme-toggle"/)
+    const menu = /<button([^>]*class="ef-site-header__menu"[^>]*)>/.exec(html)?.[1] ?? ''
     expect(menu).toContain(`aria-label="${lang === 'en' ? 'Open menu' : 'Buka menu'}"`)
     expect(menu).toContain('aria-expanded="false"')
-    // Nothing of the header is hidden from assistive technology but its icons.
+    // The two glyphs of the menu button carry data-icon on their span (scripts/check-look.mjs reads them there).
+    const button = /<button[^>]*class="ef-site-header__menu"[\s\S]*?<\/button>/.exec(html)?.[0] ?? ''
+    expect([...button.matchAll(/<span data-icon="([a-z]+)"/g)].map((m) => m[1])).toEqual(['menu', 'x'])
+    // Nothing of the header is hidden from assistive technology but its icons and tooltips.
     for (const control of headerOf(html).matchAll(/<(?:a|button)\b([^>]*)>/g)) expect(control[1]).not.toMatch(/\shidden=""|aria-hidden/)
   })
 
-  it.each(PAGE_PATHS)('%s has the one main content the skip link goes to (the link itself: root-layout.test.ts)', (path) => {
+  it.each(PAGE_PATHS)('%s has the skip link first and the one main content it goes to', (path) => {
     const html = pages.find(([p]) => p === path)![1]
     expect(html.match(/<main id="main"/g)).toHaveLength(1)
     expect(copy[lang].skip).toBe(lang === 'en' ? 'Skip to content' : 'Lewati ke konten')
-  })
-
-  it.each(PAGE_PATHS)('%s draws the menu button closed: the menu icon shown, the X kept for the open state', (path) => {
-    const html = pages.find(([p]) => p === path)![1]
-    const button = /<button[^>]*class="icon-btn menu-btn"[\s\S]*?<\/button>/.exec(html)?.[0] ?? ''
-    expect(button).toContain(`aria-label="${lang === 'en' ? 'Open menu' : 'Buka menu'}"`)
-    expect(button).toContain('aria-expanded="false"')
-    const closed = /<span class="when-closed">([\s\S]*?)<\/span>/.exec(button)?.[1] ?? ''
-    const open = /<span class="when-open">([\s\S]*?)<\/span>/.exec(button)?.[1] ?? ''
-    expect(closed).toContain(glyph('menu'))
-    expect(open).toContain(glyph('x'))
+    // Meridian's SiteHeader draws the skip link first, before the bar, in the language of the page.
+    const skip = anchorsOf(html)[0]
+    expect([skip.href, skip.text]).toEqual(['#main', copy[lang].skip])
   })
 
   it.each(PAGE_PATHS)('%s has one Download control in the header bar and the menu each, and GitHub as the icon alone', (path) => {
     // Owner, 2026-12-26: one Download button, no Download link in the navigation; "github di navbar icon aja".
     const html = pages.find(([p]) => p === path)![1]
     const header = headerOf(html)
-    const bar = header.split('<div class="mnav"')[0]
-    const menu = header.slice(bar.length)
+    const [bar, menu = ''] = header.split(/<div[^>]*class="ef-site-header__panel"/)
     const download = (part: string) => anchorsOf(part).filter((a) => a.href === `${PATHS[lang]}/download`)
     for (const part of [bar, menu]) {
       expect(download(part)).toHaveLength(1)
-      expect(download(part)[0].attrs).toMatch(/btn-primary/)
       expect(download(part)[0].text).toBe(t.nav.download)
     }
     const gh = anchorsOf(bar).filter((a) => /github\.com/.test(a.href))
     expect(gh).toHaveLength(1)
-    expect(gh[0].attrs).toMatch(/class="icon-btn gh"/)
-    expect(gh[0].text).toBe('')
-    // The header standard: "GitHub" in both languages.
-    for (const name of ['aria-label', 'title', 'data-tip']) expect(gh[0].attrs).toContain(`${name}="GitHub"`)
+    expect(gh[0].attrs).toMatch(/ef-header-tools__github/)
+    // The header standard: "GitHub" in both languages, as its name and its tooltip.
+    expect(gh[0].attrs).toContain('aria-label="GitHub"')
+    expect(gh[0].text).toBe('GitHub')
     // The phone menu: the links, then Download full width, then language, theme and GitHub in one row.
     expect(anchorsOf(menu).filter((a) => /github\.com/.test(a.href))).toHaveLength(1)
-    const order = ['<nav', 'class="mnav-dl"', 'class="mnav-tools"'].map((m) => menu.indexOf(m))
+    const order = ['<nav', 'class="ef-site-header__panel-actions"', 'data-slot="header-tools"'].map((m) => menu.indexOf(m))
     expect(order.every((at, i) => at > (order[i - 1] ?? -1))).toBe(true)
-    expect(/class="mnav-tools">([\s\S]*)/.exec(menu)?.[1].match(/class="(lang|icon-btn theme-btn|icon-btn gh)"/g)).toEqual(['class="lang"', 'class="icon-btn theme-btn"', 'class="icon-btn gh"'])
   })
 
   it.each(PAGE_PATHS)('%s has no moving strip of words (ticker)', (path) => {
@@ -370,7 +358,7 @@ describe.each(LOCALES)('every page (%s)', (lang: Locale) => {
     // Owner, 2026-12-24. Motion rests on its own within 5 s (src/app/globals-css.test.ts).
     const html = pages.find(([p]) => p === path)![1]
     const buttons = [...html.matchAll(/<button([^>]*)>/g)].map((m) => m[1])
-    expect(buttons.filter((b) => !/theme-btn|menu-btn|cpy/.test(b))).toEqual([])
+    expect(buttons.filter((b) => !/theme-toggle|ef-site-header__menu|cpy/.test(b))).toEqual([])
     expect(textOf(html)).not.toMatch(/pause the motion|play the motion|jeda gerakan|putar gerakan/i)
   })
 
@@ -557,9 +545,13 @@ describe.each(LOCALES)('the compare page (%s)', (lang: Locale) => {
 describe('the language switch', () => {
   it('is a plain anchor to the same page in the other language, so the click is a full page load', () => {
     // The two languages are two root layouts, each with its own <html lang>; next/link would keep the old one.
+    // Meridian's SiteHeaderTools draws the language as a plain <a>, never with linkComponent.
     const chrome = readFileSync('src/components/SiteChrome.tsx', 'utf8')
-    expect(chrome).toMatch(/const other = `\$\{PATHS\[t\.switchLang\.lang\]\}\$\{page\}`/)
-    expect(chrome).toMatch(/<a className="lang" href=\{other\} hrefLang=\{t\.switchLang\.lang\}/)
+    expect(chrome).toMatch(/language: \{ code: other, href: `\$\{PATHS\[other\]\}\$\{page\}`/)
+    for (const lang of LOCALES) {
+      const a = anchorsOf(headerOf(render(HOME[lang]))).find((x) => /ef-header-tools__language/.test(x.attrs))
+      expect(a?.href).toBe(PATHS[copy[lang].switchLang.lang])
+    }
   })
 })
 
@@ -586,17 +578,20 @@ describe('the theme', () => {
     }
   })
 
-  it('offers light and dark only, starts from the device and keeps the choice', () => {
+  it("offers light and dark only and reads Meridian's theme contract: the stored choice, the shared cookie, the device", () => {
+    expect(script).toContain("var KEY = 'efolusi-theme'")
+    expect(script).toContain("var COOKIE = 'efolusi_theme'")
     expect(script).toContain("matchMedia('(prefers-color-scheme: dark)')")
     expect(script).toMatch(/localStorage\.getItem/)
-    expect(script).toMatch(/localStorage\.setItem/)
+    // It stores nothing: Meridian's theme button writes the choice when a reader presses it.
+    expect(script).not.toMatch(/localStorage\.setItem|document\.cookie\s*=/)
     expect(script).not.toMatch(/system|auto/)
     // Storage can throw (private window, blocked site data): every use is inside a try.
     expect(script.match(/localStorage/g)?.length).toBe(script.match(/try\s*\{\s*(?:return\s+)?localStorage/g)?.length)
   })
 
-  it('only sets data-theme: the icon and name of the switch come from the stylesheet, so they are right before it runs', () => {
-    expect(script).not.toMatch(/data-mode|aria-label|setAttribute\('title'|data-tip/)
+  it('only sets data-theme and the two motion classes', () => {
+    expect(script).not.toMatch(/data-mode|aria-label|setAttribute\('title'|data-tip|addEventListener/)
     expect(script).not.toMatch(/\.hidden\s*=/)
   })
 })

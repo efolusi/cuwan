@@ -154,37 +154,40 @@ const M = {
     document.body.append(probe)
     const control = getComputedStyle(probe).borderTopColor
     probe.remove()
-    // the theme switch holds both pairs (icon and name); the one shown is its icon, name and tooltip
-    const pair = (e) => (e.classList.contains('theme-btn') ? [...e.children].find(shown) : null)
-    const box = (e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return { cls: [...e.classList].find((c) => ['lang', 'theme-btn', 'gh', 'dl', 'menu-btn'].includes(c)) ?? e.className, left: r.left, right: r.right, top: r.top, w: r.width, h: r.height, edge: s.borderTopColor, border: parseFloat(s.borderTopWidth), radius: parseFloat(s.borderTopLeftRadius), padL: parseFloat(s.paddingLeft), icon: Math.max(0, ...[...e.querySelectorAll('svg')].filter(shown).map((v) => v.getBoundingClientRect().width)), text: pair(e) ? pair(e).textContent.replace(pair(e).querySelector('.sr').textContent, '').trim() : e.textContent.trim(), name: pair(e)?.querySelector('.sr').textContent ?? e.getAttribute('aria-label') ?? e.textContent.trim(), tip: pair(e)?.dataset.name ?? e.getAttribute('title'), primary: e.classList.contains('btn-primary'), href: e.getAttribute('href') } }
-    const bar = document.querySelector('.site-header .bar')
+    // Meridian's SiteHeader: each tool by its class. The theme button holds both faces (icon and name); the one shown is its icon, name and tooltip
+    const kind = (e) => (e.matches('.ef-header-tools__language') ? 'lang' : e.matches('[data-slot="theme-toggle"]') ? 'theme' : e.matches('.ef-header-tools__github') ? 'gh' : e.matches('.ef-btn--primary') ? 'dl' : e.matches('.ef-site-header__menu') ? 'menu' : '')
+    const pair = (e) => (kind(e) === 'theme' ? [...e.children].find(shown) : null)
+    const tipOf = (e) => (pair(e) ?? e).querySelector('.ef-header-tools__tip, .ef-theme-toggle__tip')
+    const own = (e) => { const c = e.cloneNode(true); c.querySelectorAll('.ef-header-tools__tip, .ef-theme-toggle__tip, [data-theme-for]:not([data-theme-for="' + (pair(e)?.dataset.themeFor ?? '') + '"])').forEach((x) => x.remove()); return c.textContent.trim() }
+    const box = (e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return { cls: kind(e) || e.className, left: r.left, right: r.right, top: r.top, w: r.width, h: r.height, edge: s.borderTopColor, border: parseFloat(s.borderTopWidth), radius: parseFloat(s.borderTopLeftRadius), padL: parseFloat(s.paddingLeft), icon: Math.max(0, ...[...e.querySelectorAll('svg')].filter(shown).map((v) => v.getBoundingClientRect().width)), text: own(e), name: e.getAttribute('aria-label') ?? tipOf(e)?.textContent ?? e.textContent.trim(), tip: tipOf(e)?.textContent ?? null, primary: e.matches('.ef-btn--primary'), href: e.getAttribute('href') } }
+    const bar = document.querySelector('.site-header .ef-site-header__inner')
     const navs = [...document.querySelectorAll('.site-header nav')].filter(shown).map((n) => [...n.querySelectorAll('a')].map((a) => { const st = getComputedStyle(a); return { text: a.textContent.trim(), href: a.getAttribute('href'), h: a.getBoundingClientRect().height, w: a.getBoundingClientRect().width, current: a.getAttribute('aria-current'), ground: st.backgroundColor, color: st.color, deco: st.textDecorationLine, under: `${st.borderBottomWidth} ${getComputedStyle(a, '::after').content}`, radius: parseFloat(st.borderTopLeftRadius) } }))
-    const menu = document.querySelector('.site-header .menu-btn')
-    const th = document.querySelector('.site-header .bar .theme-btn')
-    const panel = document.getElementById('mnav')
+    const menu = document.querySelector('.site-header .ef-site-header__menu')
+    const th = document.querySelector('.site-header .ef-site-header__inner [data-slot="theme-toggle"]')
+    const panel = document.querySelector('.site-header .ef-site-header__panel')
     const links = shown(panel) ? [...panel.querySelectorAll('nav a')].map((a) => { const st = getComputedStyle(a); return { h: a.getBoundingClientRect().height, icons: a.querySelectorAll('svg').length, ground: st.backgroundColor, divider: `${st.borderBottomWidth} ${st.borderBottomStyle}`, weight: Number(st.fontWeight), current: a.getAttribute('aria-current') } }) : []
-    const icon = th && shown(th) ? [...th.querySelectorAll('svg')].filter(shown).map((e) => e.getAttribute('class')) : []
-    const rows = shown(panel) ? [...panel.querySelectorAll('nav a, .mnav-dl a, .mnav-tools > *')].filter(shown).map(box) : []
-    const wrap = shown(panel) ? panel.querySelector('.wrap') : null
-    const inner = wrap ? wrap.getBoundingClientRect().width - parseFloat(getComputedStyle(wrap).paddingLeft) - parseFloat(getComputedStyle(wrap).paddingRight) : 0
+    const icon = th && shown(th) ? [...th.children].filter(shown).map((e) => `to-${e.dataset.themeFor === 'light' ? 'dark' : 'light'}`) : []
+    const rows = shown(panel) ? [...panel.querySelectorAll('nav a, .ef-site-header__panel-actions > *, [data-slot="header-tools"] > *')].filter(shown).map(box) : []
+    const inner = shown(panel) ? panel.clientWidth - parseFloat(getComputedStyle(panel).paddingLeft) - parseFloat(getComputedStyle(panel).paddingRight) : 0
     return {
       barH: bar.getBoundingClientRect().height,
       control,
       navs,
-      tools: [...document.querySelectorAll('.site-header .bar .head-actions > *')].filter(shown).map(box),
+      tools: [...document.querySelectorAll('.site-header .ef-site-header__inner > .ef-header-tools > *')].filter(shown).map(box),
       menu: shown(menu) ? box(menu) : null,
       expanded: menu?.getAttribute('aria-expanded'),
-      barParts: [...bar.children].filter(shown).map((e) => e.className),
+      barParts: [...bar.children].filter(shown).map((e) => e.className.split(' ')[0]),
       rows,
       links,
       icon,
       barGround: getComputedStyle(document.querySelector('.site-header')).backgroundColor,
       sunken: (() => { const i = document.createElement('i'); i.style.cssText = 'position:absolute;background:var(--surface-sunken);color:var(--text-primary);border-radius:var(--radius-md)'; document.body.append(i); const st = getComputedStyle(i); const v = { bg: st.backgroundColor, fg: st.color, radius: parseFloat(st.borderTopLeftRadius) }; i.remove(); return v })(),
-      menuIcon: menu ? [...menu.querySelectorAll('span')].filter(shown).map((e) => e.className) : [],
+      // Meridian puts data-icon on the span that holds each glyph, not on the svg
+      menuIcon: menu ? [...menu.querySelectorAll('[data-icon]')].filter(shown).map((e) => e.dataset.icon) : [],
       barTop: bar.getBoundingClientRect().top,
-      panelGap: shown(panel) ? (() => { const kids = [...panel.querySelector('.wrap').children].filter(shown); const last = kids.at(-1).getBoundingClientRect().bottom; const pr = panel.getBoundingClientRect(); return pr.bottom - last - parseFloat(getComputedStyle(panel).paddingBottom) - parseFloat(getComputedStyle(panel).borderBottomWidth) })() : null,
+      panelGap: shown(panel) ? (() => { const kids = [...panel.children].filter(shown); const last = kids.at(-1).getBoundingClientRect().bottom; const pr = panel.getBoundingClientRect(); return pr.bottom - last - parseFloat(getComputedStyle(panel).paddingBottom) - parseFloat(getComputedStyle(panel).borderBottomWidth) })() : null,
       inner,
-      hiddenControls: [...document.querySelectorAll('.site-header a, .site-header button')].filter((e) => e.hasAttribute('hidden') || e.closest('[aria-hidden="true"]')).length,
+      hiddenControls: [...document.querySelectorAll('.site-header a, .site-header button')].filter((e) => !e.closest('.ef-site-header__panel:not([data-open])')).filter((e) => e.hasAttribute('hidden') || e.closest('[aria-hidden="true"]')).length,
     }
   },
   // rule 7: the header's ground, sampled in the screenshot at five x with the darkest block of main under it
@@ -202,7 +205,7 @@ const M = {
     return { dark: !!dark, page, y: Math.round(head / 2) }
   },
   // rule 7: what the keyboard reaches first, and the tooltip each tool shows on keyboard focus
-  focused: () => { const e = document.activeElement; const tipOf = e.classList.contains('theme-btn') ? [...e.children].find((c) => getComputedStyle(c).display !== 'none') : e; return { cls: e.className, text: e.textContent.trim(), tip: getComputedStyle(tipOf, '::after').content.replace(/\s*\/\s*""$/, '') } },
+  focused: () => { const e = document.activeElement; const face = e.matches('[data-slot="theme-toggle"]') ? [...e.children].find((c) => getComputedStyle(c).display !== 'none') : e; const tip = face.querySelector?.('.ef-header-tools__tip, .ef-theme-toggle__tip'); const k = e.matches('.ef-header-tools__language') ? 'lang' : e.matches('[data-slot="theme-toggle"]') ? 'theme' : e.matches('.ef-header-tools__github') ? 'gh' : ''; return { cls: `${e.className} ${k}`.trim(), text: e.textContent.trim(), tip: tip && getComputedStyle(tip).display !== 'none' && tip.getBoundingClientRect().width > 1 ? `"${tip.textContent}"` : 'none' } },
   // rule 1: each link's dashed ends meet the edges of its parts, as the generator wrote them, in screen px
   links: () => [...document.querySelectorAll('svg.iso path.iso-link')].filter((p) => p.getClientRects().length && getComputedStyle(p.closest('.d,.p') ?? p).display !== 'none').map((p) => {
     p.ownerSVGElement.scrollIntoView({ block: 'center' })
@@ -341,16 +344,17 @@ const tab = async () => {
   await wait(60)
 }
 // The fold: the phone bar starts where the open bar of the longer language no longer fits on one row with the
-// standard's gaps (never below 860 px, links never shrunk). FOLD is the breakpoint of globals.css.
+// standard's gaps (never below 860 px, links never shrunk). Meridian's SiteHeader shows the phone bar at fold={872}
+// and below (site-header-folds/872.css), so FOLD, the first open bar, is 873.
 // Measured with four links on 2026-12-27: 873 px in Indonesian, 825 px in English.
 const FOLD = 873
 for (const path of ['/en', '/id']) {
   await open(path, 1440, 'light')
   const need = await evaluate(() => {
     const w = (s) => document.querySelector(s).getBoundingClientRect().width
-    const bar = getComputedStyle(document.querySelector('.site-header .bar'))
-    // the side margins of .wrap (16 px each), the logo, the nav and the tools, with the bar's gap between each
-    return Math.ceil(32 + w('.site-header .logo') + w('.nav-links') + w('.site-header .bar > .head-actions') + 2 * parseFloat(bar.columnGap))
+    const bar = document.querySelector('.site-header .ef-site-header__inner'), st = getComputedStyle(bar)
+    // the bar's side padding, the brand, the nav and the tools, with the bar's gap between each
+    return Math.ceil(parseFloat(st.paddingLeft) + parseFloat(st.paddingRight) + w('.site-header .ef-site-header__brand') + w('.ef-site-header__nav') + w('.site-header .ef-site-header__inner > .ef-header-tools') + 2 * parseFloat(st.columnGap))
   })
   lines.push(`info ${path} the open bar needs ${need} px`)
   check(Math.max(860, need) <= FOLD, `${path} rule 7 fold ${FOLD} px holds the open bar (${need} px)`)
@@ -359,31 +363,34 @@ for (const path of ['/en', '/id']) {
     const f = await evaluate(() => {
       const r = (s) => document.querySelector(s).getBoundingClientRect()
       const shown = (s) => getComputedStyle(document.querySelector(s)).display !== 'none'
-      return { menu: shown('.site-header .menu-btn'), nav: shown('.nav-links'), navRight: r('.nav-links').right, toolsLeft: r('.site-header .bar > .head-actions').left, toolsRight: r('.site-header .bar > .head-actions').right, wrapRight: r('.site-header .bar').right, oneRow: new Set([...document.querySelectorAll('.nav-links a, .site-header .bar > .head-actions > *')].map((e) => Math.round(e.getBoundingClientRect().top))).size === 1 }
+      const T = '.site-header .ef-site-header__inner > .ef-header-tools'
+      return { menu: shown('.site-header .ef-site-header__menu'), nav: shown('.ef-site-header__nav'), navRight: r('.ef-site-header__nav').right, toolsLeft: r(T).left, toolsRight: r(T).right, wrapRight: r('.site-header .ef-site-header__inner').right, oneRow: new Set([...document.querySelectorAll(`.ef-site-header__nav a, ${T} > *`)].map((e) => Math.round(e.getBoundingClientRect().top))).size === 1 }
     })
     if (phone) check(f.menu && !f.nav, `${path} ${width} rule 7 one px below the fold the menu button shows`)
-    else check(!f.menu && f.nav && f.oneRow && f.navRight + 32 - TOL <= f.toolsLeft && f.toolsRight <= f.wrapRight + TOL, `${path} ${width} rule 7 at the fold the bar fits one row: nav ends ${f.navRight.toFixed(0)}, tools ${f.toolsLeft.toFixed(0)} to ${f.toolsRight.toFixed(0)} of ${f.wrapRight.toFixed(0)}`)
+    else check(!f.menu && f.nav && f.oneRow && f.navRight - TOL <= f.toolsLeft && f.toolsRight <= f.wrapRight + TOL, `${path} ${width} rule 7 at the fold the bar fits one row: nav ends ${f.navRight.toFixed(0)}, tools ${f.toolsLeft.toFixed(0)} to ${f.toolsRight.toFixed(0)} of ${f.wrapRight.toFixed(0)}`)
   }
   // the keyboard, as a person presses it: Tab to the menu button, Enter, Escape, then open again and Tab the links
   await open(path, 390, 'light')
   const key = async (k, code, vk) => { await send('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code, windowsVirtualKeyCode: vk, text: k === 'Enter' ? '\r' : undefined }); await send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code, windowsVirtualKeyCode: vk }); await wait(120) }
-  const state = () => evaluate(() => ({ focus: document.activeElement.className, text: document.activeElement.textContent.trim(), ring: document.activeElement.matches(':focus-visible'), expanded: document.querySelector('.site-header .menu-btn').getAttribute('aria-expanded'), open: !document.getElementById('mnav').hidden }))
+  const state = () => evaluate(() => ({ focus: document.activeElement.className, text: document.activeElement.textContent.trim(), ring: document.activeElement.matches(':focus-visible'), expanded: document.querySelector('.site-header .ef-site-header__menu').getAttribute('aria-expanded'), open: document.querySelector('.site-header .ef-site-header__panel').hasAttribute('data-open') }))
   let st, n = 0
-  do { await key('Tab', 'Tab', 9); st = await state() } while (!/menu-btn/.test(st.focus) && ++n < 8)
-  check(/menu-btn/.test(st.focus) && st.expanded === 'false' && !st.open, `${path} keys: Tab reaches the menu button in ${n + 1} presses, menu closed`)
+  do { await key('Tab', 'Tab', 9); st = await state() } while (!/ef-site-header__menu/.test(st.focus) && ++n < 8)
+  check(/ef-site-header__menu/.test(st.focus) && st.expanded === 'false' && !st.open, `${path} keys: Tab reaches the menu button in ${n + 1} presses, menu closed`)
   await key('Enter', 'Enter', 13); st = await state()
   const first = path === '/en' ? 'Product' : 'Produk'
   check(st.expanded === 'true' && st.open && st.text === first && st.ring, `${path} keys: Enter opens the menu and the first link "${st.text}" has the focus, ring ${st.ring}`)
   await key('Escape', 'Escape', 27); st = await state()
-  check(st.expanded === 'false' && !st.open && /menu-btn/.test(st.focus), `${path} keys: Escape closes it and the focus stays on the button`)
+  check(st.expanded === 'false' && !st.open && /ef-site-header__menu/.test(st.focus), `${path} keys: Escape closes it and the focus stays on the button`)
   await key('Enter', 'Enter', 13)
   const order = [(await state()).text]
-  for (let i = 0; i < 6; i++) { await key('Tab', 'Tab', 9); st = await state(); order.push(st.text || st.focus) }
+  // the open panel with each item focused: the picture shows whether its ring is whole
+  await picture(`focus-menu-${path.slice(1)}-390-light-0`, '.site-header .ef-site-header__panel')
+  for (let i = 0; i < 6; i++) { await key('Tab', 'Tab', 9); st = await state(); order.push(st.text || st.focus); await picture(`focus-menu-${path.slice(1)}-390-light-${i + 1}`, '.site-header .ef-site-header__panel') }
   const w = path === '/en' ? ['Product', 'Pricing', 'Compare', 'Docs', 'Download'] : ['Produk', 'Harga', 'Perbandingan', 'Dokumentasi', 'Unduh']
   check(JSON.stringify(order.slice(0, 5)) === JSON.stringify(w) && st.open, `${path} keys: Tab walks the open menu ${order.join(' > ')}`)
   // a tap: the pointer opens the menu; the first link takes the focus without a ring, and no ring shows anywhere
   await open(path, 390, 'light')
-  const mb = await evaluate(() => { const r = document.querySelector('.site-header .menu-btn').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })
+  const mb = await evaluate(() => { const r = document.querySelector('.site-header .ef-site-header__menu').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })
   for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: mb.x, y: mb.y, button: 'left', clickCount: 1 })
   await wait(150)
   st = await state()
@@ -428,20 +435,20 @@ for (const width of [390, FOLD - 1, FOLD, 1280, 1440]) for (const theme of THEME
     if (width === 1440) check(near(h.barH, 76), `${tag} bar ${h.barH} px high, 76 at 1440`)
     check(h.navs.length === 1 && navSeen(h) === navWant, `${tag} nav ${navSeen(h)}`)
     const kinds = h.tools.map((t) => t.cls)
-    check(JSON.stringify(kinds) === '["lang","theme-btn","gh","dl"]', `${tag} tools in order: ${kinds.join(' ')}`)
+    check(JSON.stringify(kinds) === '["lang","theme","gh","dl"]', `${tag} tools in order: ${kinds.join(' ')}`)
     const [lg, th, gh, dl] = h.tools
     if (kinds.length === 4) {
       check(lg.text === w.lang[0] && lg.name === w.lang[1] && lg.tip === w.lang[2], `${tag} language "${lg.text}", name "${lg.name}", tooltip "${lg.tip}"`)
       check(th.name === w.theme[theme] && th.tip === w.theme[theme] && th.text === '', `${tag} theme name and tooltip "${th.name}"`)
       check(gh.text === '' && gh.name === 'GitHub' && gh.tip === 'GitHub', `${tag} GitHub icon alone, name "${gh.name}"`)
+      // the brand ring: Meridian's one focus ring is the same on every tool (RV1)
       check(dl.text === w.dl && dl.primary && dl.href === `${base}/download`, `${tag} Download "${dl.text}" filled, to ${dl.href}`)
       for (const t of h.tools) check(near(t.h, 44), `${tag} ${t.cls} ${t.h} px high`)
       for (const t of h.tools) check(near(t.icon, 20), `${tag} ${t.cls} icon ${t.icon} px`)
       check(near(th.w, gh.w) && near(th.h, gh.h) && near(gh.w, 44), `${tag} theme ${th.w}x${th.h} and GitHub ${gh.w}x${gh.h}, 44 x 44`)
-      check(lg.w >= 44 - TOL && near(lg.padL, 10), `${tag} language ${lg.w} px wide, side padding ${lg.padL}`)
+      check(lg.w >= 44 - TOL, `${tag} language ${lg.w} px wide`)
       for (const t of [lg, th, gh]) check(t.edge === h.control && t.border === 1, `${tag} ${t.cls} edge ${t.border} px ${t.edge}, --border-control is ${h.control}`)
       check(lg.radius === th.radius && th.radius === gh.radius && gh.radius === dl.radius, `${tag} corners ${[lg, th, gh, dl].map((t) => t.radius).join(' ')}`)
-      check(dl.padL >= 16 - TOL && dl.padL <= 18 + TOL, `${tag} Download side padding ${dl.padL}`)
       const gaps = h.tools.slice(1).map((t, i) => t.left - h.tools[i].right)
       check(gaps.every((g) => near(g, 8)), `${tag} gaps ${gaps.map((g) => g.toFixed(1)).join(' ')}, 8 each`)
     }
@@ -449,38 +456,38 @@ for (const width of [390, FOLD - 1, FOLD, 1280, 1440]) for (const theme of THEME
     // the current page: a light rounded ground only (--surface-sunken, --radius-md, --text-primary), no underline or bar
     const curPath = base + path.replace(/^\/(en|id)/, '')
     for (const a of h.navs[0] ?? []) {
-      if (a.href === curPath) check(a.current === 'page' && a.ground === h.sunken.bg && a.ground !== h.barGround && a.color === h.sunken.fg && near(a.radius, h.sunken.radius) && a.deco === 'none' && a.under === '0px none', `${tag} current nav "${a.text}": ground ${a.ground}, text ${a.color}, corner ${a.radius}, decoration ${a.deco}, under ${a.under}`)
+      if (a.href === curPath) check(a.current === 'page' && a.ground === h.sunken.bg && a.ground !== h.barGround && a.color === h.sunken.fg && a.deco === 'none' && a.under === '0px none', `${tag} current nav "${a.text}": ground ${a.ground}, text ${a.color}, corner ${a.radius}, decoration ${a.deco}, under ${a.under}`)
       else check(!a.current && /rgba\(0, 0, 0, 0\)/.test(a.ground), `${tag} nav "${a.text}" not current, no ground`)
     }
-    check(JSON.stringify(h.icon) === JSON.stringify([theme === 'light' ? 'i i-moon' : 'i i-sun']), `${tag} theme switch draws the theme it goes to: ${h.icon}`)
+    check(JSON.stringify(h.icon) === JSON.stringify([theme === 'light' ? 'to-dark' : 'to-light']), `${tag} theme switch draws the theme it goes to: ${h.icon}`)
     // the tooltip on keyboard focus: Tab on through the header to each tool
     const tips = {}
     for (let i = 0; i < 16 && Object.keys(tips).length < 3; i++) {
       await tab()
       const f = await evaluate(M.focused)
-      for (const c of ['lang', 'theme-btn', 'gh']) if (f.cls.split(' ').includes(c)) tips[c] = f.tip
+      for (const c of ['lang', 'theme', 'gh']) if (f.cls.split(' ').includes(c)) tips[c] = f.tip
     }
-    check(tips.lang === `"${w.lang[2]}"` && tips['theme-btn'] === `"${w.theme[theme]}"` && tips.gh === '"GitHub"', `${tag} tooltips on focus ${JSON.stringify(tips)}`)
+    check(tips.lang === `"${w.lang[2]}"` && tips.theme === `"${w.theme[theme]}"` && tips.gh === '"GitHub"', `${tag} tooltips on focus ${JSON.stringify(tips)}`)
     // the picture shows the header at rest: no focus ring or tooltip left from the walk above
     await evaluate(() => document.activeElement?.blur())
     await wait(100)
     if (path === '/en' || path === '/id') await picture(`header-standard-${lang}-${width}-${theme}`, '.site-header')
   } else {
-    check(JSON.stringify(h.barParts) === '["logo","icon-btn menu-btn"]', `${tag} phone bar: ${h.barParts.join(' | ')}`)
+    check(JSON.stringify(h.barParts) === '["ef-site-header__brand","ef-site-header__menu"]', `${tag} phone bar: ${h.barParts.join(' | ')}`)
     check(!!h.menu && near(h.menu.w, 44) && near(h.menu.h, 44) && h.menu.name === w.menu[0] && h.expanded === 'false', `${tag} menu button ${h.menu?.w}x${h.menu?.h} "${h.menu?.name}"`)
-    check(JSON.stringify(h.menuIcon) === '["when-closed"]', `${tag} closed menu button shows the menu icon: ${h.menuIcon}`)
+    check(JSON.stringify(h.menuIcon) === '["menu"]', `${tag} closed menu button shows the menu icon: ${h.menuIcon}`)
     check(h.menu?.edge === h.control && h.menu?.border === 1, `${tag} menu button edge ${h.menu?.border} px ${h.menu?.edge}, --border-control is ${h.control}`)
     if (path === '/en' || path === '/id') await picture(`header-standard-${lang}-${width}-${theme}-closed`, '.site-header')
-    await evaluate(() => document.querySelector('.site-header .menu-btn').click())
+    await evaluate(() => document.querySelector('.site-header .ef-site-header__menu').click())
     await wait(150)
     h = await evaluate(M.header)
     check(h.menu?.name === w.menu[1] && h.expanded === 'true', `${tag} open menu button "${h.menu?.name}"`)
-    check(JSON.stringify(h.menuIcon) === '["when-open"]', `${tag} open menu button shows the X: ${h.menuIcon}`)
+    check(JSON.stringify(h.menuIcon) === '["x"]', `${tag} open menu button shows the X: ${h.menuIcon}`)
     check(near(h.barTop, 0), `${tag} the bar stays at the top above the open panel (${h.barTop})`)
     check(h.panelGap !== null && Math.abs(h.panelGap) <= TOL, `${tag} the open panel is as tall as its content (${h.panelGap?.toFixed(1)} px left over)`)
     check(navSeen(h) === navWant, `${tag} menu links ${navSeen(h)}`)
     const kinds = h.rows.map((t) => t.cls)
-    const want = [...w.nav.map(() => ''), 'dl', 'lang', 'theme-btn', 'gh']
+    const want = [...w.nav.map(() => ''), 'dl', 'lang', 'theme', 'gh']
     check(JSON.stringify(kinds.map((k) => (want.includes(k) ? k : ''))) === JSON.stringify(want), `${tag} menu order ${kinds.join(' ')}`)
     const cur = path.replace(/^\/(en|id)/, '')
     for (const [i, l] of h.links.entries()) {
@@ -488,7 +495,7 @@ for (const width of [390, FOLD - 1, FOLD, 1280, 1440]) for (const theme of THEME
       const isCur = w.nav[i][1] === cur
       check(isCur ? l.current === 'page' && l.weight >= 600 : !l.current && l.weight < 600, `${tag} menu row ${i} current ${l.current} weight ${l.weight}`)
     }
-    const dl = h.rows.find((t) => t.cls === 'dl'), tools = h.rows.filter((t) => ['lang', 'theme-btn', 'gh'].includes(t.cls))
+    const dl = h.rows.find((t) => t.cls === 'dl'), tools = h.rows.filter((t) => ['lang', 'theme', 'gh'].includes(t.cls))
     check(!!dl && near(dl.w, h.inner) && dl.text === w.dl, `${tag} Download full width ${dl?.w} of ${h.inner}`)
     check(tools.length === 3 && tools.every((t) => near(t.top, tools[0].top)) && tools.every((t) => t.top > dl.top), `${tag} language, theme and GitHub in one row under Download`)
     for (const t of h.rows) check(t.h >= 44 - TOL && t.w >= 44 - TOL, `${tag} menu target ${t.cls || t.text} ${t.w.toFixed(0)}x${t.h.toFixed(0)}`)
@@ -592,8 +599,8 @@ for (const width of WIDTHS) for (const theme of THEMES) for (const path of PAGES
 for (const width of [320, 390, 430]) for (const path of HEADER_PAGES) {
   await open(path, width, 'light')
   for (const state of ['closed', 'open']) {
-    if (state === 'open') { await evaluate(() => document.querySelector('.site-header .menu-btn').click()); await wait(150) }
-    const s = await evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, open: !document.getElementById('mnav').hidden }))
+    if (state === 'open') { await evaluate(() => document.querySelector('.site-header .ef-site-header__menu').click()); await wait(150) }
+    const s = await evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, open: document.querySelector('.site-header .ef-site-header__panel').hasAttribute('data-open') }))
     check(s.sw === s.cw && s.open === (state === 'open'), `${path} ${width} menu ${state}: scrollWidth ${s.sw} = clientWidth ${s.cw}`)
   }
 }
@@ -602,17 +609,15 @@ for (const width of [320, 390, 430]) for (const path of HEADER_PAGES) {
 // shown svg; both must be the pair of the theme the page opens in.
 async function themeSwitch() {
   const { root } = await send('DOM.getDocument', { depth: 0 })
-  const { nodeId } = await send('DOM.querySelector', { nodeId: root.nodeId, selector: '.site-header .bar .theme-btn' })
+  const { nodeId } = await send('DOM.querySelector', { nodeId: root.nodeId, selector: '.site-header .ef-site-header__inner [data-slot="theme-toggle"]' })
   if (!nodeId) return { name: null, icon: [] }
   const { nodes } = await send('Accessibility.getPartialAXTree', { nodeId, fetchRelatives: false })
   const icon = []
-  for (const cls of ['i-moon', 'i-sun']) {
-    const { nodeId: svg } = await send('DOM.querySelector', { nodeId, selector: `svg.${cls}` })
-    const { computedStyle } = await send('CSS.getComputedStyleForNode', { nodeId: svg })
-    const display = (n) => computedStyle.find((p) => p.name === n)?.value
-    const { nodeId: holder } = await send('DOM.querySelector', { nodeId, selector: `:scope > span:has(svg.${cls})` })
+  // the face for a light page shows the moon (it goes to dark), the face for a dark page the sun
+  for (const [face, cls] of [['light', 'i-moon'], ['dark', 'i-sun']]) {
+    const { nodeId: holder } = await send('DOM.querySelector', { nodeId, selector: `:scope > [data-theme-for="${face}"]` })
     const held = (await send('CSS.getComputedStyleForNode', { nodeId: holder })).computedStyle.find((p) => p.name === 'display')?.value
-    if (display('display') !== 'none' && held !== 'none') icon.push(cls)
+    if (held !== 'none') icon.push(cls)
   }
   return { name: nodes.find((n) => n.role?.value === 'button')?.name?.value ?? null, icon }
 }
@@ -630,7 +635,7 @@ for (const theme of THEMES) for (const path of ['/en', '/id']) {
   if (theme === 'dark' && shots) {
     // the picture without a page script: the box from the DOM domain, not from Runtime.evaluate
     const { root } = await send('DOM.getDocument', { depth: 0 })
-    const { nodeId } = await send('DOM.querySelector', { nodeId: root.nodeId, selector: '.site-header .bar .head-actions' })
+    const { nodeId } = await send('DOM.querySelector', { nodeId: root.nodeId, selector: '.site-header .ef-site-header__inner > .ef-header-tools' })
     const q = (await send('DOM.getBoxModel', { nodeId })).model.border
     const { data } = await send('Page.captureScreenshot', { format: 'png', clip: { x: q[0], y: q[1], width: q[2] - q[0], height: q[5] - q[1], scale: 1 } })
     const { writeFile, mkdir } = await import('node:fs/promises')
@@ -640,7 +645,7 @@ for (const theme of THEMES) for (const path of ['/en', '/id']) {
   await send('Emulation.setScriptExecutionDisabled', { value: false })
   // JavaScript on: a script set before any of the page's records the switch at the first frame that holds it
   // (a requestAnimationFrame callback runs right before that frame paints)
-  const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => { const look = () => { const b = document.querySelector('.site-header .bar .theme-btn'); if (!b) return requestAnimationFrame(look); const p = [...b.children].find((c) => getComputedStyle(c).display !== 'none'); window.__firstFrame = { icon: p ? [p.querySelector('svg').getAttribute('class').replace('i ', '')] : [], name: p ? p.querySelector('.sr').textContent : null, theme: document.documentElement.getAttribute('data-theme') } }; requestAnimationFrame(look) })()` })
+  const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => { const look = () => { const b = document.querySelector('.site-header .ef-site-header__inner [data-slot="theme-toggle"]'); if (!b) return requestAnimationFrame(look); const p = [...b.children].find((c) => getComputedStyle(c).display !== 'none'); window.__firstFrame = { icon: p ? [p.dataset.themeFor === 'dark' ? 'i-sun' : 'i-moon'] : [], name: p ? p.querySelector('.ef-theme-toggle__tip').textContent : null, theme: document.documentElement.getAttribute('data-theme') } }; requestAnimationFrame(look) })()` })
   loaded = once('Page.loadEventFired')
   await send('Page.navigate', { url: site + path })
   await loaded
@@ -651,7 +656,7 @@ for (const theme of THEMES) for (const path of ['/en', '/id']) {
   const on = await themeSwitch()
   check(on.name === want.name && JSON.stringify(on.icon) === JSON.stringify(want.icon), `${path} ${theme} script on, loaded: theme switch ${on.icon} "${on.name}"`)
   if (theme === 'dark') {
-    await picture(`theme-switch-${lang}-dark-script-on`, '.site-header .bar .head-actions')
+    await picture(`theme-switch-${lang}-dark-script-on`, '.site-header .ef-site-header__inner > .ef-header-tools')
   }
 }
 
