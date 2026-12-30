@@ -458,7 +458,7 @@ export const copy: Record<Locale, Dictionary> = {
       },
       after: {
         title: 'After the install',
-        lede: "`cuwan doctor` shows the Cuwan folder, `~/.cuwan`. Once the first command saves something there, such as `cuwan secret set`, it also opens the encrypted file in that folder, checks the key that seals it and reads each exchange's clock. Then add a key that cannot withdraw.",
+        lede: "`cuwan doctor` shows the Cuwan folder, `~/.cuwan` or `CUWAN_HOME` when set. Once the first command saves something there, such as `cuwan secret set`, it also opens the encrypted file in that folder, checks the key that seals it and reads each exchange's clock. Then add a key that cannot withdraw.",
         version: {
           title: 'Check the install',
           body: `\`cuwan version\` prints the version, ${RELEASE_VERSION}. If the terminal says the command is not found, the install script printed an \`export PATH=...\` line for the folder it used: run it, and add it to your shell's startup file, such as \`~/.zshrc\`.`,
@@ -848,10 +848,10 @@ export const copy: Record<Locale, Dictionary> = {
       },
       after: {
         title: 'Setelah pemasangan',
-        lede: '`cuwan doctor` menampilkan folder Cuwan, `~/.cuwan`. Setelah perintah pertama menyimpan sesuatu di sana, misalnya `cuwan secret set`, doctor juga membuka file terenkripsi di folder itu, memeriksa kunci penyegelnya, dan membaca jam tiap bursa. Lalu tambahkan kunci yang tidak bisa menarik dana.',
+        lede: '`cuwan doctor` menampilkan folder Cuwan, `~/.cuwan` atau `CUWAN_HOME` jika diatur. Setelah perintah pertama menyimpan sesuatu di sana, seperti `cuwan secret set`, doctor juga membuka file terenkripsi di folder itu, memeriksa kunci penyegelnya, dan membaca jam tiap bursa. Lalu tambahkan kunci yang tidak bisa menarik dana.',
         version: {
           title: 'Periksa pemasangan',
-          body: `\`cuwan version\` mencetak versinya, ${RELEASE_VERSION}. Jika terminal menyebut perintahnya tidak ditemukan, skrip pemasangan sudah mencetak baris \`export PATH=...\` untuk folder yang dipakainya: jalankan baris itu, lalu tambahkan ke file awal shell Anda, misalnya \`~/.zshrc\`.`,
+          body: `\`cuwan version\` mencetak versinya, ${RELEASE_VERSION}. Jika terminal menyebut perintahnya tidak ditemukan, skrip pemasangan sudah mencetak baris \`export PATH=...\` untuk folder yang dipakainya: jalankan baris itu, lalu tambahkan ke file awal shell Anda, seperti \`~/.zshrc\`.`,
         },
         check: 'Periksa komputer ini',
         key: 'Simpan kunci bursa Anda',

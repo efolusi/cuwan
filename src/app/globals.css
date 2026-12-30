@@ -118,9 +118,6 @@
 /* A control that waits for the script keeps its box, so nothing moves when it shows. */
 .cpy[hidden]{display:inline-flex!important;visibility:hidden}
 .cw-word{white-space:nowrap}
-/* Inline code of several words breaks between them (each word keeps .cw-word's nowrap), so a command in a
-   sentence stays inside its box at 500 px. */
-.cw-code-inline{white-space:normal}
 html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-size-adjust:100%;scroll-padding-top:calc(var(--header-h) + 16px)}
 html,body{overflow-x:clip}
 body{background:var(--surface-page);color:var(--text-primary);font:var(--weight-regular) var(--text-lg)/var(--leading-normal) var(--font-sans)}
@@ -147,6 +144,9 @@ code,.mono{font-family:var(--font-mono)}
 .t-label{font-size:var(--text-sm);line-height:1.4;font-weight:var(--weight-semibold);color:var(--text-muted)}
 .t-num{font-variant-numeric:tabular-nums}
 p code,li code,td code,.t-small code{font-size:.9em;padding:1px 6px;border-radius:var(--radius-xs);background:var(--surface-sunken);border:1px solid var(--border-default);color:var(--text-primary);white-space:nowrap}
+/* Inline code of several words breaks between them (each word keeps .cw-word's nowrap), so a command in a
+   sentence stays inside its box at 500 px. Same weight as the rule above and after it, so it wins in captions too. */
+code.cw-code-inline{white-space:normal}
 .band p code,.band li code{background:var(--band-raised);border-color:var(--band-edge);color:var(--band-ink)}
 .link{color:var(--cw-ink);font-weight:var(--weight-semibold);text-decoration:underline;text-decoration-thickness:from-font;text-underline-offset:3px;text-decoration-color:var(--cw-subtle-edge);transition:text-decoration-color var(--dur-fast)}
 @media (hover:hover){.link:hover{text-decoration-color:currentColor}}
@@ -562,9 +562,9 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--text-md)}
 /* The sign that the table scrolls: shown while the table is wider than its box, hidden once all six columns fit. */
 .vs-hint{display:flex;align-items:center;gap:var(--space-2);margin-top:var(--space-2);color:var(--text-muted)}
 .vs-hint svg{width:16px;height:16px;flex:none}
-/* From a 1160 px page the box is at least 1128 px wide: the six project columns share it after the 128 px row
+/* From a 1200 px page the box is at least 1128 px wide inside its 1 px borders, also with a 17 px page scrollbar: the six project columns share it after the 128 px row
    headings, so the sixth column is whole at 1440 and nothing scrolls. */
-@media (min-width:1160px){.vs-table th,.vs-table td{width:auto}.vs-hint{display:none}}
+@media (min-width:1200px){.vs-table th,.vs-table td{width:auto}.vs-hint{display:none}}
 .vs-text{display:block}
 .vs-soon{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
 /* a chip after running text stands at least --space-4 below it (owner's detail 2, 2026-12-26) */

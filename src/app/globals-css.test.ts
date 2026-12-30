@@ -385,17 +385,22 @@ describe('the compare table', () => {
 })
 
 describe('long code and the wide table at the widths of the newcomer walk', () => {
-  it('fits all six columns of the compare table from a 1160 px page, and shows the scroll sign below that', () => {
-    const wide = media('(min-width:1160px)')
+  it('fits all six columns of the compare table from its breakpoint, and shows the scroll sign below that', () => {
+    const at = Number(/@media \(min-width:(\d+)px\)\{\.vs-table th,\.vs-table td\{width:auto\}/.exec(css)?.[1])
+    const wide = media(`(min-width:${at}px)`)
     expect(wide).toMatch(/\.vs-table th,\.vs-table td\{width:auto\}/)
     expect(wide).toMatch(/\.vs-hint\{display:none\}/)
-    // 1160 - 32 of gutter = 1128, the table's min-width: no scroll from there on.
-    expect(css).toMatch(/\.vs-table\{[^}]*min-width:1128px/)
-    expect(1160 - 32).toBe(1128)
+    // The box inside the page gutter (32), its own borders and a classic page scrollbar (17) must hold the table's min-width.
+    const min = Number(/\.vs-table\{[^}]*min-width:(\d+)px/.exec(css)?.[1])
+    const border = Number(/border:(\d+)px/.exec(rule('.vs-scroll'))?.[1])
+    expect(border).toBe(1)
+    expect(at - 32 - 2 * border - 17).toBeGreaterThanOrEqual(min)
     expect(rule('.vs-hint')).toMatch(/display:flex/)
   })
   it('breaks inline code between its words, so a command in a sentence stays inside the page at 500 px', () => {
-    expect(rule('.cw-code-inline')).toMatch(/white-space:normal/)
+    expect(rule('code.cw-code-inline')).toMatch(/white-space:normal/)
+    // after the nowrap rule for code in small text, which has the same weight
+    expect(css.indexOf('code.cw-code-inline{')).toBeGreaterThan(css.indexOf('.t-small code{'))
     expect(rule('.cw-word')).toMatch(/white-space:nowrap/)
   })
   it('wraps a command block on a phone, so no comment is cut at the right edge', () => {
