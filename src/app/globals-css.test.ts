@@ -242,6 +242,13 @@ describe('the focus ring', () => {
   })
 })
 
+describe('the note that a link leads to English', () => {
+  it('takes the quiet colour of the ground it stands on, also on the dark band', () => {
+    expect(rule('.in-en')).toMatch(/color:var\(--text-secondary\)/)
+    expect(rule('.band .in-en')).toMatch(/color:var\(--band-muted\)/)
+  })
+})
+
 describe('inline code', () => {
   it('never breaks inside a word, so a flag is not cut at its hyphen', () => {
     expect(rule('.cw-word')).toMatch(/white-space:\s*nowrap/)

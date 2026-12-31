@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import axe from 'axe-core'
 import { describe, expect, it } from 'vitest'
 // @ts-ignore -- a plain Node script; its types come from its JSDoc.
-import { AXE_TAGS, findings } from '../scripts/axe-check.mjs'
+import { AXE_TAGS, findings, KNOWN } from '../scripts/axe-check.mjs'
 
 const violation = (id: string, impact: string) => ({ id, impact, help: 'help', nodes: ['main > p'], why: 'why' })
 
@@ -27,6 +27,16 @@ describe('the rules of the accessibility check', () => {
     expect(failed[0]).toContain('main > p')
     expect(noted).toHaveLength(3)
     expect(noted[2]).toBe('could not decide: color-contrast')
+  })
+
+  it('let one known result of the language button through, only there and only with the Meridian that has it', () => {
+    const language = '.ef-header-tools > .ef-header-tools__language[data-slot="header-language"]'
+    const result = (id: string, nodes: string[]) => findings({ passed: 9, violations: [{ ...violation(id, 'serious'), nodes }], unsure: [] })
+    expect(result('label-content-name-mismatch', [language])).toMatchObject({ failed: [], noted: [expect.stringContaining('label-content-name-mismatch')] })
+    expect(result('label-content-name-mismatch', [language, 'main > a']).failed).toHaveLength(1)
+    expect(result('label-content-name-mismatch', [`${language} > a`]).failed).toHaveLength(1)
+    expect(result('color-contrast', [language]).failed).toHaveLength(1)
+    expect(JSON.parse(readFileSync('package.json', 'utf8')).dependencies['@efolusi/meridian'], 'another Meridian: remove KNOWN').toBe(KNOWN.meridian)
   })
 
   it('run in the look check on every page, in both themes, at each width', () => {

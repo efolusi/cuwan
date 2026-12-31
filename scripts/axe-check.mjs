@@ -9,6 +9,12 @@ export const AXE_SOURCE = readFileSync(createRequire(import.meta.url).resolve('a
 /** WCAG 2.0, 2.1 and 2.2, levels A and AA. */
 export const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 const FAILING = ['serious', 'critical']
+/**
+ * One result that is printed and does not fail. axe-core leaves out text in parentheses when it compares a name with
+ * the text on the control, so it does not see that "Bahasa Indonesia (ID)" holds the "ID" on the language button.
+ * Meridian 2.22 names it "ID, Bahasa Indonesia": remove this with that upgrade (src/axe-check.test.ts asks for it).
+ */
+export const KNOWN = { rule: 'label-content-name-mismatch', part: '.ef-header-tools__language', meridian: '2.21.0' }
 
 /**
  * @typedef {{ id: string, impact: string | null, help: string, nodes: string[], why: string }} Violation
@@ -35,7 +41,8 @@ export const runAxe = async (tags) => {
  */
 export function findings({ violations, unsure }) {
   const line = (v) => `[${v.impact}] ${v.id}: ${v.help}; ${v.nodes.length} element(s): ${v.nodes.slice(0, 5).join(', ')}; ${v.why}`
-  const fails = (v) => FAILING.includes(v.impact)
+  const known = (v) => v.id === KNOWN.rule && v.nodes.every((node) => node.split(' > ').at(-1).startsWith(KNOWN.part))
+  const fails = (v) => FAILING.includes(v.impact) && !known(v)
   return {
     failed: violations.filter(fails).map(line),
     noted: [...violations.filter((v) => !fails(v)).map(line), ...(unsure.length ? [`could not decide: ${unsure.join(', ')}`] : [])],
