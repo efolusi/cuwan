@@ -586,6 +586,14 @@ describe('the numbers on the page', () => {
     }
   })
 
+  it.skipIf(!have)('match where the Go source asks for a live start', () => {
+    const confirm = source('internal/cli/cli.go')
+    expect(confirm).toMatch(/if goos == "darwin" \{\s*allowed, err := askInWindow\(question, yes\)/)
+    expect(confirm).toContain('if line == "y" || line == "yes" {')
+    expect(source('internal/cli/window.go')).toContain('default button "Cancel"')
+    expect(source('internal/cli/run.go')).toContain('startQuestion(l, shown, price), "Start")')
+  })
+
   // Only the CI step that checks the command line out sets CUWAN_REQUIRE_CLI. The Deploy workflow
   // and CI's deploy-like step run the same tests with no checkout, so they are not asked for one.
   it.runIf(process.env.CUWAN_REQUIRE_CLI === '1')('has the command line checked out in CI, so the tests above do not skip', () => {
@@ -626,8 +634,9 @@ describe('the CI step that checks out the command line', () => {
 
 // Claims about what a command prints and what it asks. Each is what the code does at CHECKED_COMMIT:
 // a dry run prints one line at a terminal and the list of orders as JSON (internal/cli/run.go
-// dryRun, internal/out/out.go Print); a live start asks the person at the terminal, `--yes` skips
-// the question, and an agent is told only by CUWAN_AGENT=1 or output that is not a terminal
+// dryRun, internal/out/out.go Print); a live start asks the person in a window on macOS and at
+// the terminal on Linux, no flag skips the question, and an agent is told only by CUWAN_AGENT=1 or
+// output that is not a terminal
 // (internal/cli/cli.go confirm, internal/out/out.go Agent).
 describe('what a dry run and a live start do', () => {
   it.each(LOCALES)('names the way to get the list of orders (%s)', (lang) => {
@@ -663,6 +672,60 @@ describe('what a dry run and a live start do', () => {
     const cannot = copy[lang].riskPage.sections[RISK.cannot].body
     expect(cannot).toContain('`--flatten`')
     expect(cannot).toMatch(/nothing is watching|tidak ada yang mengawasi/)
+  })
+
+  it.each(LOCALES)('says where a live start asks, per system, the same on the home page and the risk page (%s)', (lang) => {
+    // `confirm` (internal/cli/cli.go): a window on macOS, the terminal on Linux.
+    const { mac, linux } = copy[lang].home.approve
+    const before = copy[lang].riskPage.sections[RISK.before].body
+    const parts = {
+      en: {
+        mac: 'On macOS, a live start asks you in a window of its own: Cancel is the default, and Start starts the bot.',
+        linux: 'On Linux, it asks at your terminal, and `y` or `yes` starts the bot.',
+        window: /window of its own/,
+        old: /a live start asks a question at your terminal/,
+      },
+      id: {
+        mac: 'Di macOS, Cuwan meminta persetujuan Anda di jendela tersendiri: Cancel adalah pilihan bawaan, dan Start memulai bot.',
+        linux: 'Di Linux, pertanyaannya muncul di terminal Anda, dan `y` atau `yes` memulai bot.',
+        window: /jendela tersendiri/i,
+        old: /diawali pertanyaan di terminal Anda/,
+      },
+    }[lang]
+    expect(before).toContain(parts.mac)
+    expect(before).toContain(parts.linux)
+    expect(mac.body).toMatch(parts.window)
+    expect(linux.body).toContain('terminal')
+    // No page gives the terminal as the one place for every system.
+    for (const [path, text] of own(lang)) expect(text, path).not.toMatch(parts.old)
+  })
+
+  it.each(LOCALES)('says what a person can do about a computer that sleeps (%s)', (lang) => {
+    const parts = {
+      en: [
+        'Keep the computer awake while a bot runs, or stop the bot before the computer sleeps: `cuwan run stop btc-grid` cancels its orders, and with `--flatten` it also closes the bot\'s own position.',
+        "On macOS, `caffeinate -i` in a second terminal keeps an idle Mac awake until you end it; closing a laptop's lid can still put it to sleep.",
+      ],
+      id: [
+        'Jaga agar komputer tidak tidur selama bot berjalan, atau hentikan bot sebelum komputer tidur: `cuwan run stop btc-grid` membatalkan ordernya, dan dengan `--flatten` juga menutup posisi milik bot itu.',
+        'Di macOS, `caffeinate -i` di terminal kedua membuat Mac yang sedang tidak dipakai tetap bangun sampai Anda menghentikannya; menutup layar laptop tetap bisa membuatnya tidur.',
+      ],
+    }
+    for (const part of parts[lang]) expect(copy[lang].riskPage.sections[RISK.terminal].body).toContain(part)
+  })
+
+  it.each(LOCALES)('gives the spot stop of the home page as the default, with the exit modes that change it (%s)', (lang) => {
+    // `guard` (internal/live/guard.go) sells below 5% of the range as it stands; `exits` (exits.go) sells
+    // at once with `stop` and moves the range with `trail`.
+    const body = copy[lang].home.guards.spot.body
+    const parts = {
+      en: ['By default, a spot bot sells', 'more than 5% below its range', '`stop` sells as soon as the price leaves the range', 'the 5% is counted from the moved range'],
+      id: ['Jika `--on-exit` tidak diatur, bot spot menjual', 'lebih dari 5% di bawah rentangnya', '`stop` menjual segera setelah harga keluar dari rentang', '5% dihitung dari rentang yang sudah bergeser'],
+    }
+    for (const part of parts[lang]) expect(body).toContain(part)
+    for (const word of ['`--on-exit`', '`stop`', '`trail`']) expect(body).toContain(word)
+    // The guard stops the bot (Flatten sets "stopped"); "halted" is another state.
+    expect(body).not.toMatch(/\bhalt|terhenti/)
   })
 
   // The exit modes of `--on-exit` (internal/live/exits.go, internal/cli/bot.go). The 5% drop is the guard,

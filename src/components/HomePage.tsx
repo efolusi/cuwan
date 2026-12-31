@@ -518,7 +518,9 @@ function Guards({ t }: { t: Dictionary }) {
             </span>
             <p className="big">5%</p>
             <h3 className="t-h4">{g.spot.title}</h3>
-            <p className="t-small">{g.spot.body}</p>
+            <p className="t-small">
+              <Inline text={g.spot.body} />
+            </p>
           </div>
           <div className="card tbl-card">
             <div className="tbl-wrap">
