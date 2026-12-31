@@ -41,7 +41,7 @@ describe('/llms-full.txt', () => {
     for (const lang of LOCALES) {
       const t = copy[lang]
       for (const s of [t.home.title, t.home.lede, t.home.grid.points[0].body, t.home.faq.items[0].title, t.download.notice, t.download.ways.title, t.docs.first.title,
-        t.pricing.licence.body, t.soon.hosted.name, t.riskPage.sections[0].title, COMPARE[lang].other.items[0].lead, COMPARE[lang].caption,
+        t.pricing.licence.body, t.soon.hosted.name, t.riskPage.sections[0].title, t.home.guards.spot.body, t.riskPage.sections[5].body, t.riskPage.sections[10].body, COMPARE[lang].other.items[0].lead, COMPARE[lang].caption,
         LEGAL[lang].terms.sections[0].head, LEGAL[lang].privacy.title]) expect(text).toContain(s)
       expect(text).not.toContain(t.home.install.copy.done)
       // Link and button words are controls on the page, never text of their own.
