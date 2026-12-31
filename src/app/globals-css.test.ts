@@ -95,6 +95,13 @@ describe('the Meridian stylesheets the site loads', () => {
     expect(css).toMatch(/^\.sec-head \.actions,\.split>\.r>p\+\.actions\{margin-top:var\(--space-6\)\}$/m)
   })
 
+  it('keeps the paragraph after a list of points as far from it as the risk line from the facts', () => {
+    expect(rule('.points+.t-body')).toBe('margin-top:var(--space-6)')
+    expect(rule('.risk-line')).toMatch(/(?:^|;)margin-top:var\(--space-6\)(?:;|$)/)
+    // The rule holds only while the paragraph follows the list directly.
+    expect(readFileSync('src/components/HomePage.tsx', 'utf8')).toMatch(/<\/ul>\s*<p className="t-body">\s*<Inline text=\{h\.grid\.read\} \/>/)
+  })
+
   it('ends the card of the paid plan at its content, not at the height of the free one', () => {
     expect(css).toMatch(/\.plans \.later\{grid-column:span 7;align-self:start\}/)
   })
@@ -232,6 +239,13 @@ describe('the focus ring', () => {
     expect(rule(':root')).toMatch(/--focus-ring-color:var\(--success-600\)/)
     expect(rule('.band')).toMatch(/--focus-ring-color:var\(--band-accent\)/)
     expect(rule('.quiet,.term')).toMatch(/--focus-ring-color:var\(--code-green\)/)
+  })
+})
+
+describe('the note that a link leads to English', () => {
+  it('takes the quiet colour of the ground it stands on, also on the dark band', () => {
+    expect(rule('.in-en')).toMatch(/color:var\(--text-secondary\)/)
+    expect(rule('.band .in-en')).toMatch(/color:var\(--band-muted\)/)
   })
 })
 

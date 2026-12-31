@@ -81,9 +81,18 @@ pnpm preview    # OpenNext + wrangler, the way Cloudflare runs it
 CI checks out `sgnd/cuwan` at the commit the risk page names (`CHECKED_COMMIT` in `src/lib/copy.ts`) and sets that variable.
 To check the page against a newer command line, change `CHECKED_COMMIT` and the `ref` of that step in `.github/workflows/ci.yml` together: a test fails when they differ.
 
+## Look and accessibility
+
+CI serves the build and runs `scripts/check-look.mjs` in a pinned headless Chrome: the measured look rules, a keyboard
+walk of the header, and axe-core on every page under `/en` and `/id`, light and dark, at 390 and 1280 px. A violation
+of impact `serious` or `critical` under WCAG 2.0, 2.1 or 2.2 A and AA fails the job; `moderate` and `minor` ones are
+printed (`scripts/axe-check.mjs`). An automatic check finds only part of the problems, so the keyboard and screen reader
+walks by hand still apply.
+
 ## Security headers and health
 
-Every response of the Worker carries the headers in `next.config.ts`: a Content-Security-Policy, HSTS, `nosniff`,
+Every response carries the headers in `src/lib/security-headers.ts`, the static files (`public/_headers`) and the
+redirects (`worker.ts`) too: a Content-Security-Policy, HSTS, `nosniff`,
 a referrer policy, a permissions policy, frame protection and a cross-origin opener policy.
 The policy allows only what the pages load: their own scripts, styles, fonts and favicon, and, because every page is
 prerendered and cannot carry a nonce, the inline data scripts Next writes into it. A page that needs more fails
@@ -91,15 +100,16 @@ prerendered and cannot carry a nonce, the inline data scripts Next writes into i
 
 `pnpm run check:build` reads a build, not the source: after `pnpm run build` it checks the `.next` output, and after
 `opennextjs-cloudflare build` it checks the Worker bundle with `CUWAN_BUILD_DIR=.open-next pnpm run check:build`.
-It fails when the headers did not reach the routes manifest, when a page needs something the policy forbids, or when a
-route other than `/healthz` is rendered on demand.
+CI runs it on both. It fails when the headers did not reach the routes manifest, when a page needs something the policy
+forbids, when a route other than `/healthz` is rendered on demand, or when `/en` or `/id` loads more than 115 kB of
+script first (gzipped, the First Load JS that `next build` prints).
 
 `GET /healthz` answers `{"ok":true,"release":"<commit>"}` and is never cached. The commit is `GITHUB_SHA`, inlined at
 build time (`dev` for a build outside CI). After a deploy, compare it with the commit of the tag.
 
 ## Deploy
 
-`.github/workflows/deploy.yml` deploys from a `v*` tag on `main`, with the `CLOUDFLARE_API_TOKEN` secret and the
+The version of the site is its tag; `package.json` names none. `.github/workflows/deploy.yml` deploys from a `v*` tag on `main`, with the `CLOUDFLARE_API_TOKEN` secret and the
 `CLOUDFLARE_ACCOUNT_ID` variable of the `production` environment. Every change reaches `main` through a pull request.
 
 A deploy never goes backwards. Before it deploys, the workflow reads the commit live now from `/healthz` and runs

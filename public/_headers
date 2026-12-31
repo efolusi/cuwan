@@ -1,5 +1,15 @@
 # Read by Workers static assets (OpenNext copies public/ into .open-next/assets); not served as a file.
+# Every static file carries the security headers of the pages (SECURITY_HEADERS in src/lib/security-headers.ts).
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; script-src-attr 'none'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Cross-Origin-Opener-Policy: same-origin
+
 # Files under /_next/static carry a hash or the build id in their names, so a browser keeps them a year
-# (STATIC_CACHE_CONTROL in src/lib/page-cache.ts). No other path belongs here: its name does not change.
+# (STATIC_CACHE_CONTROL in src/lib/page-cache.ts). No other path gets a cache rule here: its name does not change.
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable

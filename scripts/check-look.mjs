@@ -3,6 +3,7 @@
 // browser against a running site. It starts its own headless Chrome (--use-mock-keychain --password-store=basic, --hide-scrollbars,
 // the real HOME, a --user-data-dir from mktemp that it removes at the end) and drives it over the DevTools protocol
 // with the WebSocket Node has built in. No test library.
+// The same Chrome runs the automatic accessibility check (axe-core, scripts/axe-check.mjs) on every page.
 //
 //   node scripts/check-look.mjs <site> [picture folder]
 //
@@ -11,12 +12,13 @@
 // header standard also at 1440 and on the legal pages). Each
 // measurement is printed against its rule; any miss, a page that does not answer, or a page where an item it must
 // have is missing (the scene links, the plan table, the FAQ) makes the exit code 1. With a picture folder it saves
-// the header, home #faq, the pictures and the plan table.
+// the header, home #faq and #grid, the pictures and the plan table.
 import { spawn } from 'node:child_process'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { inflateSync } from 'node:zlib'
+import { AXE_SOURCE, AXE_TAGS, findings, runAxe } from './axe-check.mjs'
 
 const [site, shots] = process.argv.slice(2)
 if (!site) {
@@ -25,6 +27,7 @@ if (!site) {
 }
 const ALL_PAGES = ['/en', '/id', '/en/download', '/id/download', '/en/docs', '/id/docs', '/en/pricing', '/id/pricing', '/en/compare', '/id/compare', '/en/risk', '/id/risk']
 const PAGES = process.env.LOOK_PAGES ? process.env.LOOK_PAGES.split(',') : ALL_PAGES
+const HEADER_PAGES = process.env.LOOK_PAGES ? PAGES : [...PAGES, '/en/privacy', '/id/privacy', '/en/terms', '/id/terms']
 const WIDTHS = process.env.LOOK_WIDTHS ? process.env.LOOK_WIDTHS.split(',').map(Number) : [390, 1280]
 const THEMES = ['light', 'dark']
 const TOL = 1
@@ -37,7 +40,7 @@ const MUST = {
 const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms))
 
-for (const path of PAGES) {
+for (const path of HEADER_PAGES) {
   const res = await fetch(site + path).catch((e) => ({ ok: false, status: e.cause?.code ?? e.message }))
   if (!res.ok) {
     console.error(`the site does not answer: ${site}${path} gave ${res.status}`)
@@ -332,7 +335,6 @@ function png(buf) {
   }
   return { width, height, at: (x, y) => [...out.subarray(y * stride + x * ch, y * stride + x * ch + 3)] }
 }
-const HEADER_PAGES = process.env.LOOK_PAGES ? PAGES : [...PAGES, '/en/privacy', '/id/privacy', '/en/terms', '/id/terms']
 const WORDS = {
   en: { nav: [['Product', ''], ['Pricing', '/pricing'], ['Compare', '/compare'], ['Docs', '/docs']], lang: ['ID', 'Bahasa Indonesia (ID)', 'Bahasa Indonesia'], theme: { light: 'Switch to dark theme', dark: 'Switch to light theme' }, dl: 'Download', menu: ['Open menu', 'Close menu'], skip: 'Skip to content' },
   id: { nav: [['Produk', ''], ['Harga', '/pricing'], ['Perbandingan', '/compare'], ['Dokumentasi', '/docs']], lang: ['EN', 'English (EN)', 'English'], theme: { light: 'Ganti ke tema gelap', dark: 'Ganti ke tema terang' }, dl: 'Unduh', menu: ['Buka menu', 'Tutup menu'], skip: 'Lewati ke konten' },
@@ -541,6 +543,7 @@ for (const width of WIDTHS) for (const theme of THEMES) for (const path of PAGES
     const name = `${path.slice(1)}-${width}-${theme}`
     await picture(`header-${name}`, '.site-header')
     await picture(`faq-${name}`, '#faq')
+    await picture(`grid-${name}`, '#grid')
     let i = 0
     for (const sel of ['.hero .stage', '#keys .stage, section:has(svg.iso) .stage']) await picture(`scene-${name}-${++i}`, sel)
   }
@@ -592,6 +595,23 @@ for (const width of WIDTHS) for (const theme of THEMES) for (const path of PAGES
   if (path.endsWith('/compare') && width >= 1280) await picture(`hero-art-${path.slice(1).replace('/', '-')}-${width}-${theme}`, '.page-hero .stage')
   if (path.endsWith('/pricing')) await picture(`table-${path.slice(1).replace('/', '-')}-${width}-${theme}`, '.compare')
   if (path.endsWith('/download')) await picture(`scene-${path.slice(1).replace('/', '-')}-${width}-${theme}`, '.page-hero .art, .art')
+}
+
+// The automatic accessibility check: axe-core on every page, the legal pages too, in both themes at each width. It finds
+// only part of the problems; the keyboard and screen reader walks still apply. A `serious` or `critical` violation is
+// a miss; the rest is printed. axe runs through the DevTools protocol, so the site's policy stays as it is.
+for (const width of WIDTHS) for (const theme of THEMES) for (const path of HEADER_PAGES) {
+  await open(path, width, theme)
+  const tag = `${path} ${width} ${theme} axe`
+  const at = await evaluate(() => location.pathname)
+  check(at === path, `${tag}: read ${at}`)
+  const shown = await evaluate(() => document.documentElement.getAttribute('data-theme'))
+  await send('Runtime.evaluate', { expression: `${AXE_SOURCE};0` })
+  const result = await evaluate(runAxe, AXE_TAGS)
+  const { failed, noted } = findings(result)
+  check(shown === theme && result.passed > 0, `${tag}: ran in the ${shown} theme, ${result.passed} rules passed`)
+  for (const text of failed) check(false, `${tag} ${text}`)
+  for (const text of noted) lines.push(`info ${tag} ${text}`)
 }
 
 // No sideways scroll: on every page at 320, 390 and 430 px, with the menu closed and open, the page is no wider

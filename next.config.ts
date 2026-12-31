@@ -1,56 +1,6 @@
 import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare'
 import type { NextConfig } from 'next'
-
-/**
- * The Content-Security-Policy of the site, one value for every response.
- *
- * Every page is prerendered, so there is no request to mint a nonce for. Next writes its page data
- * into the page as inline scripts (`self.__next_f.push(...)`), and those need `'unsafe-inline'` in
- * `script-src`. What that costs is bounded: the site has no sign-in, no input that is written back
- * into a page, no request to an API and no cookie but the language choice, so an injected script
- * would have nothing to read and nowhere to send it. `script-src-attr 'none'` still refuses inline
- * event handlers, and nothing else is open: no framing, no other origin for scripts, styles,
- * fonts, images or requests, no plugin, no changed base address, no form sent elsewhere.
- *
- * What a page loads, and which directive lets it:
- * - scripts: the chunks under /_next/static (`'self'`) and Next's inline data scripts (`'unsafe-inline'`);
- * - styles: three stylesheets under /_next/static, linked, none inline (`style-src 'self'`);
- * - fonts: five woff2 files under /_next/static/media (`font-src 'self'`);
- * - images: the favicon, /icon.svg (`img-src 'self'`); the social cards are only named in <meta>;
- * - requests: none from the page itself; Next fetches page data from the same origin (`connect-src 'self'`).
- *
- * static.cloudflareinsights.com and cloudflareinsights.com belong to Cloudflare Web Analytics, which
- * is on: Cloudflare adds its beacon to the HTML, so both hosts must be allowed. The privacy notice names it
- * (src/lib/legal.test.ts).
- *
- * Tests pin every directive (src/next-config.test.ts) and fail when a page would need more than
- * this allows (src/csp.test.ts). `pnpm run check:build` reads the same policy from a build.
- */
-export const CONTENT_SECURITY_POLICY = [
-  "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com",
-  "script-src-attr 'none'",
-  "style-src 'self'",
-  "font-src 'self'",
-  "img-src 'self'",
-  "connect-src 'self' https://cloudflareinsights.com",
-  "frame-ancestors 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "object-src 'none'",
-].join('; ')
-
-/** Sent with every response the Next routing layer answers: pages, static files, the 404, /healthz. */
-export const SECURITY_HEADERS = [
-  { key: 'Content-Security-Policy', value: CONTENT_SECURITY_POLICY },
-  { key: 'X-Content-Type-Options', value: 'nosniff' },
-  // Older browsers ignore frame-ancestors; this one they read.
-  { key: 'X-Frame-Options', value: 'DENY' },
-  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()' },
-  { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
-  { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
-]
+import { SECURITY_HEADERS } from './src/lib/security-headers'
 
 /**
  * The release marker /healthz reports: the full commit GitHub Actions builds, or "dev" for any

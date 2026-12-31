@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import config, { CONTENT_SECURITY_POLICY, SECURITY_HEADERS } from '../next.config'
+import config from '../next.config'
 import { parsePolicy } from '@/lib/csp-test-support'
+import { CONTENT_SECURITY_POLICY, SECURITY_HEADERS } from '@/lib/security-headers'
 
 afterEach(() => {
   vi.unstubAllEnvs()

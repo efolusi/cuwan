@@ -1,7 +1,7 @@
 import { createElement, type ComponentType, type ReactElement, type ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { CONTENT_SECURITY_POLICY as CSP } from '../next.config'
+import { CONTENT_SECURITY_POLICY as CSP } from '@/lib/security-headers'
 import EnglishDocs from '@/app/en/docs/page'
 import EnglishDownload from '@/app/en/download/page'
 import EnglishHome from '@/app/en/page'
@@ -22,7 +22,7 @@ import IndonesianTerms from '@/app/id/terms/page'
 import { cssViolations, violations } from '@/lib/csp-test-support'
 import { readFileSync } from 'node:fs'
 
-// The pages are written under the Content-Security-Policy in next.config.ts. These tests render every
+// The pages are written under the Content-Security-Policy in src/lib/security-headers.ts. These tests render every
 // page of the site, inside its layout, and fail when a page would need something that policy forbids:
 // a script, style, font or image from another origin, an inline style, an inline event handler, a
 // frame, a plugin, a form sent elsewhere. Next adds its own scripts and links at build time; those

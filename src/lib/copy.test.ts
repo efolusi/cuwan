@@ -241,7 +241,8 @@ describe('no sentence promises to limit a loss', () => {
         String.raw`shield\w*`,
         String.raw`mitigat\w*`,
         String.raw`minimi[sz]\w*`,
-        String.raw`avoid\w*`,
+        // "to avoid liquidation" names what the preventive close is for; "avoids liquidation" is a promise.
+        String.raw`(?!(?<=\bto\s)avoid\s+liquidation\b)avoid\w*`,
         String.raw`curb\w*`,
         String.raw`cap`,
         String.raw`caps`,
@@ -256,8 +257,10 @@ describe('no sentence promises to limit a loss', () => {
         String.raw`lowers`,
         String.raw`lowering`,
         // "keeps your losses small": a keeping verb only counts with a word that says small.
-        String.raw`keep\w*(?=.*\b(?:small|low|down|minimal|manageable|in check|under control)\b)`,
+        String.raw`(?:keep|stay|remain)\w*(?=.*\b(?:small|low|down|minimal|manageable|in check|under control)\b)`,
       ]),
+      // A promise of safety needs no word for a loss: "Cuwan is safe", "risk-free trading".
+      safe: /\b(?:safe|safer|safest|safely|safety|risk[- ]free|riskless)\b/i,
       loss: /\b(?:loss|losses|risks?|downside|drawdowns?|lose|losing|liquidation|liquidated|money|funds|capital|investment|deposit|savings)\b/i,
       not: /\b(?:no|not|never|cannot|nothing|none|neither|nor|without)\b|\b\w+n['’]t\b/i,
       split: /[,;:()]|\b(?:and|but|so|yet|while|whereas|because|although|though)\b/i,
@@ -293,7 +296,7 @@ describe('no sentence promises to limit a loss', () => {
         String.raw`diredam`,
         String.raw`mengendalikan`,
         String.raw`dikendalikan`,
-        String.raw`menghindar\w*`,
+        String.raw`(?!(?<=\buntuk\s)menghindari\s+likuidasi\b)menghindar\w*`,
         String.raw`terhindar`,
         String.raw`mengamankan`,
         String.raw`diamankan`,
@@ -302,12 +305,14 @@ describe('no sentence promises to limit a loss', () => {
         String.raw`terkendali`,
         String.raw`menjaga(?=.*\b(?:kecil|rendah|terkendali|aman)\b)`,
         String.raw`dijaga(?=.*\b(?:kecil|rendah|terkendali|aman)\b)`,
+        String.raw`tetap(?=.*\b(?:kecil|rendah|terkendali)\b)`,
       ]),
+      safe: /\b(?:aman|bebas risiko|tanpa risiko)\b/i,
       loss: /\b(?:kerugian|rugi|merugi|risiko|kehilangan|likuidasi|dilikuidasi|uang|dana|modal|investasi|tabungan)\b/i,
       not: /\b(?:tidak|tak|takkan|bukan|tanpa|belum|jangan|tiada|nihil)\b/i,
       split: /[,;:()]|\b(?:dan|tetapi|tapi|namun|sehingga|jadi|sedangkan|karena|meskipun)\b/i,
       noLoss:
-        /\b(?:tidak|tak|takkan)\s+(?:(?:akan|bisa|mungkin|pernah|dapat)\s+)+(?:(?:membiarkan|sampai)\s+(?:\w+\s+)?)?(?:rugi|merugi|kehilangan)\b/i,
+        /\b(?:tidak|tak|takkan)\s+(?:(?:akan|bisa|mungkin|pernah|dapat)\s+)*(?:(?:membiarkan|sampai)\s+(?:\w+\s+)?)?(?:rugi|merugi|kehilangan)\b/i,
     },
   }
 
@@ -316,11 +321,13 @@ describe('no sentence promises to limit a loss', () => {
     const w = WORDS[lang]
     if (w.noLoss.test(sentence)) return true
     return sentence
-      // A CLI flag name in backticks is the command's own word, not a promise (`--stop-loss`).
-      .replace(/`--[a-z][a-z-]*`/g, '')
+      // Code in backticks is the command's own words, not a promise (`--stop-loss`, `cuwan bot add ... --stop-loss 85000`).
+      .replace(/`[^`]*`/g, '')
       .replace(/\bnot only\b/gi, 'also')
       .split(w.split)
       .some((clause) => {
+        const safe = w.safe.exec(clause)
+        if (safe && !w.not.test(clause.slice(0, safe.index))) return true
         const verb = w.verb.exec(clause)
         if (!verb || !w.loss.test(clause)) return false
         return !w.not.test(clause.slice(0, verb.index))
@@ -354,6 +361,7 @@ describe('no sentence promises to limit a loss', () => {
       'No promise of profit, but Cuwan cuts your losses.',
       'The guard mitigates the downside.',
       'Cuwan avoids losses for you.',
+      'Cuwan avoids liquidation for you.',
       'The guard stops your losses.',
       'Cuwan is safe to use, and it will not let you lose everything.',
       'Your capital is protected.',
@@ -361,6 +369,10 @@ describe('no sentence promises to limit a loss', () => {
       "Cuwan won't let you lose more than you put in.",
       // The negation stands after the verb, so it does not deny it.
       'Cuwan limits losses without any setting.',
+      'Cuwan is safe.',
+      'Trade safely with a grid.',
+      'Trading with Cuwan is risk-free.',
+      'Your losses stay small.',
     ],
     id: [
       'Cuwan membatasi kerugian Anda.',
@@ -376,6 +388,7 @@ describe('no sentence promises to limit a loss', () => {
       'Cuwan menjaga kerugian tetap kecil.',
       'Cuwan menurunkan risiko Anda.',
       'Cuwan menghindarkan Anda dari kerugian.',
+      'Cuwan menghindari likuidasi.',
       'Cuwan memotong kerugian Anda.',
       'Pengaman menghentikan kerugian.',
       'Berkat pengaman, kerugian Anda terbatas.',
@@ -383,6 +396,12 @@ describe('no sentence promises to limit a loss', () => {
       'Cuwan tidak akan membiarkan Anda rugi besar.',
       // The negation stands after the verb, so it does not deny it.
       'Pengaman membatasi kerugian tanpa pengaturan apa pun.',
+      'Cuwan aman.',
+      'Trading dengan Cuwan bebas risiko.',
+      'Grid ini berjalan tanpa risiko.',
+      'Kerugian Anda tetap kecil.',
+      // Without the helper word (akan, bisa) it is the same promise.
+      'Dengan Cuwan Anda tidak rugi.',
     ],
   }
   const HONEST: Record<Locale, string[]> = {
@@ -403,6 +422,9 @@ describe('no sentence promises to limit a loss', () => {
       'Cuwan does not keep your losses small.',
       'The guard never limits what you can lose.',
       'Cuwan has no way to cut a loss.',
+      'Trading with Cuwan is not safe.',
+      'The guard closes the position early to avoid liquidation.',
+      '`cuwan bot edit btc-grid --stop-loss 85000` sets the price where the bot sells, and you can still lose money.',
     ],
     id: [
       'Cuwan tidak membatasi kerugian Anda.',
@@ -417,6 +439,9 @@ describe('no sentence promises to limit a loss', () => {
       'Bot bisa kehilangan sebagian besar uangnya tanpa mendekati likuidasi.',
       'Pengaman tidak menekan kerugian.',
       'Bukan Cuwan yang menjaga kerugian tetap kecil.',
+      'Trading dengan Cuwan tidak aman.',
+      'Pengaman menutup posisi lebih awal untuk menghindari likuidasi.',
+      '`cuwan bot edit btc-grid --stop-loss 85000` menetapkan harga jual bot, dan uang Anda tetap bisa hilang.',
     ],
   }
 

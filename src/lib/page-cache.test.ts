@@ -93,9 +93,12 @@ describe('the cache rule on the way out of the Worker', () => {
 describe('public/_headers, the rules of the static assets', () => {
   const rules = () => readFileSync('public/_headers', 'utf8').split('\n').filter((line) => line.trim() && !line.startsWith('#'))
 
-  it('gives a year to the files under /_next/static and names no other path', () => {
+  it('gives a year to the files under /_next/static and a cache rule to no other path', () => {
     expect(STATIC_CACHE_CONTROL).toBe('public, max-age=31536000, immutable')
-    expect(rules()).toEqual(['/_next/static/*', `  Cache-Control: ${STATIC_CACHE_CONTROL}`])
+    const at = rules().indexOf('/_next/static/*')
+    expect(at).toBeGreaterThan(-1)
+    expect(rules().slice(at)).toEqual(['/_next/static/*', `  Cache-Control: ${STATIC_CACHE_CONTROL}`])
+    expect(rules().filter((line) => /cache-control/i.test(line))).toHaveLength(1)
   })
 
   it('leaves the build id to Next, new on each build, as the files under it have fixed names', () => {
@@ -104,10 +107,10 @@ describe('public/_headers, the rules of the static assets', () => {
 })
 
 describe('the Worker', () => {
-  it('is the file wrangler.jsonc names, and it passes every answer through the rule', () => {
+  it('is the file wrangler.jsonc names, and it passes every answer through the rule and the security headers', () => {
     expect(readFileSync('wrangler.jsonc', 'utf8')).toMatch(/"main":\s*"worker\.ts"/)
     const worker = readFileSync('worker.ts', 'utf8')
     expect(worker).toContain("import handler from './.open-next/worker.js'")
-    expect(worker).toContain('return withPageCache(await handler.fetch(request, env, ctx), new URL(request.url).pathname)')
+    expect(worker).toContain('return withSecurityHeaders(withPageCache(await handler.fetch(request, env, ctx), new URL(request.url).pathname))')
   })
 })
