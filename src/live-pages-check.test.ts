@@ -3,10 +3,11 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import { PAGE_CACHE_CONTROL, RELEASE_FILES as WORKER_FILES, STATIC_CACHE_CONTROL } from "@/lib/page-cache"
+import { SECURITY_HEADERS } from "@/lib/security-headers"
 import { PATHS } from "@/lib/copy"
 import { PAGE_KINDS, pagePath, siteMetadata } from "@/lib/metadata"
 // @ts-ignore -- a plain Node script; its types come from its JSDoc.
-import { checkLivePages, releaseMeta, PAGE_CACHE_RULE, PAGES, RELEASE_FILES, ROUNDS, SETTLED, INTERVAL_MS, STATIC_CACHE_RULE } from "../scripts/check-live-pages.mjs"
+import { checkLivePages, releaseMeta, PAGE_CACHE_RULE, PAGES, REDIRECTS, RELEASE_FILES, ROUNDS, SECURITY_HEADER_NAMES, SETTLED, INTERVAL_MS, STATIC_CACHE_RULE } from "../scripts/check-live-pages.mjs"
 
 /**
  * The check after a deploy, against a stand-in site: the test says which build (by its release commit) answers each
@@ -18,12 +19,16 @@ const OLD = "f".repeat(40)
 const STATIC = "/_next/static/chunks/main-app-6bc450cd98e72890.js"
 const WORKFLOW = readFileSync(join(process.cwd(), ".github/workflows/deploy.yml"), "utf8")
 
-type Answer = { release?: string; status?: number; cacheControl?: string; cfCache?: string; fail?: boolean; noMeta?: boolean; noScript?: boolean; setCookie?: string }
+type Answer = { release?: string; status?: number; cacheControl?: string; cfCache?: string; fail?: boolean; noMeta?: boolean; noScript?: boolean; setCookie?: string; without?: string }
+
+/** The security headers of an answer, less the one a test leaves out. */
+const secured = (a: Answer) => Object.fromEntries(SECURITY_HEADERS.filter(({ key }) => key !== a.without).map(({ key, value }) => [key, value]))
 
 const page = (a: Answer) =>
   new Response(`<!DOCTYPE html><html lang="en"><head>${a.noMeta ? "" : releaseMeta(a.release ?? SHA)}</head><body>${a.noScript ? "" : `<script src="${STATIC}" async=""></script>`}</body></html>`, {
     status: a.status ?? 200,
     headers: {
+      ...secured(a),
       "content-type": "text/html; charset=utf-8",
       "cache-control": a.cacheControl ?? PAGE_CACHE_CONTROL,
       ...(a.cfCache ? { "cf-cache-status": a.cfCache } : {}),
@@ -46,8 +51,9 @@ async function run(answer: (round: number, path: string) => Answer, rounds = 6, 
     if (a.fail) throw new TypeError("fetch failed", { cause: { code: "ECONNRESET" } })
     if (path === "/healthz") return Response.json({ ok: true, release: a.release ?? SHA })
     if (path === STATIC) {
-      return new Response("x", { status: a.status ?? 200, headers: { "cache-control": a.cacheControl ?? STATIC_CACHE_CONTROL, ...(a.cfCache ? { "cf-cache-status": a.cfCache } : {}) } })
+      return new Response("x", { status: a.status ?? 200, headers: { ...secured(a), "cache-control": a.cacheControl ?? STATIC_CACHE_CONTROL, ...(a.cfCache ? { "cf-cache-status": a.cfCache } : {}) } })
     }
+    if (REDIRECTS.includes(path)) return new Response(null, { status: a.status ?? 307, headers: { ...secured(a), location: "/en" } })
     return page(a)
   }
   const result = checkLivePages({
@@ -64,10 +70,10 @@ async function run(answer: (round: number, path: string) => Answer, rounds = 6, 
 }
 
 describe("the check after a deploy", () => {
-  it("passes when every read is of the new build, and reads /healthz, every page, every release file and a static file each round", async () => {
+  it("passes when every read is of the new build, and reads /healthz, every page, every release file, the redirects and a static file each round", async () => {
     const { result, lines, sleeps, urls } = await run(() => ({}))
     await expect(result).resolves.toBeUndefined()
-    expect(urls).toHaveLength(6 * (2 + PAGES.length + RELEASE_FILES.length))
+    expect(urls).toHaveLength(6 * (2 + PAGES.length + RELEASE_FILES.length + REDIRECTS.length))
     expect(urls.filter((u) => u === `${SITE}${STATIC}`)).toHaveLength(6)
     expect(urls.every((u) => !u.includes("?"))).toBe(true)
     expect(sleeps).toEqual([7, 7, 7, 7, 7])
@@ -141,6 +147,18 @@ describe("the check after a deploy", () => {
     await expect(result).resolves.toBeUndefined()
   })
 
+  it("fails when a page, a release file, a redirect or the static file at the end lacks a security header", async () => {
+    for (const path of ["/id/risk", "/llms.txt", "/", "/docs", STATIC]) {
+      const { result } = await run((round, at) => (round === 6 && at === path ? { without: "X-Frame-Options" } : {}))
+      await expect(result, path).rejects.toThrow(`round 6: ${path} lacks security headers: X-Frame-Options`)
+    }
+  })
+
+  it("fails when an address that redirects answers something else at the end", async () => {
+    const { result } = await run((round, path) => (round === 6 && path === "/docs" ? { status: 200 } : {}))
+    await expect(result).rejects.toThrow("round 6: /docs answered 200, not a redirect")
+  })
+
   it("fails when /en at the end names no /_next/static file to read", async () => {
     const { result } = await run((round, path) => (round === 6 && path === "/en" ? { noScript: true } : {}))
     await expect(result).rejects.toThrow("round 6: /en names no /_next/static file")
@@ -193,6 +211,10 @@ describe("what the check reads", () => {
 
   it("is every file the Worker gives the page cache rule", () => {
     expect(RELEASE_FILES).toEqual(WORKER_FILES)
+  })
+
+  it("is every security header the site sends", () => {
+    expect(SECURITY_HEADER_NAMES).toEqual(SECURITY_HEADERS.map(({ key }) => key))
   })
 
   it("is the release marker the pages of both languages carry", () => {

@@ -15,7 +15,7 @@
 // deployment still on its way. Any wrong answer in the last SETTLED rounds fails the check: the old build is still
 // served at the end. A page a Cloudflare cache answered fails at once, and every page must carry the cache rule of
 // src/lib/page-cache.ts. The first /_next/static file the page /en names must carry the year-long rule of
-// public/_headers.
+// public/_headers. Pages, files and the redirects of REDIRECTS must all carry the security headers.
 import { pathToFileURL } from "node:url"
 
 /** The files that change with a release: RELEASE_FILES of src/lib/page-cache.ts, held to it by the same test. */
@@ -24,6 +24,13 @@ export const RELEASE_FILES = ["/llms.txt", "/llms-full.txt", "/.well-known/agent
 export const PAGES = [
   "/en", "/id", "/en/download", "/id/download", "/en/docs", "/id/docs", "/en/pricing", "/id/pricing",
   "/en/compare", "/id/compare", "/en/risk", "/id/risk", "/en/privacy", "/id/privacy", "/en/terms", "/id/terms",
+]
+/** Addresses the Worker answers with a redirect, before the page rules run. */
+export const REDIRECTS = ["/", "/docs"]
+/** The names in SECURITY_HEADERS of src/lib/security-headers.ts; the same test holds them to it. */
+export const SECURITY_HEADER_NAMES = [
+  "Content-Security-Policy", "X-Content-Type-Options", "X-Frame-Options", "Referrer-Policy", "Permissions-Policy",
+  "Strict-Transport-Security", "Cross-Origin-Opener-Policy",
 ]
 export const PAGE_CACHE_RULE = /^public, max-age=0, must-revalidate$/i
 export const STATIC_CACHE_RULE = /^public, max-age=31536000, immutable$/i
@@ -75,11 +82,14 @@ async function read(fetchFn, site, path, sha) {
     if (!response.ok) return `answered ${response.status}`
     return body.includes(`"release":"${sha}"`) ? "" : `answered ${body.slice(0, 120)}`
   }
+  const bare = SECURITY_HEADER_NAMES.filter((name) => !response.headers.has(name))
+  const lacks = bare.length > 0 ? `lacks security headers: ${bare.join(", ")}` : ""
+  if (REDIRECTS.includes(path)) return [307, 308].includes(response.status) ? lacks : `answered ${response.status}, not a redirect`
   const rule = response.headers.get("cache-control") ?? ""
   // A static file is the same in every cache, so a Cloudflare cache may answer it.
   if (path.startsWith("/_next/static/")) {
     if (response.status !== 200) return `answered ${response.status}`
-    return STATIC_CACHE_RULE.test(rule) ? "" : `lacks the static cache rule: cache-control: ${rule}`
+    return STATIC_CACHE_RULE.test(rule) ? lacks : `lacks the static cache rule: cache-control: ${rule}`
   }
   const cached = (response.headers.get("cf-cache-status") ?? "").toUpperCase()
   if (CACHED.includes(cached)) throw new CachedError(`${path} was answered by a Cloudflare cache: cf-cache-status: ${cached}`)
@@ -93,7 +103,7 @@ async function read(fetchFn, site, path, sha) {
   // No answer of a page sets a cookie: the page's own script remembers the language, so a cache may keep the page.
   const cookie = response.headers.get("set-cookie")
   if (cookie) return `sets a cookie: ${cookie}`
-  return { problem: "", body }
+  return { problem: lacks, body }
 }
 
 /**
@@ -121,7 +131,7 @@ export async function checkLivePages({
       if (round > rounds - settled) late.push(`round ${round}: ${path} ${problem}`)
       else early++
     }
-    for (const path of ["/healthz", ...PAGES, ...RELEASE_FILES]) {
+    for (const path of ["/healthz", ...PAGES, ...RELEASE_FILES, ...REDIRECTS]) {
       const { problem, body } = await judge(fetchFn, site, path, sha)
       if (path === PAGES[0] && !problem) {
         staticFile = STATIC_FILE.exec(body)?.[0] ?? ""

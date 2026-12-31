@@ -29,6 +29,17 @@ describe('the rules of the accessibility check', () => {
     expect(noted[2]).toBe('could not decide: color-contrast')
   })
 
+  it('run in the look check on every page, in both themes, at each width', () => {
+    const look = readFileSync('scripts/check-look.mjs', 'utf8')
+    const loop = /\nfor \(const width of WIDTHS\) for \(const theme of THEMES\) for \(const path of HEADER_PAGES\) \{\n([\s\S]*?)\n\}\n/.exec(look)?.[1] ?? ''
+    expect(loop).toContain('evaluate(runAxe, AXE_TAGS)')
+    expect(loop).toContain('check(at === path,')
+    expect(loop).toContain('for (const text of failed) check(false,')
+    expect(look).toContain("const THEMES = ['light', 'dark']")
+    expect(look).toContain(': [390, 1280]')
+    expect(look).toContain("[...PAGES, '/en/privacy', '/id/privacy', '/en/terms', '/id/terms']")
+  })
+
   it('pass a page without a violation', () => {
     expect(findings({ passed: 30, violations: [], unsure: [] })).toEqual({ failed: [], noted: [] })
   })
