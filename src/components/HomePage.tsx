@@ -386,13 +386,22 @@ export function HomePage({ t }: { t: Dictionary }) {
                   </span>
                   <span className="t">v{RELEASE_VERSION}</span>
                 </div>
-                <pre tabIndex={0} role="region" aria-label={t.home.approve.terminal}>
+                <pre className="playbook" tabIndex={0} role="region" aria-label={t.home.approve.terminal}>
                   <span className="pr">$ </span>cuwan guide{'\n'}
                   <span className="c">Cuwan agent playbook</span>
-                  {'\n\n1. Set CUWAN_AGENT=1: JSON out, no prompts, a missing yes is an error.\n2. cuwan schema lists every command; cuwan doctor checks the folder, the key store\n   and each exchange\'s clock.\n3. Secrets come from stdin only: printf \'%s\' "$KEY:$SECRET" | cuwan secret set NAME.\n   Output shows [hidden] and [secret:NAME], never a value.\n'}
-                  <span className="c">…</span>
-                  {"\n7. cuwan run start NAME --dry-run is always allowed, and so is cuwan run stop NAME of a\n   bot that holds no position: it cancels the bot's orders and marks it stopped. A live\n   start, run stop --flatten, run stop of a bot that holds a position (the position\n   stays open and Cuwan no longer runs the preventive close) and rm need a person's\n   yes: in a window on macOS, typed at the terminal on Linux. An agent gets\n   NEEDS_PERSON with the command and the question to show the person. "}
-                  <span className="g">Never answer{'\n'}   that question yourself.</span>
+                  {'\n\n'}
+                  <span className="item">1. Set CUWAN_AGENT=1: JSON out, no prompts, a missing yes is an error.</span>
+                  <span className="item">
+                    {"2. cuwan schema lists every command; cuwan doctor checks the folder, the key store and each exchange's clock."}
+                  </span>
+                  <span className="item">
+                    {'3. Secrets come from stdin only: printf \'%s\' "$KEY:$SECRET" | cuwan secret set NAME. Output shows [hidden] and [secret:NAME], never a value.'}
+                  </span>
+                  <span className="c item">…</span>
+                  <span className="item">
+                    {"7. cuwan run start NAME --dry-run is always allowed, and so is cuwan run stop NAME of a bot that holds no position: it cancels the bot's orders and marks it stopped. A live start, run stop --flatten, run stop of a bot that holds a position (the position stays open and Cuwan no longer runs the preventive close) and rm need a person's yes: in a window on macOS, typed at the terminal on Linux. An agent gets NEEDS_PERSON with the command and the question to show the person. "}
+                    <span className="g">Never answer that question yourself.</span>
+                  </span>
                 </pre>
               </div>
               <Quiet t={t} command="cuwan guide install --project" label={h.agents.copy} region="skill" />
