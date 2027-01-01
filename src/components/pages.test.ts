@@ -865,7 +865,8 @@ describe('the killer features match the command line source', () => {
     expect(DEMO_BOT.stopLoss).toBeLessThan(DEMO_BOT.takeProfit)
   })
   it.skipIf(!haveCli)('quotes the playbook of `cuwan guide` on what an agent may stop, word for word', () => {
-    const guide = cli('internal/cli/guide.go')
+    // The page lets the lines wrap to the box, so the line breaks of the source do not count.
+    const guide = cli('internal/cli/guide.go').replace(/\s+/g, ' ')
     for (const lang of LOCALES) {
       const quote = /7\. cuwan run start NAME[\s\S]*?question yourself\./.exec(textOf(render(HOME[lang])))?.[0] ?? ''
       expect(quote, lang).toContain('run stop --flatten')

@@ -242,6 +242,13 @@ describe('the focus ring', () => {
   })
 })
 
+describe('the agent playbook', () => {
+  it('wraps to its box at every width, each item with a hanging indent', () => {
+    expect(rule('.term pre.playbook')).toMatch(/white-space:pre-wrap;overflow-wrap:anywhere/)
+    expect(rule('.playbook .item')).toMatch(/display:block;padding-inline-start:3ch;text-indent:-3ch/)
+  })
+})
+
 describe('the note that a link leads to English', () => {
   it('takes the quiet colour of the ground it stands on, also on the dark band', () => {
     expect(rule('.in-en')).toMatch(/color:var\(--text-secondary\)/)

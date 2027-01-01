@@ -364,6 +364,9 @@ a.card{display:block;transition:transform var(--dur-base) var(--ease-enter),box-
 .win-btns{display:flex;justify-content:flex-end;gap:var(--space-2);padding:0 var(--space-4) var(--space-4)}
 .win-btns span{display:inline-flex;align-items:center;height:28px;padding:0 var(--space-3);border-radius:var(--radius-sm-minus);font:var(--weight-semibold) var(--text-sm)/1 var(--font-sans);border:1px solid var(--border-strong);background:var(--surface-card)}
 .win-btns .def{background:var(--text-primary);color:var(--surface-page);border-color:var(--text-primary)}
+/* the agent playbook is running text: it wraps to the box, each item under its own first word */
+.term pre.playbook{white-space:pre-wrap;overflow-wrap:anywhere}
+.playbook .item{display:block;padding-inline-start:3ch;text-indent:-3ch}
 .lane .term{margin-top:auto;box-shadow:var(--shadow-md)}
 .lane .term pre{font-size:var(--text-sm);white-space:pre-wrap;overflow-wrap:anywhere;padding-bottom:var(--space-4)}
 
