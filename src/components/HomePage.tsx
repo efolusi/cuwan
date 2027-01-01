@@ -109,7 +109,7 @@ function Ladder({ t }: { t: Dictionary }) {
 const g8 = (v: number) => String(Number(v.toPrecision(8)))
 
 /**
- * The question of `run start` for the README's bot, as v1.0.3 asks it (internal/cli/question.go, startQuestion and
+ * The question of `run start` for the README's bot, as v1.1.0 asks it (internal/cli/question.go, startQuestion and
  * terms.lines): the terminal, the window and an agent's NEEDS_PERSON all show this text. The last line names the
  * price the exchange reports at the start; the page shows it as a variable, never as a number.
  */
@@ -388,11 +388,11 @@ export function HomePage({ t }: { t: Dictionary }) {
                 </div>
                 <pre tabIndex={0} role="region" aria-label={t.home.approve.terminal}>
                   <span className="pr">$ </span>cuwan guide{'\n'}
-                  <span className="c">cuwan agent playbook</span>
+                  <span className="c">Cuwan agent playbook</span>
                   {'\n\n1. Set CUWAN_AGENT=1: JSON out, no prompts, a missing yes is an error.\n2. cuwan schema lists every command; cuwan doctor checks the folder, the key store\n   and each exchange\'s clock.\n3. Secrets come from stdin only: printf \'%s\' "$KEY:$SECRET" | cuwan secret set NAME.\n   Output shows [hidden] and [secret:NAME], never a value.\n'}
                   <span className="c">…</span>
-                  {"\n7. cuwan run start NAME --dry-run is always allowed. A live start, run stop and rm need\n   a person's yes: in a window on macOS, typed at the terminal on Linux. An agent gets\n   NEEDS_PERSON with the command and the question to show the person. "}
-                  <span className="g">Never answer that{'\n'}   question yourself.</span>
+                  {"\n7. cuwan run start NAME --dry-run is always allowed, and so is cuwan run stop NAME of a\n   bot that holds no position: it cancels the bot's orders and marks it stopped. A live\n   start, run stop --flatten, run stop of a bot that holds a position (the position\n   stays open and Cuwan no longer runs the preventive close) and rm need a person's\n   yes: in a window on macOS, typed at the terminal on Linux. An agent gets\n   NEEDS_PERSON with the command and the question to show the person. "}
+                  <span className="g">Never answer{'\n'}   that question yourself.</span>
                 </pre>
               </div>
               <Quiet t={t} command="cuwan guide install --project" label={h.agents.copy} region="skill" />
