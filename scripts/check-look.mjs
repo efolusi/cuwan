@@ -12,7 +12,7 @@
 // header standard also at 1440 and on the legal pages). Each
 // measurement is printed against its rule; any miss, a page that does not answer, or a page where an item it must
 // have is missing (the scene links, the plan table, the FAQ) makes the exit code 1. With a picture folder it saves
-// the header, home #faq and #grid, the pictures and the plan table.
+// the header, home #faq, #grid and #agents, the top of the download page, the pictures and the plan table.
 import { spawn } from 'node:child_process'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -544,6 +544,7 @@ for (const width of WIDTHS) for (const theme of THEMES) for (const path of PAGES
     await picture(`header-${name}`, '.site-header')
     await picture(`faq-${name}`, '#faq')
     await picture(`grid-${name}`, '#grid')
+    await picture(`agents-${name}`, '#agents')
     let i = 0
     for (const sel of ['.hero .stage', '#keys .stage, section:has(svg.iso) .stage']) await picture(`scene-${name}-${++i}`, sel)
   }
@@ -594,6 +595,7 @@ for (const width of WIDTHS) for (const theme of THEMES) for (const path of PAGES
   if (process.env.LOOK_FULL) await picture(`page-${path.slice(1).replace('/', '-')}-${width}-${theme}`, 'html')
   if (path.endsWith('/compare') && width >= 1280) await picture(`hero-art-${path.slice(1).replace('/', '-')}-${width}-${theme}`, '.page-hero .stage')
   if (path.endsWith('/pricing')) await picture(`table-${path.slice(1).replace('/', '-')}-${width}-${theme}`, '.compare')
+  if (path.endsWith('/download')) await picture(`download-${path.slice(1, 3)}-${width}-${theme}`, '.page-hero')
   if (path.endsWith('/download')) await picture(`scene-${path.slice(1).replace('/', '-')}-${width}-${theme}`, '.page-hero .art, .art')
 }
 
