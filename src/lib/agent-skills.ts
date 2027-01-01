@@ -15,7 +15,7 @@ export const SKILL_TAG = `v${RELEASE_VERSION}`
 export const SKILL_DESCRIPTION = /^description: (.*)$/m.exec(SKILL_MD)?.[1] ?? ''
 
 /** sha256 of that SKILL.md, lowercase hex. */
-export const SKILL_SHA256 = '18c4c0660a952ef2c49fd41369c16832cf9cd202db4f9d107083f237099d4893'
+export const SKILL_SHA256 = '30312a8a37d950ae067f492d347c32d066d003545a90b5b3aee14899e76952ec'
 
 export function agentSkillsIndex() {
   return {

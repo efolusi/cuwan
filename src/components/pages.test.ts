@@ -164,7 +164,7 @@ describe.each(LOCALES)('the landing page (%s)', (lang: Locale) => {
     expect(textOf(level)).toContain(t.home.ladder.newSell)
   })
 
-  it('shows the question of a live start as v1.0.3 asks it, without a price that could read as a live one', () => {
+  it('shows the question of a live start as v1.1.0 asks it, without a price that could read as a live one', () => {
     const win = /<div class="win"[\s\S]*?<div class="win-btns">/.exec(main)?.[0] ?? ''
     const question = textOf(/<div class="win-q">([\s\S]*?)<\/div>/.exec(win)?.[1] ?? '')
     expect(question).toContain(`LIVE, REAL MONEY: start bot "${DEMO_BOT.name}" and place its grid?`)
@@ -378,10 +378,10 @@ describe.each(LOCALES)('every page (%s)', (lang: Locale) => {
     expect(textOf(html)).toContain(t.download.watch)
   })
 
-  it('tells a person who runs a bot live to check the exchange, before the first install command', () => {
+  it('tells a person who ran a bot live before v1.1.0 to check the exchange, before the first install command', () => {
     const notice = {
-      en: 'Running a bot live? After a stop or an automatic close, check your position and balance on the exchange. A fix ships in the next release.',
-      id: 'Menjalankan bot live? Setelah stop atau penutupan otomatis, periksa posisi dan saldo Anda di bursa. Perbaikannya ada di rilis berikutnya.',
+      en: 'Ran a bot live before v1.1.0? In rare cases Cuwan could send a closing order more than once; on spot this could also sell coins you already held. Check your open orders, position and balance on the exchange.',
+      id: 'Pernah menjalankan bot live sebelum v1.1.0? Dalam kasus yang jarang terjadi, Cuwan bisa mengirim order penutupan lebih dari sekali; di spot, ini juga bisa menjual koin yang sudah Anda miliki. Periksa order terbuka, posisi, dan saldo Anda di bursa.',
     }[lang]
     const html = render(PAGES[lang].download)
     const at = html.indexOf(notice)
@@ -1142,7 +1142,7 @@ describe.each(LOCALES)('what a newcomer finds on the docs and around them (%s)',
     expect(commands.find((c) => c.name === 'run stop')!.line).toContain('[--flatten]')
   })
 
-  it.skipIf(!haveCli)('takes each usage line from the usage map of the command line, v1.0.3', () => {
+  it.skipIf(!haveCli)('takes each usage line from the usage map of the command line, v1.1.0', () => {
     const source = cli('internal/cli/cli.go') + cli('internal/cli/bot.go') + cli('internal/cli/guide_install.go')
     for (const { name, line } of commands) {
       if (name === 'bot add' || name === 'bot edit') {
@@ -1153,9 +1153,9 @@ describe.each(LOCALES)('what a newcomer finds on the docs and around them (%s)',
     }
   })
 
-  it('says in one sentence that v1.0.3 shows no earnings or fees, and that the exchange trade history does', () => {
+  it('says in one sentence that v1.1.0 shows no earnings or fees, and that the exchange trade history does', () => {
     expect(textOf(docs)).toContain(t.docs.results)
-    expect(t.docs.results).toContain('v1.0.3')
+    expect(t.docs.results).toContain('v1.1.0')
     expect(t.docs.results).toMatch(lang === 'en' ? /trade history on the exchange/ : /riwayat transaksi di bursa/)
     expect(t.docs.results).not.toMatch(/\b20\d\d\b|soon|segera|v1\.1/i)
   })

@@ -161,7 +161,7 @@ export function DownloadPage({ t }: { t: Dictionary }) {
 }
 
 /**
- * The README's "First commands" of v1.0.3, on the testnet first, with the state and the stop of a bot after its
+ * The README's "First commands" of v1.1.0, on the testnet first, with the state and the stop of a bot after its
  * start; the live exchange comes last. Their comments, in the page's language, are docs.first.notes of the copy.
  */
 const FIRST: string[] = [
@@ -180,7 +180,7 @@ const FIRST: string[] = [
 
 /**
  * A spot bot on the Binance testnet and a Hyperliquid testnet exchange (usage of `exchange add` and `bot add`,
- * internal/cli/cli.go and bot.go, v1.0.3: spot takes no --leverage; Hyperliquid takes --testnet only and perp by default).
+ * internal/cli/cli.go and bot.go, v1.1.0: spot takes no --leverage; Hyperliquid takes --testnet only and perp by default).
  */
 const MORE: string[] = [
   `printf '%s' "$API_KEY:$API_SECRET" | cuwan secret set binance-spot`,
@@ -219,7 +219,7 @@ function Commands({ bar, lines, notes }: { bar: string; lines: string[]; notes: 
 const BOT_FLAGS = '--exchange EX --symbol SYM --lower N --upper N --levels N (--order-size N | --quote-amount N) [--leverage N] [--on-exit stop|pause|trail] [--take-profit PRICE] [--stop-loss PRICE]'
 
 /**
- * The 24 commands of `cuwan --help` in v1.0.3, grouped, each with the usage line that `--help` prints for it
+ * The 24 commands of `cuwan --help` in v1.1.0, grouped, each with the usage line that `--help` prints for it
  * (the map `usage` in internal/cli/cli.go and botUsage in internal/cli/bot.go). What each does is in the copy.
  */
 export const COMMAND_GROUPS = [
