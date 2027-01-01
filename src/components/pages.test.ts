@@ -380,8 +380,8 @@ describe.each(LOCALES)('every page (%s)', (lang: Locale) => {
 
   it('tells a person who ran a bot live before v1.1.0 to check the exchange, before the first install command', () => {
     const notice = {
-      en: 'Ran a bot live before v1.1.0? In rare cases Cuwan could send a closing order more than once; on spot this could also sell coins you already held. Check your open orders, position and balance on the exchange.',
-      id: 'Pernah menjalankan bot live sebelum v1.1.0? Dalam kasus yang jarang terjadi, Cuwan bisa mengirim order penutupan lebih dari sekali; di spot, ini juga bisa menjual koin yang sudah Anda miliki. Periksa order terbuka, posisi, dan saldo Anda di bursa.',
+      en: 'Ran a bot live before v1.1.0? In rare cases Cuwan could send a closing order more than once; on spot this could also sell coins you already held. It could also leave a position open. Check your open orders, position and balance on the exchange.',
+      id: 'Pernah menjalankan bot live sebelum v1.1.0? Dalam kasus yang jarang terjadi, Cuwan bisa mengirim order penutupan lebih dari sekali; di spot, ini juga bisa menjual koin yang sudah Anda miliki. Posisi juga bisa tetap terbuka. Periksa order terbuka, posisi, dan saldo Anda di bursa.',
     }[lang]
     const html = render(PAGES[lang].download)
     const at = html.indexOf(notice)
@@ -864,6 +864,15 @@ describe('the killer features match the command line source', () => {
     expect(q).toContain('sl = fmt.Sprintf("%g (flatten and stop)", t.StopLoss)')
     expect(DEMO_BOT.stopLoss).toBeLessThan(DEMO_BOT.takeProfit)
   })
+  it.skipIf(!haveCli)('quotes the playbook of `cuwan guide` on what an agent may stop, word for word', () => {
+    const guide = cli('internal/cli/guide.go')
+    for (const lang of LOCALES) {
+      const quote = /7\. cuwan run start NAME[\s\S]*?question yourself\./.exec(textOf(render(HOME[lang])))?.[0] ?? ''
+      expect(quote, lang).toContain('run stop --flatten')
+      expect(guide, lang).toContain(quote)
+    }
+  })
+
   it.skipIf(!haveCli)('has the commands that read the exchange', () => {
     expect(cli('internal/cli/cli.go')).toContain('"orders": cmdOrders, "positions": cmdPositions, "balance": cmdBalance')
   })
@@ -1157,7 +1166,7 @@ describe.each(LOCALES)('what a newcomer finds on the docs and around them (%s)',
     expect(textOf(docs)).toContain(t.docs.results)
     expect(t.docs.results).toContain('v1.1.0')
     expect(t.docs.results).toMatch(lang === 'en' ? /trade history on the exchange/ : /riwayat transaksi di bursa/)
-    expect(t.docs.results).not.toMatch(/\b20\d\d\b|soon|segera|v1\.1/i)
+    expect(t.docs.results).not.toMatch(/\b20\d\d\b|soon|segera|v1\.2/i)
   })
 
   it('writes the comments of the command blocks in the language of the page, one per line', () => {

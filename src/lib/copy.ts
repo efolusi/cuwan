@@ -335,7 +335,7 @@ export const copy: Record<Locale, Dictionary> = {
       },
       approve: {
         title: 'A person approves every live start',
-        lede: '`run start`, `run stop --flatten`, `bot rm` and `secret rm` ask a person every time, and no flag skips the question. A plain `run stop` asks only when the bot holds a position. An agent that says it is one is refused before the question.',
+        lede: '`run start`, `run stop --flatten`, `bot rm` and `secret rm` ask a person every time, and no flag skips the question. A plain `run stop` asks only when the bot holds a position or Cuwan cannot tell. An agent that says it is one is refused before the question.',
         mac: { title: 'macOS', body: 'A window of its own asks you at the Mac. Cancel is the default; the window closes by itself after two minutes.' },
         linux: { title: 'Linux', body: 'You type the yes at the terminal device itself, never on standard input.' },
         agent: {
@@ -453,7 +453,7 @@ export const copy: Record<Locale, Dictionary> = {
     download: {
       title: 'Download Cuwan 1.1.0',
       lede: "One file for macOS and Linux, on amd64 and arm64. The install script checks the release's signature and the archive's checksum before it installs anything.",
-      notice: 'Ran a bot live before v1.1.0? In rare cases Cuwan could send a closing order more than once; on spot this could also sell coins you already held. Check your open orders, position and balance on the exchange.',
+      notice: 'Ran a bot live before v1.1.0? In rare cases Cuwan could send a closing order more than once; on spot this could also sell coins you already held. It could also leave a position open. Check your open orders, position and balance on the exchange.',
       release: 'Release v1.1.0, with signed checksums',
       ways: {
         title: 'Three ways to install',
@@ -492,7 +492,7 @@ export const copy: Record<Locale, Dictionary> = {
         title: 'The first commands',
         lede: 'From a fresh install to a bot that asks you before it starts.',
         bar: 'README, First commands',
-        notes: ["# ~/.cuwan; after the first save, also its key and each exchange's clock", '', '  # orders on the Binance testnet, no real money', '# the key must not be able to withdraw', '', "# the grid before the exchange's rounding, nothing sent", '# asks you, then runs in the foreground', '# running, halted or stopped; its open orders and net size', '# the open orders, or "no open orders on BTCUSDT"', '# asks you, cancels the grid; --flatten also closes its position', '  # later, a live key stored as binance-live: real money'],
+        notes: ["# ~/.cuwan; after the first save, also its key and each exchange's clock", '', '  # orders on the Binance testnet, no real money', '# the key must not be able to withdraw', '', "# the grid before the exchange's rounding, nothing sent", '# asks you, then runs in the foreground', '# running, halted or stopped; its open orders and net size', '# the open orders, or "no open orders on BTCUSDT"', '# cancels the grid; asks you if the bot holds a position; --flatten also closes it', '  # later, a live key stored as binance-live: real money'],
       },
       results: 'Cuwan v1.1.0 cannot show the result of a bot or the fees it paid: the trade history on the exchange shows each fill and the fee taken for it.',
       more: {
@@ -540,7 +540,7 @@ export const copy: Record<Locale, Dictionary> = {
           'bot rm': 'Removes a stopped bot. Asks a person.',
           'run start': 'Starts or resumes a live bot in the foreground. Asks a person; --dry-run sends nothing.',
           'run status': 'Shows the state of a bot (running, halted or stopped), its open orders and its net size.',
-          'run stop': "Ends a bot's live loop and cancels its orders; --flatten also closes its own position. Asks a person with --flatten or when the bot holds a position.",
+          'run stop': "Ends a bot's live loop and cancels its orders; --flatten also closes its own position. Asks a person with --flatten, or when the bot holds a position or Cuwan cannot tell.",
           'orders': 'Shows the open orders of an exchange account.',
           'positions': 'Shows the positions of an exchange account.',
           'balance': 'Shows the balances of an exchange account.',
@@ -651,7 +651,7 @@ export const copy: Record<Locale, Dictionary> = {
         },
         {
           title: 'What the guard cannot do',
-          body: `It looks at the price every ${STEP_SECONDS} seconds, so a move faster than that can pass the trigger before the next look. It trusts the prices the exchange reports, so if the exchange is down, slow or wrong, the guard is too. It is not a limit on losses: a bot can lose a large part of its money without nearing liquidation. And it works only while Cuwan is running: after \`cuwan run stop btc-grid\` without \`--flatten\`, a futures position stays open and nothing is watching it. \`--flatten\` closes the bot's own position. On spot, Cuwan sends no close while it cannot tell how one of the bot's orders ended: the bot halts and prints an alert, and you close the position yourself.`,
+          body: `It looks at the price every ${STEP_SECONDS} seconds, so a move faster than that can pass the trigger before the next look. It trusts the prices the exchange reports, so if the exchange is down, slow or wrong, the guard is too. It is not a limit on losses: a bot can lose a large part of its money without nearing liquidation. And it works only while Cuwan is running: after \`cuwan run stop btc-grid\` without \`--flatten\`, a futures position stays open and nothing is watching it. \`--flatten\` closes the bot's own position. On spot, Cuwan sends no close while it cannot tell how one of the bot's orders ended: the bot halts and prints an alert. Check your position and balance on the exchange, then close what is left yourself.`,
         },
         {
           title: 'The bot runs in your terminal',
@@ -766,7 +766,7 @@ export const copy: Record<Locale, Dictionary> = {
       },
       approve: {
         title: 'Setiap mulai live disetujui oleh orang',
-        lede: '`run start`, `run stop --flatten`, `bot rm`, dan `secret rm` selalu bertanya kepada orang, dan tidak ada flag yang melewati pertanyaan itu. `run stop` biasa hanya bertanya jika bot memegang posisi. Agen yang menyatakan dirinya agen ditolak sebelum pertanyaan muncul.',
+        lede: '`run start`, `run stop --flatten`, `bot rm`, dan `secret rm` selalu bertanya kepada orang, dan tidak ada flag yang melewati pertanyaan itu. `run stop` biasa hanya bertanya jika bot memegang posisi atau Cuwan tidak bisa memastikannya. Agen yang menyatakan dirinya agen ditolak sebelum pertanyaan muncul.',
         mac: { title: 'macOS', body: 'Jendela tersendiri bertanya kepada Anda di Mac. Cancel adalah pilihan bawaan; jendela tertutup sendiri setelah dua menit.' },
         linux: { title: 'Linux', body: 'Anda mengetik persetujuan di perangkat terminal itu sendiri, tidak pernah lewat input standar.' },
         agent: {
@@ -884,7 +884,7 @@ export const copy: Record<Locale, Dictionary> = {
     download: {
       title: 'Unduh Cuwan 1.1.0',
       lede: 'Satu file untuk macOS dan Linux, di amd64 dan arm64. Skrip pemasangan memeriksa tanda tangan rilis dan checksum arsip sebelum memasang apa pun.',
-      notice: 'Pernah menjalankan bot live sebelum v1.1.0? Dalam kasus yang jarang terjadi, Cuwan bisa mengirim order penutupan lebih dari sekali; di spot, ini juga bisa menjual koin yang sudah Anda miliki. Periksa order terbuka, posisi, dan saldo Anda di bursa.',
+      notice: 'Pernah menjalankan bot live sebelum v1.1.0? Dalam kasus yang jarang terjadi, Cuwan bisa mengirim order penutupan lebih dari sekali; di spot, ini juga bisa menjual koin yang sudah Anda miliki. Posisi juga bisa tetap terbuka. Periksa order terbuka, posisi, dan saldo Anda di bursa.',
       release: 'Rilis v1.1.0, dengan checksum bertanda tangan',
       ways: {
         title: 'Tiga cara memasang',
@@ -923,7 +923,7 @@ export const copy: Record<Locale, Dictionary> = {
         title: 'Perintah pertama',
         lede: 'Dari pemasangan baru sampai bot yang bertanya kepada Anda sebelum dimulai.',
         bar: 'README, perintah pertama',
-        notes: ['# ~/.cuwan; setelah penyimpanan pertama, juga kuncinya dan jam tiap bursa', '', '  # order di testnet Binance, tanpa uang sungguhan', '# kunci tidak boleh bisa menarik dana', '', '# grid sebelum pembulatan oleh bursa, tidak ada yang dikirim', '# bertanya kepada Anda, lalu berjalan di latar depan', '# running, halted, atau stopped; order terbuka dan ukuran bersihnya', '# order terbuka, atau "no open orders on BTCUSDT"', '# bertanya kepada Anda, membatalkan grid; --flatten juga menutup posisinya', '  # sesudah testnet, kunci live yang disimpan sebagai binance-live: uang sungguhan'],
+        notes: ['# ~/.cuwan; setelah penyimpanan pertama, juga kuncinya dan jam tiap bursa', '', '  # order di testnet Binance, tanpa uang sungguhan', '# kunci tidak boleh bisa menarik dana', '', '# grid sebelum pembulatan oleh bursa, tidak ada yang dikirim', '# bertanya kepada Anda, lalu berjalan di latar depan', '# running, halted, atau stopped; order terbuka dan ukuran bersihnya', '# order terbuka, atau "no open orders on BTCUSDT"', '# membatalkan grid; bertanya jika bot memegang posisi; --flatten juga menutupnya', '  # sesudah testnet, kunci live yang disimpan sebagai binance-live: uang sungguhan'],
       },
       results: 'Cuwan v1.1.0 tidak bisa menampilkan hasil bot atau biaya yang dibayarnya: riwayat transaksi di bursa menampilkan setiap order yang terisi beserta biayanya.',
       more: {
@@ -971,7 +971,7 @@ export const copy: Record<Locale, Dictionary> = {
           'bot rm': 'Menghapus bot yang sudah berhenti. Meminta persetujuan orang.',
           'run start': 'Memulai atau melanjutkan bot live di latar depan. Meminta persetujuan orang; --dry-run tidak mengirim apa pun.',
           'run status': 'Menampilkan status bot (running, halted, atau stopped), order terbukanya, dan ukuran bersihnya.',
-          'run stop': 'Mengakhiri loop live bot dan membatalkan ordernya; --flatten juga menutup posisinya sendiri. Meminta persetujuan orang dengan --flatten atau jika bot memegang posisi.',
+          'run stop': 'Mengakhiri loop live bot dan membatalkan ordernya; --flatten juga menutup posisinya sendiri. Meminta persetujuan orang dengan --flatten, atau jika bot memegang posisi atau Cuwan tidak bisa memastikannya.',
           'orders': 'Menampilkan order terbuka sebuah akun bursa.',
           'positions': 'Menampilkan posisi sebuah akun bursa.',
           'balance': 'Menampilkan saldo sebuah akun bursa.',
@@ -1082,7 +1082,7 @@ export const copy: Record<Locale, Dictionary> = {
         },
         {
           title: 'Yang tidak bisa dilakukan pengaman',
-          body: `Pengaman melihat harga tiap ${STEP_SECONDS} detik, sehingga pergerakan yang lebih cepat bisa melewati pemicu sebelum pemeriksaan berikutnya. Pengaman memercayai harga yang dilaporkan bursa, jadi jika bursa mati, lambat, atau keliru, pengaman ikut keliru. Pengaman bukan batas kerugian: bot bisa kehilangan sebagian besar uangnya tanpa mendekati likuidasi. Dan pengaman hanya bekerja selama Cuwan berjalan: setelah \`cuwan run stop btc-grid\` tanpa \`--flatten\`, posisi futures tetap terbuka dan tidak ada yang mengawasinya. \`--flatten\` menutup posisi milik bot itu. Di spot, Cuwan tidak mengirim penutupan selama belum bisa memastikan akhir salah satu order bot: bot terhenti dan mencetak peringatan, dan Anda menutup posisinya sendiri.`,
+          body: `Pengaman melihat harga tiap ${STEP_SECONDS} detik, sehingga pergerakan yang lebih cepat bisa melewati pemicu sebelum pemeriksaan berikutnya. Pengaman memercayai harga yang dilaporkan bursa, jadi jika bursa mati, lambat, atau keliru, pengaman ikut keliru. Pengaman bukan batas kerugian: bot bisa kehilangan sebagian besar uangnya tanpa mendekati likuidasi. Dan pengaman hanya bekerja selama Cuwan berjalan: setelah \`cuwan run stop btc-grid\` tanpa \`--flatten\`, posisi futures tetap terbuka dan tidak ada yang mengawasinya. \`--flatten\` menutup posisi milik bot itu. Di spot, Cuwan tidak mengirim penutupan selama belum bisa memastikan akhir salah satu order bot: bot terhenti dan mencetak peringatan. Periksa posisi dan saldo Anda di bursa, lalu tutup sendiri posisi yang tersisa.`,
         },
         {
           title: 'Bot berjalan di terminal Anda',

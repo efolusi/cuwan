@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEMO_BOT, LOCALES, copy, type Locale } from './copy'
+import { CHECKED_COMMIT, DEMO_BOT, LOCALES, copy, type Locale } from './copy'
 import { leaves } from './test-support'
 
 // Edits of the copy that would be false and that no other test sees, because the pages are compared with the copy
@@ -57,9 +57,9 @@ describe('the numbers in the text', () => {
     en: /^(?:0|[1-9]\d{0,2}(?:,\d{3})*)(?:\.\d+)?$/,
     id: /^(?:0|[1-9]\d{0,2}(?:\.\d{3})*)(?:,\d+)?$/,
   }
-  /** The numbers of a text, without code, releases (v1.0.3), the licence's own number and years. */
+  /** The numbers of a text, without code, releases (v1.1.0), the checked commit, the licence's own number and years. */
   const numbers = (text: string) =>
-    [...text.replace(/`[^`]*`|\bv?\d+\.\d+\.\d+\b|\bAGPL-3\.0\b|\b20\d\d\b/g, ' ').matchAll(/\d(?:[\d.,]*\d)?/g)].map((m) => m[0])
+    [...text.replaceAll(CHECKED_COMMIT, ' ').replace(/`[^`]*`|\bv?\d+\.\d+\.\d+\b|\bAGPL-3\.0\b|\b20\d\d\b/g, ' ').matchAll(/\d(?:[\d.,]*\d)?/g)].map((m) => m[0])
   const wrong = (lang: Locale, text: string) => numbers(text).filter((n) => !AS_TYPED.includes(n) && !FORM[lang].test(n))
 
   it.each(LOCALES)('are written in the form of the language (%s)', (lang) => {

@@ -578,7 +578,9 @@ describe('the numbers on the page', () => {
     // Cuwan rounds before it sends (roundReq), and the dry run does not call it.
     expect(source('internal/live/round.go')).toContain('func roundReq(')
     expect(run.slice(run.indexOf('func dryRun'), run.indexOf('func runLoop'))).not.toContain('roundReq')
-    // An agent is refused a live start, `run stop`, and the removal of a bot or a secret.
+    // A plain stop asks nobody but when the bot holds a position or Cuwan cannot tell; --flatten always asks.
+    expect(run).toContain('if flatten || holdsPosition(&l.rt) || filledOnVenue(e, &l) {')
+    // An agent is refused a live start and the removal of a bot or a secret.
     for (const [file, call] of [
       ['internal/cli/run.go', 'confirm("cuwan run start "'],
       ['internal/cli/bot.go', 'confirm("cuwan bot rm "'],
